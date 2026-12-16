@@ -32,7 +32,7 @@
 
 <p align="center"><em>Accounting tells you what happened. RIVA helps you decide what happens next.</em></p>
 
-https://github.com/user-attachments/assets/6d53133c-80f0-495b-b6bb-bbc3ac756f69
+https://github.com/user-attachments/assets/06faa13f-3e6b-47e6-acd0-c8aa69e915f7
 
 <p align="center"><sub>Brand film · 1:16</sub></p>
 
