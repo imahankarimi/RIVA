@@ -1,38 +1,56 @@
 version: 2
 
+# Monthly dependency proposals. Major version bumps are ignored: RIVA pins its
+# stack deliberately and a major upgrade is a planned change, not a drive-by PR.
 updates:
   # Backend Python dependencies
   - package-ecosystem: pip
     directory: /backend
     schedule:
       interval: monthly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     commit-message:
       prefix: chore(deps)
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
 
   # Desktop app (npm)
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: monthly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     commit-message:
       prefix: chore(deps)
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
 
   # Mobile PWA (pnpm)
   - package-ecosystem: npm
     directory: /webapp
     schedule:
       interval: monthly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     commit-message:
       prefix: chore(deps)
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
 
   # GitHub Actions
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     commit-message:
       prefix: chore(ci)
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
