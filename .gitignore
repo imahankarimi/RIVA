@@ -50,3 +50,10 @@ backend/backups/
 
 # Temporary files
 *.stray
+
+# Test / tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/

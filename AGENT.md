@@ -79,8 +79,13 @@ ledger-ai/
 ├── frontend/              ← "RIVA Desktop" — main web app, Next.js 14, port 3000
 ├── webapp/                ← "RIVA App" — mobile-first PWA, Next.js 14, port 3001
 ├── backend/               ← FastAPI + SQLAlchemy + PostgreSQL, port 8000
+├── .github/               ← CI workflows, issue/PR templates, social-preview assets
+├── scripts/               ← one-off maintenance scripts (historical, not part of the build)
+├── CHANGELOG.md           ← notable changes (Keep a Changelog)
+├── CONTRIBUTING.md        ← contribution process, branch/commit conventions
+├── SECURITY.md            ← vulnerability reporting
 ├── frontend-backup/ frontend_old/ frontend-before-final/   ← legacy copies, NEVER edit
-└── *.md                   ← historical fix/verification notes (root clutter, mostly stale)
+└── *.md                   ← historical fix/verification notes now live in docs/archive/
 ```
 
 ### The two frontends

@@ -25,7 +25,7 @@ All fixes now use **only valid design tokens** and follow WCAG accessibility gui
 - `-500` (medium)
 - `-700` (dark, high contrast)
 
-**Fix Applied:** [`webapp/components/ui/Toast.tsx:69-71`](webapp/components/ui/Toast.tsx:69-71)
+**Fix Applied:** `webapp/components/ui/Toast.tsx:69-71`
 
 ```typescript
 const bgMap: Record<ToastVariant, string> = {
@@ -44,7 +44,7 @@ const bgMap: Record<ToastVariant, string> = {
 
 **Problem:** Main page titles were too small (26px mobile, 32px desktop), creating weak visual hierarchy.
 
-**Fix Applied:** [`webapp/components/webapp/WebappHeader.tsx:55`](webapp/components/webapp/WebappHeader.tsx:55)
+**Fix Applied:** `webapp/components/webapp/WebappHeader.tsx:55`
 
 ```tsx
 // Before: text-[26px] ... sm:text-[32px]
@@ -70,7 +70,7 @@ className="... font-display text-[32px] font-bold leading-tight text-ink sm:text
 
 **Fix Applied:**
 
-**A. Overview page:** [`webapp/app/(shell)/home/page.tsx:93-103`](webapp/app/(shell)/home/page.tsx:93-103)
+**A. Overview page:** `webapp/app/(shell)/home/page.tsx:93-103`/home/page.tsx:93-103)
 ```tsx
 // Before: h-11 w-11 ... sm:h-12 sm:w-12
 // After:  h-12 w-12 ... sm:h-[52px] sm:w-[52px]
@@ -80,7 +80,7 @@ className="... font-display text-[32px] font-bold leading-tight text-ink sm:text
 </button>
 ```
 
-**B. Cash page:** [`webapp/app/(shell)/cash/page.tsx:61-72`](webapp/app/(shell)/cash/page.tsx:61-72)
+**B. Cash page:** `webapp/app/(shell)/cash/page.tsx:61-72`/cash/page.tsx:61-72)
 ```tsx
 // Same fix as Overview page
 ```
@@ -93,14 +93,14 @@ className="... font-display text-[32px] font-bold leading-tight text-ink sm:text
 
 **Problem:** An unnecessary icon appeared beside the "Insights" title on the Reports page.
 
-**Fix Applied:** [`webapp/app/(shell)/reports/page.tsx:53-55`](webapp/app/(shell)/reports/page.tsx:53-55)
+**Fix Applied:** `webapp/app/(shell)/reports/page.tsx:53-55`/reports/page.tsx:53-55)
 
 ```tsx
 // Before: <WebappHeader title={t("webapp.nav.insights")} icon={SomeIcon} />
 // After:  <WebappHeader title={t("webapp.nav.insights")} />
 ```
 
-**Also Applied To:** More page ([`webapp/app/(shell)/more/page.tsx:36`](webapp/app/(shell)/more/page.tsx:36))
+**Also Applied To:** More page (`webapp/app/(shell)/more/page.tsx:36`/more/page.tsx:36))
 
 **Result:** Clean header with only the title, no distracting icons.
 
@@ -117,7 +117,7 @@ className="... font-display text-[32px] font-bold leading-tight text-ink sm:text
 
 **Fixes Applied:**
 
-#### A. Liquid Glass Auth (Login/Signup): [`webapp/app/globals.css:479-498`](webapp/app/globals.css:479-498)
+#### A. Liquid Glass Auth (Login/Signup): `webapp/app/globals.css:479-498`
 
 ```css
 /* Before */
@@ -143,9 +143,9 @@ Similar fix for `.liquid-glass-success-message`.
 
 #### B. Password Reset Pages
 
-**Forgot Password:** [`webapp/app/(auth)/forgot-password/page.tsx:123-130`](webapp/app/(auth)/forgot-password/page.tsx:123-130)
+**Forgot Password:** `webapp/app/(auth)/forgot-password/page.tsx:123-130`/forgot-password/page.tsx:123-130)
 
-**Reset Password:** [`webapp/app/(auth)/reset-password/page.tsx:243-250`](webapp/app/(auth)/reset-password/page.tsx:243-250)
+**Reset Password:** `webapp/app/(auth)/reset-password/page.tsx:243-250`/reset-password/page.tsx:243-250)
 
 ```tsx
 // Before: bg-rose-100 text-rose-700 (light background, dark text)

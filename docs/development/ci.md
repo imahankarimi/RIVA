@@ -48,11 +48,28 @@ Every command in the workflows was run locally before being committed:
 GitHub's runners have egress, so the build completes there. If it ever fails on
 a font fetch, that is an environment issue, not a code regression.
 
+## Concurrency
+
+Each workflow cancels superseded runs on the same ref:
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+```
+
 ## Status
 
-These workflows have **not yet run on GitHub**. They were validated locally
-(YAML parse, lockfile installs, and the full backend command sequence). Confirm
-the first remote runs are green before relying on them.
+All three workflows ran on GitHub for commit `61ab664` and passed:
+
+| Workflow | Result |
+|---|---|
+| Backend | success |
+| Frontend (Desktop) | success |
+| Webapp (Mobile PWA) | success |
+
+They also pass locally (YAML parse, lockfile installs, the full backend command
+sequence, and both production builds).
 
 ## Secrets
 

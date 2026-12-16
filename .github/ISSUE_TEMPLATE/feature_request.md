@@ -19,7 +19,6 @@ labels: enhancement
 - [ ] Desktop app (`frontend/`)
 - [ ] Mobile PWA (`webapp/`)
 - [ ] Design system
-- [ ] iOS
 - [ ] Documentation
 
 ## Alternatives considered

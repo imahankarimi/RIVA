@@ -16,7 +16,6 @@
 - [ ] `frontend/`
 - [ ] `webapp/`
 - [ ] `design-system/`
-- [ ] `ios/`
 - [ ] `docs/`
 
 ## Verification

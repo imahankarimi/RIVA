@@ -25,7 +25,6 @@ labels: bug
 - [ ] Desktop app (`frontend/`)
 - [ ] Mobile PWA (`webapp/`)
 - [ ] Design system
-- [ ] iOS
 
 ## Environment
 

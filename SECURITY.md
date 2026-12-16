@@ -15,7 +15,7 @@ Please include:
 
 - A description of the issue and its impact.
 - Steps to reproduce.
-- Affected component (backend, desktop app, mobile PWA, iOS).
+- Affected component (backend, desktop app, mobile PWA).
 - Any suggested remediation.
 
 You will receive an acknowledgement, and the report will be handled
@@ -28,7 +28,6 @@ In scope:
 - The FastAPI backend (`backend/`)
 - The desktop application (`frontend/`)
 - The mobile PWA (`webapp/`)
-- The iOS client (`ios/`)
 
 Out of scope:
 

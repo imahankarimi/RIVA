@@ -19,7 +19,6 @@ webapp    (Next.js, :3001) ─┘            │
 | Desktop app | `frontend/` | Next.js 14 (App Router), React 18, TypeScript, Tailwind | Full desktop experience |
 | Mobile PWA | `webapp/` | Next.js 14 (App Router), React 18, TypeScript, Tailwind | Mobile-first installable app |
 | Design system | `design-system/` | CSS custom properties, Tailwind preset | Shared tokens consumed by both frontends |
-| iOS client | `ios/` | SwiftUI | Phase 1 foundation only (no product screens yet) |
 
 ## The two frontends
 

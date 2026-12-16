@@ -47,12 +47,38 @@ cd frontend && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/next lint
 cd webapp && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/next lint && npm run design:check
 ```
 
+## Branches and commits
+
+- Work on a feature branch off `main`; do not commit directly to `main` unless
+  you are the maintainer making a repository-level change.
+- Use conventional commit prefixes, lowercase and imperative:
+  `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
+- One logical change per commit. Keep the subject under ~72 characters and put
+  the reason in the body.
+- Never force push. Never rewrite published history.
+
 ## Pull requests
 
 - Keep changes focused and describe what changed and why.
 - Use the pull request template.
 - Confirm the relevant checks pass before requesting review.
 - Note any migration, environment variable, or known gap in the PR description.
+- CI runs the backend tests and both frontend checks on every pull request; a
+  red check blocks review.
+
+## Dependencies
+
+- Backend production pins live in `backend/requirements.txt`; test tooling lives
+  in `backend/requirements-dev.txt`, which references the production file.
+- `frontend/` uses npm (`package-lock.json`); `webapp/` uses pnpm
+  (`pnpm-lock.yaml`). Do not mix package managers.
+- Do not upgrade dependencies without a reason. When you do, say why in the PR
+  and update the lockfile in the same commit.
+
+## Reporting bugs and requesting features
+
+Use the issue templates in `.github/ISSUE_TEMPLATE/`. Security issues go through
+[`SECURITY.md`](SECURITY.md), never a public issue.
 
 ## Documentation
 
