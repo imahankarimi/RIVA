@@ -118,7 +118,7 @@ webapp   (3001) ─┘        │
                           └─► OpenAI-compatible LLM API (OPENAI_BASE_URL / OPENAI_API_KEY)
 ```
 
-Both frontends read `NEXT_PUBLIC_API_URL` from `.env.local` (dev: `http://localhost:8000`; prod: `https://riva-kwbg.onrender.com`). **If this var is missing in Vercel, login silently breaks** (requests go to Vercel itself) — see `docs/archive/fix-reports/PRODUCTION_FIX.md`.
+Both frontends read `NEXT_PUBLIC_API_URL` from `.env.local` (dev: `http://localhost:8000`; prod: `https://api.theriva.ir`). **If this var is missing in Vercel, login silently breaks** (requests go to Vercel itself) — see `docs/archive/fix-reports/PRODUCTION_FIX.md`.
 
 ---
 
@@ -354,7 +354,7 @@ Full component specs (sizes, states, spacing, mobile behavior), color semantics,
 - Frontends: `NEXT_PUBLIC_API_URL` (the single most common production break — see `docs/archive/fix-reports/PRODUCTION_FIX.md`).
 - Backend: `DATABASE_URL`, `JWT_SECRET_KEY` (≥32 chars), `JWT_REFRESH_SECRET_KEY`, `JWT_ACCESS_TOKEN_EXPIRES_MINUTES` (clamped 15–30), `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL`, `HOST`/`PORT`/`RELOAD`. Template: `backend/.env.example`.
 - AI degrades gracefully when unconfigured (`ai_provider.is_configured()`), with a user-facing message — keep that path working.
-- Production: frontends on Vercel, backend on Render (`https://riva-kwbg.onrender.com`), DB Neon Postgres (pooler quirks — see `test_neon_pooler_fix.py`, `docs/archive/fix-reports/backend/DATABASE_FIX.md`).
+- Production: frontends on Vercel, backend at `https://api.theriva.ir` (Render), DB Neon Postgres (pooler quirks — see `test_neon_pooler_fix.py`, `docs/archive/fix-reports/backend/DATABASE_FIX.md`).
 
 ---
 
