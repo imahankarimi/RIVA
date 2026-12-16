@@ -28,7 +28,7 @@
   <img src="https://img.shields.io/badge/license-proprietary-101C2C" alt="License: proprietary">
 </p>
 
-## The RIVA film
+## The RIVA
 
 <p align="center"><em>Accounting tells you what happened. RIVA helps you decide what happens next.</em></p>
 
