@@ -22,6 +22,8 @@ process.
   template.
 - `backend/requirements-dev.txt` for test dependencies.
 - Release process documentation and this changelog.
+- Documentation link checker (`scripts/check-docs-links.py`) and a
+  `Documentation` CI workflow that runs it on Markdown changes.
 
 ### Changed
 

@@ -26,6 +26,13 @@ Runs on changes to `webapp/` or `design-system/`.
 4. `pnpm run design:check`
 5. `next build`
 
+### `docs.yml` — Documentation
+
+Runs on changes to any Markdown file or the link checker.
+
+1. `python3 scripts/check-docs-links.py` — fails if a relative link in the
+   documentation surface does not resolve.
+
 ### `backend.yml` — API (`backend/`)
 
 Runs on changes to `backend/`.
@@ -58,9 +65,16 @@ concurrency:
   cancel-in-progress: true
 ```
 
+## Documentation links
+
+`.github/workflows/docs.yml` runs `scripts/check-docs-links.py` on changes to
+documentation. It fails if any relative Markdown link in the documentation
+surface does not resolve.
+
 ## Status
 
-All three workflows ran on GitHub for commit `61ab664` and passed:
+All three workflows ran on GitHub for commits `61ab664` and `613ac46` and
+passed:
 
 | Workflow | Result |
 |---|---|
@@ -70,6 +84,13 @@ All three workflows ran on GitHub for commit `61ab664` and passed:
 
 They also pass locally (YAML parse, lockfile installs, the full backend command
 sequence, and both production builds).
+
+## Dependency updates
+
+`.github/dependabot.yml` opens monthly pull requests for backend Python
+dependencies (`/backend`), the desktop app (`/frontend`), the mobile PWA
+(`/webapp`), and GitHub Actions. Dependabot PRs run the same CI checks as any
+other pull request.
 
 ## Secrets
 
