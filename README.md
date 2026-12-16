@@ -136,7 +136,7 @@ Full setup instructions, environment variables and verification commands are in
 |---|---|
 | Desktop app | https://theriva.ir |
 | Mobile PWA | https://app.theriva.ir |
-| Backend API | https://riva-kwbg.onrender.com |
+| Backend API | https://api.theriva.ir |
 
 ## Testing and CI
 
