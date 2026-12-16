@@ -17,6 +17,7 @@
   <a href="https://github.com/imahankarimi/RIVA/actions/workflows/backend.yml"><img src="https://github.com/imahankarimi/RIVA/actions/workflows/backend.yml/badge.svg" alt="Backend CI"></a>
   <a href="https://github.com/imahankarimi/RIVA/actions/workflows/frontend.yml"><img src="https://github.com/imahankarimi/RIVA/actions/workflows/frontend.yml/badge.svg" alt="Frontend CI"></a>
   <a href="https://github.com/imahankarimi/RIVA/actions/workflows/webapp.yml"><img src="https://github.com/imahankarimi/RIVA/actions/workflows/webapp.yml/badge.svg" alt="Webapp CI"></a>
+  <a href="https://github.com/imahankarimi/RIVA/actions/workflows/docs.yml"><img src="https://github.com/imahankarimi/RIVA/actions/workflows/docs.yml/badge.svg" alt="Documentation CI"></a>
 </p>
 
 <p align="center">
