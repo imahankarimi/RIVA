@@ -1,7 +1,23 @@
 # Scripts
 
-One-off maintenance scripts kept for history. They are not part of the build or
-CI, and they are not required for development.
+Maintenance and verification scripts for the repository.
+
+## Documentation link check
+
+`check-docs-links.py` validates every relative Markdown link across the
+documentation surface (root docs, `docs/`, `.github/`, and per-app READMEs).
+It runs in CI (`.github/workflows/docs.yml`) and can be run locally:
+
+```bash
+python3 scripts/check-docs-links.py
+```
+
+Exit code 0 means every relative link resolves; 1 lists the broken links.
+
+## Historical scripts
+
+The two shell scripts below are one-off maintenance scripts kept for history.
+They are not part of the build or CI, and they are not required for development.
 
 | Script | What it did |
 |---|---|

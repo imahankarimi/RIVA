@@ -10,6 +10,8 @@ partially implemented, it is labelled as such.
 |---|---|
 | [`../README.md`](../README.md) | Product overview, stack, repository layout, quick start |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Notable changes, Keep a Changelog format |
+| [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Contribution process, branch/commit conventions, verification |
+| [`../SECURITY.md`](../SECURITY.md) | Vulnerability reporting and scope |
 | [`../AGENT.md`](../AGENT.md) | Operating guide for contributors: architecture, feature status, conventions, traps |
 | [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) | The complete design system specification (tokens, components, RTL, accessibility) |
 

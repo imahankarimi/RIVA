@@ -114,9 +114,13 @@ RIVA/
 ├── webapp/             Mobile-first PWA (Next.js, port 3001)
 ├── design-system/      Shared design tokens, Tailwind preset, validator
 ├── docs/               Documentation — see docs/README.md
+├── scripts/            One-off maintenance scripts (historical, not part of the build)
 ├── RIVA-Brand-Assets/  Logos, symbols, wordmarks
-├── .github/            CI workflows, issue and PR templates
+├── .github/            CI workflows, issue/PR templates, social preview asset
 ├── AGENT.md            Contributor and agent operating guide
+├── CONTRIBUTING.md     Contribution process and conventions
+├── SECURITY.md         Vulnerability reporting
+├── CHANGELOG.md        Notable changes (Keep a Changelog)
 └── README.md
 ```
 
@@ -165,7 +169,8 @@ Full setup instructions, environment variables and verification commands are in
 - Frontends: typecheck, lint, design-system check and production build for both
   apps.
 - GitHub Actions workflows in `.github/workflows/` run these checks on every
-  relevant push and pull request.
+  relevant push and pull request, plus a documentation link check
+  (`scripts/check-docs-links.py`).
 
 See [`docs/development/testing.md`](docs/development/testing.md) and
 [`docs/development/ci.md`](docs/development/ci.md).

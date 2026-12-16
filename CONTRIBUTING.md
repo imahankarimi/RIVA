@@ -74,6 +74,8 @@ cd webapp && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/next lint &
   (`pnpm-lock.yaml`). Do not mix package managers.
 - Do not upgrade dependencies without a reason. When you do, say why in the PR
   and update the lockfile in the same commit.
+- Dependabot opens monthly dependency PRs (`.github/dependabot.yml`); review
+  them like any other change and let CI run before merging.
 
 ## Reporting bugs and requesting features
 
