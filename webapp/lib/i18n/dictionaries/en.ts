@@ -32,6 +32,7 @@ const en = {
     light: "Light",
     dark: "Dark",
     openMenu: "Open menu",
+    mainNav: "Main navigation",
     changeLanguage: "Change language",
     accountMenu: "Account menu",
     pullToRefresh: "Pull to refresh",

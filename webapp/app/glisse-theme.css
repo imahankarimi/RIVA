@@ -1,0 +1,226 @@
+/* ============================================================================
+   RIVA Web — app/glisse-theme.css
+   ----------------------------------------------------------------------------
+   Binds Apple's Liquid Glass (the `glisse` package) to RIVA's brand.
+
+   WHY THIS FILE EXISTS
+   --------------------
+   Glisse ships with Apple's system palette: `--lg-fill: #0088ff` (system blue)
+   and `--lg-on: #34c759` (system green). Those are the two colours RIVA's
+   design system explicitly forbids — a RIVA button must be Deep Navy, and a
+   "on" switch must be moss, never an iOS green. Without this bridge the whole
+   Glisse layer renders in a palette that is not RIVA's.
+
+   Glisse exposes a documented theming surface of `--lg-*` custom properties
+   (see the package's theming guide). This file sets ONLY those properties —
+   it does not restyle Glisse's internals. The one exception is documented
+   inline at the bottom.
+
+   ORDER MATTERS
+   -------------
+   This must be imported AFTER `glisse/styles.css`, because Glisse declares its
+   defaults in `:where(:root, [data-theme="light"])` — a zero-specificity
+   selector. Any later rule wins, including ours. Keep the import order in
+   `app/globals.css` as: tokens.css → glisse/styles.css → glisse.css.
+
+   THEME SWITCHING
+   ---------------
+   RIVA toggles `.dark` on <html>; Glisse reads `data-theme`. The webapp's
+   ThemeProvider sets both, so the two systems stay in step. The selectors
+   below cover both signals so a `.dark` ancestor alone is enough.
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   1. LIGHT — Warm White paper, Deep Navy accent
+   ------------------------------------------------------------------------- */
+
+:where(:root, [data-theme="light"]) {
+  /* The primary action. Deep Navy, as `bg-primary` is. */
+  --lg-fill: rgb(var(--c-signal-500));
+
+  /* A switch's track when on. Moss, RIVA's affirmative — never iOS green. */
+  --lg-on: rgb(var(--c-moss-500));
+
+  /* Destructive actions. Rose, RIVA's only red. */
+  --lg-destructive: rgb(var(--c-rose-500));
+
+  /* Text and icons on glass. Deep Ink at a hair under full strength, which is
+     how macOS renders a label on glass. */
+  --lg-foreground: rgb(var(--c-ink) / 0.9);
+  --lg-muted: rgb(var(--c-ink-soft) / 0.8);
+
+  /* The glass itself. RIVA's surface is pure white, so the glass is a white
+     pane rather than Apple's neutral grey — it reads as paper, not chrome. */
+  --lg-glass: rgb(var(--c-surface) / 0.46);
+  --lg-glass-active: rgb(var(--c-surface) / 0.74);
+  --lg-surface: rgb(var(--c-surface) / 0.88);
+  --lg-surface-edge: rgb(var(--c-line) / 0.9);
+
+  /* Sidebar glass sits a touch cooler than the page so it separates from it. */
+  --lg-sidebar-glass: rgb(var(--c-surface-muted) / 0.62);
+  --lg-sidebar-selection: rgb(var(--c-signal-500) / 0.1);
+
+  /* Selection, hover and separators, all derived from RIVA's hairlines. */
+  --lg-selection: rgb(var(--c-signal-500) / 0.1);
+  --lg-hover: rgb(var(--c-signal-500) / 0.06);
+  --lg-separator: rgb(var(--c-line) / 0.9);
+  --lg-edge: rgb(var(--c-line) / 0.85);
+  --lg-drop: rgb(var(--c-signal-900) / 0.08);
+  --lg-shadow: rgb(var(--c-signal-900) / 0.14);
+  --lg-highlight: rgb(var(--c-signal-500) / 0.08);
+
+  /* Segmented controls: a recessed track, a white thumb, Deep Ink labels. */
+  --lg-segment-track: rgb(var(--c-surface-sunken));
+  --lg-segment-thumb: rgb(var(--c-surface));
+  --lg-segment-label: rgb(var(--c-ink));
+  --lg-segment-lens: rgb(var(--c-signal-500) / 0.05);
+
+  /* Slider track and the rail a control sits in. */
+  --lg-track: rgb(var(--c-signal-400) / 0.45);
+  --lg-rail: rgb(var(--c-signal-500) / 0.12);
+
+  /* The light on the rim. This is the detail that separates glass from a
+     blurred rectangle; at Glisse's default 0.3 it barely registers against
+     RIVA's dark surfaces. */
+  --lg-rim-shine: 0.55;
+
+  /* Focus. RIVA's ring token, so Glisse controls and native controls agree. */
+  --lg-ring: rgb(var(--c-ring) / 0.55);
+
+  /* Dialogs and menus: the raised surface, not Apple's near-white. */
+  --lg-dialog-action: rgb(var(--c-signal-500) / 0.08);
+  --lg-dialog-action-active: rgb(var(--c-signal-500) / 0.14);
+  --lg-within: rgb(var(--c-signal-500) / 0.06);
+  --lg-within-active: rgb(var(--c-signal-500) / 0.11);
+
+  /* Fields. RIVA's inputs are white on paper with a hairline, not macOS grey. */
+  --lg-field-glass: rgb(var(--c-surface) / 0.6);
+  --lg-field-glass-active: rgb(var(--c-surface) / 0.9);
+  --lg-field-outline: rgb(var(--c-line) / 0.9);
+  --lg-field-shade: rgb(var(--c-signal-900) / 0.05);
+  --lg-placeholder: rgb(var(--c-ink-faint));
+  --lg-input-clear: rgb(var(--c-ink-faint));
+}
+
+/* ----------------------------------------------------------------------------
+   2. DARK — Deep Ink page, cards step up to Deep Navy
+   ------------------------------------------------------------------------- */
+
+:where([data-theme="dark"], .dark) {
+  --lg-fill: rgb(var(--c-primary));
+  --lg-on: rgb(var(--c-moss-500));
+  --lg-destructive: rgb(var(--c-rose-500));
+
+  --lg-foreground: rgb(var(--c-ink) / 0.92);
+  --lg-muted: rgb(var(--c-ink-soft) / 0.82);
+
+  /* In dark the page is Deep Ink and surfaces are Deep Navy, so the glass is a
+     navy pane. It stays translucent — only the tint changes, per RIVA's rule
+     that glass does not invert, it tints. */
+  /* Deliberately translucent. A glass pane that is nearly opaque reads as a
+     flat box: the frost, the bend and the rim all have nothing to work with.
+     At 0.34 the ambient wash and the content behind stay visible through it,
+     which is what makes it read as glass rather than a navy rectangle. */
+  --lg-glass: rgb(var(--c-surface) / 0.34);
+  --lg-glass-active: rgb(var(--c-surface) / 0.6);
+  --lg-surface: rgb(var(--c-surface-3) / 0.9);
+  --lg-surface-edge: rgb(var(--c-line) / 0.9);
+
+  --lg-sidebar-glass: rgb(var(--c-surface-2) / 0.6);
+  --lg-sidebar-selection: rgb(var(--c-signal-400) / 0.16);
+
+  --lg-selection: rgb(var(--c-signal-400) / 0.16);
+  --lg-hover: rgb(var(--c-ink) / 0.07);
+  --lg-separator: rgb(var(--c-line) / 0.9);
+  --lg-edge: rgb(var(--c-line) / 0.9);
+  --lg-drop: rgb(0 0 0 / 0.4);
+  --lg-shadow: rgb(0 0 0 / 0.5);
+  --lg-highlight: rgb(var(--c-ink) / 0.06);
+
+  --lg-segment-track: rgb(var(--c-surface-sunken));
+  --lg-segment-thumb: rgb(var(--c-surface-3));
+  --lg-segment-label: rgb(var(--c-ink));
+  --lg-segment-lens: rgb(var(--c-ink) / 0.06);
+
+  --lg-track: rgb(var(--c-signal-400) / 0.5);
+  --lg-rail: rgb(var(--c-ink) / 0.14);
+
+  --lg-ring: rgb(var(--c-ring) / 0.6);
+
+  --lg-dialog-action: rgb(var(--c-ink) / 0.08);
+  --lg-dialog-action-active: rgb(var(--c-ink) / 0.14);
+  --lg-within: rgb(var(--c-ink) / 0.06);
+  --lg-within-active: rgb(var(--c-ink) / 0.12);
+
+  --lg-field-glass: rgb(var(--c-surface-2) / 0.55);
+  --lg-field-glass-active: rgb(var(--c-surface-3) / 0.85);
+  --lg-field-outline: rgb(var(--c-line) / 0.9);
+  --lg-field-shade: rgb(0 0 0 / 0.25);
+  --lg-placeholder: rgb(var(--c-ink-faint));
+  --lg-input-clear: rgb(var(--c-ink-faint));
+}
+
+/* ----------------------------------------------------------------------------
+   3. SHAPE
+   ----------------------------------------------------------------------------
+   Squircle corners are the real Liquid Glass detail — the rim's light and the
+   bend follow the curve. Chrome/Edge 139+ and Safari 27.3+ honour it; every
+   other browser keeps round corners, so this is safe to set globally. */
+
+:root {
+  --lg-corner-shape: squircle;
+}
+
+/* ----------------------------------------------------------------------------
+   4. THE ONE OVERRIDE
+   ----------------------------------------------------------------------------
+   Glisse paints a filled button's label a hard `#fff`, with no custom property
+   to change it. RIVA's dark-mode primary is Warm White carrying Deep Ink text
+   (`--c-primary` / `--c-primary-fg` invert together), so a white label on it
+   would be invisible. This restates the label colour from the token pair the
+   fill already uses, keeping the two in step in both themes.
+
+   Scoped to filled, non-destructive buttons in dark only. Nothing else about
+   Glisse's button is touched. */
+
+.dark .lg-button[data-variant="filled"]:not([data-destructive]) {
+  color: rgb(var(--c-primary-fg));
+}
+
+/* ----------------------------------------------------------------------------
+   5. AMBIENT BACKDROP
+   ----------------------------------------------------------------------------
+   Liquid Glass bends and frosts what is behind it. Over a flat Warm White page
+   it degrades to a faint outline — which is exactly why "glassmorphism" so
+   often looks cheap. RIVA's page therefore carries a very low-opacity brand
+   wash: Deep Navy and Steel pooling at the edges of the viewport, well under
+   the threshold where it reads as a gradient, but enough for the glass to have
+   something to refract.
+
+   Marked `data-glisse-backdrop` so Glisse samples it in every browser, not
+   just Chromium. `position: fixed` keeps it still while content scrolls, so
+   the refraction is stable rather than sliding. */
+
+.riva-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(80rem 40rem at 12% -10%, rgb(var(--c-signal-400) / 0.3), transparent 62%),
+    radial-gradient(60rem 34rem at 92% 8%, rgb(var(--c-signal-500) / 0.2), transparent 58%),
+    radial-gradient(70rem 40rem at 50% 108%, rgb(var(--c-signal-400) / 0.24), transparent 60%);
+}
+
+.dark .riva-ambient {
+  background:
+    radial-gradient(80rem 40rem at 12% -10%, rgb(var(--c-signal-400) / 0.42), transparent 62%),
+    radial-gradient(60rem 34rem at 92% 8%, rgb(var(--c-signal-300) / 0.26), transparent 58%),
+    radial-gradient(70rem 40rem at 50% 108%, rgb(var(--c-signal-400) / 0.3), transparent 60%);
+}
+
+/* Content sits above the ambient wash. */
+.riva-above-ambient {
+  position: relative;
+  z-index: 1;
+}

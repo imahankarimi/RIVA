@@ -45,7 +45,7 @@ export function WebappShell({ children }: { children: React.ReactNode }) {
               <WebappDesktopBar />
               <main
                 id="webapp-main-scroll"
-                className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pt-[5rem] pb-[calc(env(safe-area-inset-bottom)+76px)] md:overflow-y-auto md:overscroll-contain md:pb-8 md:pt-0"
+                className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pt-[5rem] pb-[var(--riva-tabbar-reserve)] md:overflow-y-auto md:overscroll-contain md:pb-8 md:pt-0"
               >
                 {children}
               </main>

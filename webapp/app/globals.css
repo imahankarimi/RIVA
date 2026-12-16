@@ -707,3 +707,142 @@ textarea {
 .liquid-glass-auth-embedded .liquid-glass-fields {
   gap: 1rem;
 }
+
+/* ============================================================================
+   MOBILE TAB BAR — positioning
+   ----------------------------------------------------------------------------
+   Glisse's `TabBar` sizes each tab from a fixed `--lg-tab-width` (72px with
+   icons) and lays them out with `flex: none`. Five tabs therefore need 360px
+   plus the bar's own padding before the viewport is even considered. On a
+   320px phone that is 368px of bar inside a 320px window: the bar overflows
+   both edges, the first tab is clipped, and the last one runs off screen.
+
+   The bar is also `position: fixed` against the viewport, so it must own its
+   own safe-area insets rather than inheriting the page's.
+
+   Everything below is scoped to `.riva-tabbar` and its shell, so no other
+   Glisse surface is affected.
+   ========================================================================== */
+
+/* How much room the bar needs under the scrolling content. The shell reserves
+   exactly this, so content can never come to rest underneath the bar. */
+:root {
+  --riva-tabbar-height: 60px;
+  --riva-tabbar-gap: 10px;
+  --riva-tabbar-reserve: calc(
+    var(--riva-tabbar-height) + var(--riva-tabbar-gap) +
+      max(env(safe-area-inset-bottom, 0px), 8px)
+  );
+}
+
+/* The shell: a full-width, click-through positioning context. `container-type`
+   makes the bar's tab width resolve against the space actually available,
+   which is what keeps five tabs inside a 320px window. */
+.riva-tabbar-shell {
+  container-type: inline-size;
+  padding-left: max(env(safe-area-inset-left, 0px), 12px);
+  padding-right: max(env(safe-area-inset-right, 0px), 12px);
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+}
+
+/* The bar itself. `--lg-tab-width` is the only geometry Glisse reads, so
+   deriving it from the container is enough to make the whole bar fluid: the
+   lens, the tint and the label copies all follow it.
+
+   76px is the comfortable ceiling (iOS's own tab width); below that the tabs
+   share the available width evenly, down to any phone width.
+
+   The selector is deliberately three classes deep: Glisse sets both of these
+   from `.lg-tab-bar[data-icons]`, which would otherwise outrank a plain
+   `.riva-tabbar` and pin every tab back to 72px. */
+.lg-tab-bar.riva-tabbar[data-icons] {
+  --lg-tab-width: min(76px, calc((100cqw - 2 * var(--lg-tab-inset)) / 5));
+  --lg-tab-height: 54px;
+  --lg-tab-inset: 5px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* The wash the glass refracts. Without something behind it, Liquid Glass over
+   a flat page is only an outline. Kept low enough that content still reads
+   through, and marked `data-glisse-backdrop` in the component so the bend is
+   available in Safari and Firefox too. */
+.riva-tabbar-scrim {
+  height: calc(var(--riva-tabbar-reserve) + 8px);
+  background: linear-gradient(
+    to top,
+    rgb(var(--c-paper) / 0.92) 0%,
+    rgb(var(--c-paper) / 0.72) 45%,
+    rgb(var(--c-paper) / 0) 100%
+  );
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.dark .riva-tabbar-scrim {
+  background: linear-gradient(
+    to top,
+    rgb(var(--c-paper) / 0.94) 0%,
+    rgb(var(--c-paper) / 0.7) 45%,
+    rgb(var(--c-paper) / 0) 100%
+  );
+}
+
+/* ----------------------------------------------------------------------------
+   The tab bar's palette.
+
+   Glisse ships Apple's system palette — `--lg-fill` is system blue, and the
+   selected tab's label is derived from it. RIVA's accent is Deep Navy, so the
+   bar is bound to the brand tokens here.
+
+   Scoped to `.riva-tabbar` on purpose: `app/glisse-theme.css` already defines
+   the same properties globally, but it is not imported, and importing it would
+   restyle every Glisse control in the app. Only this bar is in scope.
+   -------------------------------------------------------------------------- */
+
+.riva-tabbar {
+  --lg-fill: rgb(var(--c-signal-500));
+  --lg-foreground: rgb(var(--c-ink) / 0.9);
+  --lg-muted: rgb(var(--c-ink-soft) / 0.8);
+  --lg-tab-selected: rgb(var(--c-signal-500));
+  --lg-tab-selection: rgb(var(--c-signal-500) / 0.1);
+  --lg-tab-well: transparent;
+  --lg-edge: rgb(var(--c-line) / 0.85);
+  --lg-shadow: rgb(var(--c-signal-900) / 0.14);
+  --lg-field-glass: rgb(var(--c-surface) / 0.6);
+  --lg-field-glass-active: rgb(var(--c-surface) / 0.9);
+  --lg-field-outline: rgb(var(--c-line) / 0.9);
+  --lg-field-shade: rgb(var(--c-signal-900) / 0.05);
+  --lg-lens: rgb(var(--c-signal-900) / 0.05);
+  --lg-lens-drop: rgb(var(--c-signal-900) / 0.11);
+}
+
+/* In dark the page is Deep Ink and surfaces are Deep Navy, so the glass is a
+   navy pane. Only the tint changes — the material does not invert. */
+.dark .riva-tabbar {
+  --lg-fill: rgb(var(--c-primary));
+  --lg-foreground: rgb(var(--c-ink) / 0.92);
+  --lg-muted: rgb(var(--c-ink-soft) / 0.82);
+  --lg-tab-selected: rgb(var(--c-ink));
+  --lg-tab-selection: transparent;
+  --lg-tab-well: rgb(0 0 0 / 0.25);
+  --lg-edge: rgb(var(--c-line) / 0.9);
+  --lg-shadow: rgb(0 0 0 / 0.5);
+  --lg-field-glass: rgb(var(--c-surface-2) / 0.55);
+  --lg-field-glass-active: rgb(var(--c-surface-3) / 0.85);
+  --lg-field-outline: rgb(var(--c-line) / 0.9);
+  --lg-field-shade: rgb(0 0 0 / 0.25);
+  --lg-lens: rgb(255 255 255 / 0.055);
+  --lg-lens-drop: transparent;
+}
+
+/* The More sheet. `Glass` supplies the material and reads its shape from
+   `border-radius`; this only sets the geometry the panel needs to sit on the
+   bottom edge and scroll its own body. */
+.riva-more-sheet {
+  box-shadow: 0 -8px 48px -8px rgb(var(--c-signal-900) / 0.25);
+}
+
+.dark .riva-more-sheet {
+  box-shadow: 0 -8px 48px -8px rgb(0 0 0 / 0.5);
+}

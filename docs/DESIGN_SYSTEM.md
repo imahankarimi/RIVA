@@ -375,13 +375,24 @@ RIVA loads four faces. Which one applies is decided **once**, by locale, in
 | Locale | UI (`font-sans`) | Display (`font-display`) | Money (`font-mono`) |
 |---|---|---|---|
 | **fa** — Persian | **Vazirmatn** | Vazirmatn | JetBrains Mono → Vazirmatn |
-| **en** — English | **Inter** | **Manrope** | JetBrains Mono |
+| **en** — English | **IBM Plex Sans** | **IBM Plex Sans** | JetBrains Mono |
+
+> **CORRECTION (verified 2026-12-06).** This table previously named Inter (UI)
+> and Manrope (display). **Neither face is loaded anywhere in the repository.**
+> Both apps import IBM Plex Sans:
+> `webapp/app/layout.tsx:2` and `frontend/app/layout.tsx:2` both do
+> `import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google"`, and
+> `webapp/app/globals.css:77-86` wires `--font-ui` / `--font-ui-display` to
+> `var(--font-ibm-plex-sans)`. English therefore has **one** family for both UI
+> and display, not two. The note further down this section claiming IBM Plex is
+> "legacy" describes a change that is not in the tree — IBM Plex is current.
+> The iOS client follows the code, not the old table.
 
 The mechanism:
 
 ```
-html[data-locale="fa"] { --font-ui: var(--font-vazirmatn), … }
-html[data-locale="en"] { --font-ui: var(--font-inter), … }
+html[data-locale="fa"] { --font-ui: 'Vazirmatn', system-ui, sans-serif; }
+html[data-locale="en"] { --font-ui: var(--font-ibm-plex-sans), system-ui, sans-serif; }
 
 tailwind:  sans: ["var(--font-ui)", …]   display: ["var(--font-ui-display)", …]
 ```
@@ -405,9 +416,9 @@ write `font-sans` and `font-display` and stay right in both languages.
   the "serif premium" cliché and the "generic grotesk SaaS" cliché.
 - **JetBrains Mono** — money. Tabular by construction.
 
-*(Note: RIVA Main previously loaded IBM Plex Sans and no mono face at all, which
-silently resolved `font-mono` to the UI font. It now loads the same stack as RIVA
-Web. If you find an IBM Plex reference, it is legacy — see `AGENT.md`.)*
+*(Note: this paragraph previously claimed IBM Plex Sans was legacy and had been
+replaced. That change is not in the working tree — verified 2026-12-06. Both apps
+load IBM Plex Sans today. See the correction note above.)*
 
 ### 3.2 Weights
 

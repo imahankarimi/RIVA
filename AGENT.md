@@ -98,7 +98,7 @@ ledger-ai/
 | Route group | `app/(app)/` | `app/(shell)/` |
 | Nav | Sidebar + floating `MobileNav` pill | Liquid Glass topbar + `MobileTabBar` (Home, Cash, Sparkle/Assistant, Reports, More) + `WebappSidebar` |
 | Production | `https://theriva.ir` | `https://app.theriva.ir` |
-| Code sharing | — | **Physical copy** of `lib/`, `components/ui/`, `components/motion/` and selected feature components from `frontend/`. No monorepo tooling. `webapp/node_modules` is a symlink to `frontend/node_modules`. |
+| Code sharing | — | **Physical copy** of `lib/`, `components/ui/`, `components/motion/` and selected feature components from `frontend/`. No monorepo tooling. `webapp/node_modules` is a **real directory**, not a symlink to `frontend/node_modules` (corrected 2026-12-06). The two apps also use different package managers: `frontend/package-lock.json` (npm) vs `webapp/pnpm-lock.yaml` (pnpm). |
 
 **Critical implication:** there is no shared package. When you change a shared primitive (`components/ui/*`, `lib/api/*`, `lib/i18n/*`, `lib/motion/*`), you must **apply the same change to both copies** and keep their public APIs in sync. The dictionaries intentionally diverge (webapp has `webapp.*` keys; frontend has `advisor.*` etc.) — only add keys to the app that needs them, but never break the shared `Dictionary` type.
 
@@ -153,7 +153,7 @@ Both frontends read `NEXT_PUBLIC_API_URL` from `.env.local` (dev: `http://localh
 - Cash-flow / revenue **forecasting** (zero `forecast` code in the backend).
 - Budgets, goals, debts, subscriptions as real data (backend + UI are demo).
 - Advisor dashboard with real insights/recommendations/forecasts.
-- Role-based access enforcement — `permissions.py` defines owner/accountant/viewer RBAC but **`main.py` never imports it** (routes only check business ownership; a `# Future: add role-based access checks here` marker exists).
+- ~~Role-based access enforcement~~ — **CORRECTED 2026-12-06: RBAC IS wired.** `main.py:33` imports `Permission, require_business_access, get_user_role`; `_owned_business` (line 187) takes a `permission` argument and enforces it; there are 18 `Permission.` call sites. A `viewer` attempting a write gets a real 403. Clients must handle 403 as a reachable state.
 - Backend email sending (verification/reset tokens exist; delivery mechanism is not wired to a real mail provider).
 
 ### Product IA (target navigation)
@@ -252,7 +252,7 @@ The AI layer is the product's differentiator. Its job is to **transform financia
 3. **Never fork the design system.** No new color ramps, no app-local token files, no one-off palettes. Extend `tokens.css` + `tailwind-preset.ts` (both layers together), then run the validator.
 4. **Brand palette is fixed:** Warm White `#F7F7F3`, Steel Blue `#71879B`, Deep Navy `#101C2C`, Deep Ink `#10131A`, Slate Blue `#607D94`, plus desaturated status amber/rose/moss. Do not introduce purples, cyans, "AI gradients", or the old teal accent.
 5. **Liquid Glass is navigation-only** (`design-system/glass.ts`): the floating mobile nav, topbar, tab bar. It does not invert in dark mode — only tint. Content surfaces stay crisp (`bg-surface` + `ring-line`). Do not spray glassmorphism across cards/sections.
-6. **Type:** Manrope (display), Inter (UI), JetBrains Mono (money/tabular figures), Vazirmatn (Persian). IBM Plex Sans is a legacy fallback — if you find a reference it's stale.
+6. **Type:** IBM Plex Sans (UI and display), JetBrains Mono (money/tabular figures), Vazirmatn (Persian). *Corrected 2026-12-06: this line previously said Manrope/Inter. Verified in code — `webapp/app/layout.tsx:2` and `frontend/app/layout.tsx:2` both load `IBM_Plex_Sans`; neither Inter nor Manrope exists in the tree.*
 7. **Motion:** tokens `--dur-fast/base/moderate/slow` (120/180/240/320 ms) and `--ease-riva` / `--ease-standard`; framer-motion uses `lib/motion/tokens.ts`. Respect `prefers-reduced-motion` (already killed globally in `globals.css`).
 8. **Signature motif:** `.receipt-tear` on transaction confirmation surfaces — use it, don't overuse it elsewhere.
 9. **Run the validator** after any token/style change: `npm run design:check` in either app (→ `node ../design-system/validate.mjs`).
@@ -362,7 +362,7 @@ Full component specs (sizes, states, spacing, mobile behavior), color semantics,
 
 Verified against the working tree — treat as live landmines:
 
-1. **Backend working tree does not import.** Uncommitted changes: `auth.py` **removed `get_current_user`** while `main.py:32` still imports it, and `models.py` uses `UniqueConstraint` without importing it (and defines `BusinessMember` twice — lines ~153 and ~514). `import models` raises `NameError`; the server cannot start. Likely another session mid-refactor (a `permissions.py` RBAC layer exists but is unwired and itself references an undefined `user.id`). **Do not build on top of this state — confirm it's resolved before backend work.**
+1. ~~**Backend working tree does not import.**~~ **RESOLVED — verified 2026-12-06.** Running `import models; import main` in `backend/.venv` prints `IMPORT OK`. Specifically: `models.py:13` imports `UniqueConstraint`; `BusinessMember` is defined **once** (line 151); `get_current_user` exists at `auth.py:225` and is imported at `main.py:34`. The backend is in a working state. Do not plan around a broken backend.
 2. **`next build` fails in sandboxed environments** — `next/font/google` fetches (Manrope, Inter, JetBrains Mono, Vazirmatn) are blocked by network egress. This is *not* a code regression. Verify with `./node_modules/.bin/tsc --noEmit` and `./node_modules/.bin/next lint` (use local binaries — `npx` tries to fetch from npm). `next dev` works.
 3. **Authenticated visual QA needs the real backend + login** — in a sandbox the auth gate shows the login screen and the authenticated shell can't be reached. Full QA (light/dark/RTL/mobile) requires the owner to run all three processes and log in.
 4. **Stale docs:** `frontend/DESIGN.md` was rewritten (2026-10-07) as a pointer to the design system — if you find an older copy describing "Signal teal #0E7C6B" or paper `#F7F7F4`, it's superseded (primary is Deep Navy `#101C2C`, paper is `#F7F7F3`). `frontend/README.md` was rewritten (2026-12-16) against the real implementation. **`docs/DESIGN_SYSTEM.md` + this file win over both.**

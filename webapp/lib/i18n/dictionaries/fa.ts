@@ -34,6 +34,7 @@ const fa: Dictionary = {
     light: "روشن",
     dark: "تیره",
     openMenu: "باز کردن منو",
+    mainNav: "ناوبری اصلی",
     changeLanguage: "تغییر زبان",
     accountMenu: "منوی حساب کاربری",
     pullToRefresh: "برای به‌روزرسانی بکشید",
