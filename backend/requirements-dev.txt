@@ -11,4 +11,4 @@
 -r requirements.txt
 
 # Test runner. Verified with the full suite (141 tests) on pytest 9.1.1.
-pytest==9.1.1
+pytest==9.2.0
