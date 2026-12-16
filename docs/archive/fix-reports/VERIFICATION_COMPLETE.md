@@ -213,8 +213,8 @@ This fix applies to ALL endpoints that raise HTTPException:
 - `frontend/lib/i18n/dictionaries/fa.ts` (networkError translation)
 
 **Documentation:**
-- `backend/CORS_FIX_SUMMARY.md`
-- `backend/cors_fix_explanation.md`
+- `docs/archive/fix-reports/backend/CORS_FIX_SUMMARY.md`
+- `docs/archive/fix-reports/backend/cors_fix_explanation.md`
 - `backend/test_cors_simple.py` (verification script)
 
 ---

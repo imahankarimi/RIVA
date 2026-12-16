@@ -1,0 +1,48 @@
+name: Frontend (Desktop)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "design-system/**"
+      - ".github/workflows/frontend.yml"
+  pull_request:
+    paths:
+      - "frontend/**"
+      - "design-system/**"
+      - ".github/workflows/frontend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, lint, design check, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: ./node_modules/.bin/tsc --noEmit
+
+      - name: Lint
+        run: ./node_modules/.bin/next lint
+
+      - name: Design system check
+        run: npm run design:check
+
+      - name: Build
+        run: npm run build

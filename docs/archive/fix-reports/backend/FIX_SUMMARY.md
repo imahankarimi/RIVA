@@ -141,8 +141,8 @@ pg_restore -d ledgerai backups/ledgerai_backup_YYYYMMDD_HHMMSS.dump
 
 **New files**:
 - `backend/APPLY_MIGRATION.sh` - Automated fix script
-- `backend/MIGRATION_FIX_INSTRUCTIONS.md` - Detailed instructions
-- `backend/FIX_SUMMARY.md` - This file
+- `docs/archive/fix-reports/backend/MIGRATION_FIX_INSTRUCTIONS.md` - Detailed instructions
+- `docs/archive/fix-reports/backend/FIX_SUMMARY.md` - This file
 
 **Verified existing**:
 - `backend/safe_backup.py` - Backup creation (already exists, working)

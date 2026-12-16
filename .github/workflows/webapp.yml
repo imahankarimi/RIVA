@@ -1,0 +1,52 @@
+name: Webapp (Mobile PWA)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "webapp/**"
+      - "design-system/**"
+      - ".github/workflows/webapp.yml"
+  pull_request:
+    paths:
+      - "webapp/**"
+      - "design-system/**"
+      - ".github/workflows/webapp.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, lint, design check, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webapp
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: webapp/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: ./node_modules/.bin/tsc --noEmit
+
+      - name: Lint
+        run: ./node_modules/.bin/next lint
+
+      - name: Design system check
+        run: pnpm run design:check
+
+      - name: Build
+        run: pnpm build

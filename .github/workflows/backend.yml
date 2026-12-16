@@ -1,0 +1,87 @@
+name: Backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: riva
+          POSTGRES_PASSWORD: riva_ci_only
+          POSTGRES_DB: ledgerai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      # CI-only values. Not production credentials.
+      DATABASE_URL: postgresql+psycopg://riva:riva_ci_only@localhost:5432/ledgerai
+      TEST_DATABASE_URL: postgresql+psycopg://riva:riva_ci_only@localhost:5432/ledgerai_test
+      JWT_SECRET_KEY: ci-only-jwt-secret-key-for-tests-0123456789abcdef
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      # The suite boots the app through backend/.venv/bin/python (see
+      # test_backend_startup.py), so the venv must live in the repository
+      # layout, not in the runner's global site-packages.
+      - name: Create virtualenv and install dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r requirements-dev.txt
+
+      # test_backend_startup.py asserts backend/.env defines DATABASE_URL and
+      # JWT_SECRET_KEY. .env is gitignored, so CI creates it from the
+      # environment values above (never committed).
+      - name: Create .env for the test run
+        run: |
+          printf 'DATABASE_URL=%s\nJWT_SECRET_KEY=%s\n' \
+            "$DATABASE_URL" "$JWT_SECRET_KEY" > .env
+
+      - name: Create test database
+        run: |
+          .venv/bin/python - <<'PY'
+          import psycopg
+          with psycopg.connect("postgresql://riva:riva_ci_only@localhost:5432/ledgerai", autocommit=True) as conn:
+              with conn.cursor() as cur:
+                  cur.execute("SELECT 1 FROM pg_database WHERE datname = 'ledgerai_test'")
+                  if cur.fetchone() is None:
+                      cur.execute("CREATE DATABASE ledgerai_test")
+          PY
+
+      - name: Run tests
+        run: .venv/bin/python -m pytest -q

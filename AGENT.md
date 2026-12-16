@@ -69,9 +69,13 @@ ledger-ai/
 │   ├── glass.ts           ← Liquid Glass material (navigation only)
 │   ├── validate.mjs       ← `npm run design:check` token/rule validator
 │   └── README.md
-├── docs/
+├── docs/                  ← documentation (see docs/README.md for the index)
 │   ├── DESIGN_SYSTEM.md   ← the full design system spec (11 sections + appendices)
-│   └── RIVA-Production-Readiness-Report.md
+│   ├── architecture/      ← architecture notes
+│   ├── api/               ← API reference
+│   ├── development/       ← setup, testing, contributing
+│   ├── audits/            ← engineering / production-readiness audits
+│   └── archive/           ← historical fix reports (moved out of the root)
 ├── frontend/              ← "RIVA Desktop" — main web app, Next.js 14, port 3000
 ├── webapp/                ← "RIVA App" — mobile-first PWA, Next.js 14, port 3001
 ├── backend/               ← FastAPI + SQLAlchemy + PostgreSQL, port 8000
@@ -98,7 +102,7 @@ ledger-ai/
 - FastAPI monolith — **all ~33 routes live in `main.py`** (no routers). SQLAlchemy 2.0 typed models (`models.py`), Alembic migrations (`alembic/`), PostgreSQL (psycopg v3; local `.env` points at `postgresql+psycopg://localhost/ledgerai`).
 - Key modules: `accounting_service.py` (double-entry core), `account_service.py` (default chart of accounts), `analytics_service.py` / `report_service.py` (reports + export), `ai_provider.py` / `ai_service.py` / `ai_tools.py` (AI layer), `transaction_recorder.py` (intent → journal entry), `conversation_service.py` (chat persistence), `permissions.py` (**new, not yet wired in**), `rate_limiter.py`, `timeout_middleware.py`.
 - Run: `backend/run-backend.sh` (requires `backend/.venv`) → uvicorn on `0.0.0.0:8000`.
-- Tests: `backend/test_*.py` (59+ tests, incl. query-performance regressions). Run with the venv's pytest.
+- Tests: `backend/test_*.py` (141 tests, incl. query-performance regressions). Run with the venv's pytest. Install test deps with `pip install -r requirements-dev.txt`.
 
 ### How the pieces connect
 
@@ -109,7 +113,7 @@ webapp   (3001) ─┘        │
                           └─► OpenAI-compatible LLM API (OPENAI_BASE_URL / OPENAI_API_KEY)
 ```
 
-Both frontends read `NEXT_PUBLIC_API_URL` from `.env.local` (dev: `http://localhost:8000`; prod: `https://riva-kwbg.onrender.com`). **If this var is missing in Vercel, login silently breaks** (requests go to Vercel itself) — see `PRODUCTION_FIX.md`.
+Both frontends read `NEXT_PUBLIC_API_URL` from `.env.local` (dev: `http://localhost:8000`; prod: `https://riva-kwbg.onrender.com`). **If this var is missing in Vercel, login silently breaks** (requests go to Vercel itself) — see `docs/archive/fix-reports/PRODUCTION_FIX.md`.
 
 ---
 
@@ -299,7 +303,7 @@ Full component specs (sizes, states, spacing, mobile behavior), color semantics,
   Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
   ```
 - **Never commit** `.env`, `.env.local`, `node_modules/`, `.next/`, `.venv/`, or the legacy `frontend-backup/`/`frontend_old/`/`frontend-before-final/` trees.
-- Root is cluttered with session fix-notes (`*_FIX.md`, `VERIFICATION_COMPLETE.md`, zips). Treat them as historical records, not instructions; don't create more of them — put durable knowledge in `docs/` or this file.
+- Session fix-notes now live in `docs/archive/fix-reports/`. Treat them as historical records, not instructions; don't create more of them — put durable knowledge in `docs/` or this file.
 - The repo is public but **proprietary** — don't add licenses, don't publish secrets, don't assume open-source norms.
 
 ---
@@ -342,10 +346,10 @@ Full component specs (sizes, states, spacing, mobile behavior), color semantics,
 
 ### Environment / configuration notes
 
-- Frontends: `NEXT_PUBLIC_API_URL` (the single most common production break — see `PRODUCTION_FIX.md`).
+- Frontends: `NEXT_PUBLIC_API_URL` (the single most common production break — see `docs/archive/fix-reports/PRODUCTION_FIX.md`).
 - Backend: `DATABASE_URL`, `JWT_SECRET_KEY` (≥32 chars), `JWT_REFRESH_SECRET_KEY`, `JWT_ACCESS_TOKEN_EXPIRES_MINUTES` (clamped 15–30), `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL`, `HOST`/`PORT`/`RELOAD`. Template: `backend/.env.example`.
 - AI degrades gracefully when unconfigured (`ai_provider.is_configured()`), with a user-facing message — keep that path working.
-- Production: frontends on Vercel, backend on Render (`https://riva-kwbg.onrender.com`), DB Neon Postgres (pooler quirks — see `test_neon_pooler_fix.py`, `DATABASE_FIX.md`).
+- Production: frontends on Vercel, backend on Render (`https://riva-kwbg.onrender.com`), DB Neon Postgres (pooler quirks — see `test_neon_pooler_fix.py`, `docs/archive/fix-reports/backend/DATABASE_FIX.md`).
 
 ---
 
@@ -356,7 +360,7 @@ Verified against the working tree — treat as live landmines:
 1. **Backend working tree does not import.** Uncommitted changes: `auth.py` **removed `get_current_user`** while `main.py:32` still imports it, and `models.py` uses `UniqueConstraint` without importing it (and defines `BusinessMember` twice — lines ~153 and ~514). `import models` raises `NameError`; the server cannot start. Likely another session mid-refactor (a `permissions.py` RBAC layer exists but is unwired and itself references an undefined `user.id`). **Do not build on top of this state — confirm it's resolved before backend work.**
 2. **`next build` fails in sandboxed environments** — `next/font/google` fetches (Manrope, Inter, JetBrains Mono, Vazirmatn) are blocked by network egress. This is *not* a code regression. Verify with `./node_modules/.bin/tsc --noEmit` and `./node_modules/.bin/next lint` (use local binaries — `npx` tries to fetch from npm). `next dev` works.
 3. **Authenticated visual QA needs the real backend + login** — in a sandbox the auth gate shows the login screen and the authenticated shell can't be reached. Full QA (light/dark/RTL/mobile) requires the owner to run all three processes and log in.
-4. **Stale docs:** `frontend/DESIGN.md` was rewritten (2026-10-07) as a pointer to the design system — if you find an older copy describing "Signal teal #0E7C6B" or paper `#F7F7F4`, it's superseded (primary is Deep Navy `#101C2C`, paper is `#F7F7F3`). `frontend/README.md` still references a removed `lib/mock/mockChat.ts` fallback and says tokens live in `tailwind.config.ts`. **`docs/DESIGN_SYSTEM.md` + this file win over both.**
+4. **Stale docs:** `frontend/DESIGN.md` was rewritten (2026-10-07) as a pointer to the design system — if you find an older copy describing "Signal teal #0E7C6B" or paper `#F7F7F4`, it's superseded (primary is Deep Navy `#101C2C`, paper is `#F7F7F3`). `frontend/README.md` was rewritten (2026-12-16) against the real implementation. **`docs/DESIGN_SYSTEM.md` + this file win over both.**
 5. **`useChat` hardcoded Persian error strings** (frontend) — error bubbles don't follow locale; fix by routing through `t()`.
 6. **Duplicate i18n dictionaries** (frontend vs webapp) drift by design; when you fix a shared string, check both apps.
 7. **`webapp/lib 2/` and `webapp/webapp/`** — stray duplicate directories; ignore/do not import from them.

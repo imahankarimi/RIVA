@@ -1,0 +1,14 @@
+# RIVA backend — development and testing dependencies.
+#
+# Installs the production requirements first, then adds test tooling.
+# Do NOT duplicate production pins here; edit requirements.txt instead.
+#
+#   .venv/bin/python -m pip install -r requirements-dev.txt
+#
+# The test suite also needs a dedicated PostgreSQL database (TEST_DATABASE_URL).
+# See docs/development/testing.md.
+
+-r requirements.txt
+
+# Test runner. Verified with the full suite (141 tests) on pytest 9.1.1.
+pytest==9.1.1

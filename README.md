@@ -1,165 +1,183 @@
-# RIVA
+<p align="center">
+  <img src="RIVA-Brand-Assets/01-Primary-Logo/Light/riva-logo-light.svg" alt="RIVA" width="220">
+</p>
 
-### AI-powered accounting and financial intelligence for businesses.
+<h3 align="center">AI-powered accounting and financial intelligence for businesses</h3>
 
-**RIVA** helps businesses manage their financial data, understand what is happening inside their business, and turn financial information into actionable decisions.
+<p align="center">
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="AGENT.md">Contributor Guide</a> ·
+  <a href="docs/DESIGN_SYSTEM.md">Design System</a>
+</p>
 
-Instead of simply showing numbers, RIVA is being built to answer the questions behind them:
+<p align="center">
+  <img src="https://img.shields.io/badge/status-active%20development-101C2C" alt="Status: active development">
+  <img src="https://img.shields.io/badge/backend-FastAPI-101C2C" alt="Backend: FastAPI">
+  <img src="https://img.shields.io/badge/frontend-Next.js%2014-101C2C" alt="Frontend: Next.js 14">
+  <img src="https://img.shields.io/badge/license-proprietary-101C2C" alt="License: proprietary">
+</p>
+
+---
+
+RIVA is a financial platform for businesses that goes beyond recording
+transactions. It pairs a real double-entry accounting engine with a
+grounded AI assistant, so the books stay correct while the questions behind
+the numbers get answered:
 
 > **What is happening? Why does it matter? What should I do next?**
 
----
+The product is under active development. Features are labelled below by their
+actual implementation status.
 
-## ✨ Why RIVA?
+## Core capabilities
 
-Traditional accounting software is good at recording what happened.
+| Capability | Status | Notes |
+|---|---|---|
+| Double-entry accounting | Implemented | Journal entries, chart of accounts, balances, periods |
+| Multi-business workspaces | Implemented | Per-business tenancy; base currency locked at creation |
+| Authentication | Implemented | JWT access + refresh tokens, email verification and password reset flows |
+| Role-based access | Implemented | `owner`, `accountant`, `viewer` roles enforced on business routes |
+| Transactions | Implemented | Search, filters, income and expense views |
+| Reports | Implemented | Period views, category breakdown, recurring detection, CSV/XLSX/PDF export |
+| AI assistant | Implemented | Natural-language chat grounded in business data via deterministic tools |
+| Bilingual interface | Implemented | English and Persian (RTL), with locale-aware currency formatting |
+| Installable PWA | Implemented | Both web apps ship a manifest, service worker and icons |
+| RIVA Advisor dashboard | Placeholder | Foundation screen; the intelligence layer is not built yet |
+| Budgets, goals, debts, subscriptions | Demo only | UI exists with sample data; no backend model |
+| Forecasting | Planned | Not implemented |
+| Native iOS client | Foundation | SwiftUI project with tokens, networking and auth; no product screens yet |
 
-RIVA is being built to go one step further — connecting accounting data with financial intelligence and AI to help businesses understand their current position and what may come next.
+The AI assistant is grounded by design: the model interprets, the code
+computes. Thirteen deterministic tools read the ledger and return figures; any
+write goes through a preview and confirm step where the server re-validates and
+posts the journal entry. The assistant never invents numbers.
 
-RIVA combines:
+## Technology stack
 
-- 📒 **Accounting** — structured financial records and double-entry accounting
-- 💰 **Transactions** — income, expenses, accounts, and business activity
-- 📊 **Financial Intelligence** — trends, analysis, reports, and business health
-- 🤖 **AI Assistance** — interact with your financial data using natural language
-- 🧠 **RIVA Advisor** — insights, alerts, recommendations, and financial analysis
-- 🔮 **Prediction** — cash-flow, revenue, and financial risk analysis
-- 🌍 **Business Context** — financial information interpreted within the context of the business
+| Layer | Technologies |
+|---|---|
+| Backend | FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL, Pydantic, PyJWT, bcrypt |
+| Desktop app | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Framer Motion, Recharts |
+| Mobile PWA | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Glisse |
+| Design system | CSS custom properties, Tailwind preset, shared token validator |
+| AI | OpenAI-compatible LLM provider, deterministic tool layer |
+| iOS | SwiftUI (iOS 17+), no third-party runtime dependencies |
 
----
+## Architecture
 
-## 🚀 Core Features
+```
+frontend  (Next.js, :3000) ─┐
+                            ├─► FastAPI backend (:8000) ─► PostgreSQL
+webapp    (Next.js, :3001) ─┘            │
+                                         └─► OpenAI-compatible LLM API
+```
 
-### 📒 Accounting
+- **`backend/`** — a FastAPI monolith holding the accounting engine, reporting,
+  AI tooling, authentication and permissions.
+- **`frontend/`** — the desktop-oriented web application.
+- **`webapp/`** — the mobile-first installable PWA.
+- **`design-system/`** — the shared token source of truth consumed by both
+  frontends.
+- **`ios/`** — a native SwiftUI client, currently at foundation stage.
 
-RIVA is built around a real accounting foundation rather than a simple expense tracker.
+Both frontends are separate applications that share code by physical copy, not
+by a shared package. See [`docs/architecture/overview.md`](docs/architecture/overview.md)
+for the full architecture and [`docs/architecture/data-model.md`](docs/architecture/data-model.md)
+for the ledger model.
 
-- Double-entry accounting
-- Accounts and account groups
-- Income and expense management
-- Transaction recording
-- Financial periods
-- Business-level accounting context
-- Base currency management
+## Repository structure
 
-### 🤖 AI Assistance
+```
+RIVA/
+├── backend/            FastAPI API, accounting engine, AI tooling, tests
+├── frontend/           Desktop web application (Next.js, port 3000)
+├── webapp/             Mobile-first PWA (Next.js, port 3001)
+├── design-system/      Shared design tokens, Tailwind preset, validator
+├── ios/                Native SwiftUI client (foundation)
+├── docs/               Documentation — see docs/README.md
+├── RIVA-Brand-Assets/  Logos, symbols, wordmarks
+├── .github/            CI workflows, issue and PR templates
+├── AGENT.md            Contributor and agent operating guide
+└── README.md
+```
 
-Interact with RIVA using natural language instead of navigating through every financial screen manually.
+## Development setup
 
-Ask questions, analyze transactions, and perform supported financial actions through an AI-powered interface connected to your business data.
+**Prerequisites:** Node.js 22, Python 3.14, PostgreSQL, npm (for `frontend/`)
+and pnpm (for `webapp/`).
 
-### 🧠 RIVA Advisor
+```bash
+# Backend — http://localhost:8000
+cd backend
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env        # set DATABASE_URL and JWT_SECRET_KEY
+./run-backend.sh
 
-RIVA Advisor is the intelligence layer of the platform.
+# Desktop app — http://localhost:3000
+cd frontend
+npm install
+cp .env.example .env.local  # set NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+npm run dev
 
-It is designed to turn financial data into useful business insight rather than simply displaying another chart.
+# Mobile PWA — http://localhost:3001
+cd webapp
+pnpm install
+cp .env.example .env.local  # set NEXT_PUBLIC_API_URL=http://localhost:8000
+pnpm dev
+```
 
-Planned and developing capabilities include:
+Full setup instructions, environment variables and verification commands are in
+[`docs/development/setup.md`](docs/development/setup.md).
 
-- 📈 Revenue and cost trend analysis
-- 💵 Profitability analysis
-- 💧 Cash position monitoring
-- ⚠️ Smart financial alerts
-- 🎯 Action-oriented recommendations
-- 🔮 Cash-flow forecasting
-- 📊 Revenue forecasting
-- 🛡️ Financial risk detection
-- 💬 Natural-language financial analysis
-- 🔎 Ask RIVA
+## Environments
 
----
+| Surface | URL |
+|---|---|
+| Desktop app | https://theriva.ir |
+| Mobile PWA | https://app.theriva.ir |
+| Backend API | https://riva-kwbg.onrender.com |
 
-## 🖥️ Product Preview
+## Testing and CI
 
-> Screenshots coming soon.
+- Backend: pytest suite in `backend/test_*.py` — **141 tests**, verified against
+  a dedicated PostgreSQL test database. The suite is fail-closed about which
+  database it touches. Test dependencies live in `backend/requirements-dev.txt`.
+- Frontends: typecheck, lint, design-system check and production build for both
+  apps.
+- GitHub Actions workflows in `.github/workflows/` run these checks on every
+  relevant push and pull request.
 
-More product screenshots will be added as RIVA's online environments are deployed.
+See [`docs/development/testing.md`](docs/development/testing.md) and
+[`docs/development/ci.md`](docs/development/ci.md).
 
----
+## Documentation
 
-## 🌐 Built for Modern Businesses
+| Document | Contents |
+|---|---|
+| [`docs/README.md`](docs/README.md) | Documentation index |
+| [`AGENT.md`](AGENT.md) | Operating guide: architecture, feature status, conventions |
+| [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Design system specification |
+| [`docs/architecture/overview.md`](docs/architecture/overview.md) | System architecture |
+| [`docs/api/README.md`](docs/api/README.md) | Backend HTTP surface |
+| [`docs/development/setup.md`](docs/development/setup.md) | Local setup |
+| [`docs/development/testing.md`](docs/development/testing.md) | Testing |
+| [`docs/audits/`](docs/audits/) | Engineering and production-readiness audits |
+| [`docs/archive/`](docs/archive/) | Historical fix reports |
 
-RIVA is designed around the needs of businesses rather than personal budgeting.
+## Security and proprietary software
 
-The platform is being built with:
+RIVA is **proprietary software** developed by Mahan Karimi. This repository is
+publicly visible for product demonstration, development history, and portfolio
+purposes. The source code is **not open source**, and no open-source license is
+granted by making this repository public. The code may not be redistributed,
+modified, resold, or used commercially without explicit permission from the
+author.
 
-- 🌍 Multi-language support
-- 🇮🇷 Persian RTL interface
-- 💱 Business base currency
-- 🏢 Multi-business context
-- 📊 Financial reporting
-- 🤖 AI-powered financial interaction
-- 📱 Responsive web experience
+For security issues, see [`SECURITY.md`](SECURITY.md). Do not open public issues
+for vulnerabilities.
 
----
-
-## 🛠️ Technology
-
-### Frontend
-
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- Recharts
-- Lucide
-- Vazirmatn
-
-### Backend
-
-- FastAPI
-- Python
-- SQLAlchemy
-- Alembic
-- PostgreSQL
-
-### AI
-
-RIVA's AI layer is designed to work with the underlying accounting and financial data so that AI responses and insights can be grounded in the actual financial context of the business.
-
----
-
-## 📁 Project Structure
-
-    RIVA/
-    ├── backend/        # FastAPI backend and accounting services
-    ├── frontend/       # Main RIVA application
-    ├── webapp/         # RIVA web application
-    ├── docs/           # Project documentation and screenshots
-    ├── riva-showcase.html
-    ├── start-riva.sh
-    └── README.md
-
----
-
-## 🚧 Development Status
-
-**RIVA v1 — Active Development**
-
-RIVA v1 represents the current foundation of the product.
-
-Core accounting, transaction management, financial reporting, AI assistance, and the initial RIVA Advisor experience are being actively developed.
-
-Some functionality is already implemented and functional, while other capabilities are still under development and will be expanded in future releases.
-
-The project is evolving toward a broader financial intelligence platform with deeper analytics, forecasting, automation, and AI-driven business insights.
-
----
-
-## 🔒 Proprietary Software
-
-RIVA is proprietary software developed by **Mahan Karimi**.
-
-This repository is publicly visible for product demonstration, development history, and portfolio purposes.
-
-The source code is **not open source**.
-
-No open-source license is granted by making this repository public. The code may not be redistributed, modified, resold, or used commercially without explicit permission from the author.
-
----
-
-## 👨‍💻 Author
+## Author
 
 **Mahan Karimi**
 
@@ -167,8 +185,4 @@ RIVA is an independent product developed by Mahan Karimi.
 
 ---
 
-### RIVA
-
-**Records. Intelligence. Visibility. Automation.**
-
-*Turning financial data into business intelligence.*
+<p align="center"><strong>RIVA</strong> — Records. Intelligence. Visibility. Automation.</p>

@@ -1,0 +1,61 @@
+# Contributing to RIVA
+
+RIVA is proprietary software. This repository is public for demonstration,
+development history, and portfolio purposes — it is not open source, and no
+open-source license is granted. See [`SECURITY.md`](SECURITY.md) and the
+proprietary notice in [`README.md`](README.md).
+
+External contributions are not accepted by default. If you are working on this
+repository with the author's authorization, the guidance below applies.
+
+## Before you start
+
+Read [`AGENT.md`](AGENT.md). It is the operating guide: product context,
+architecture, feature status (implemented vs planned), conventions, and known
+traps. For UI work, also read [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
+
+## Ground rules
+
+- Do not modify application business logic, backend behavior, APIs, database
+  schemas, or authentication unless the task requires it.
+- Do not invent features, test results, or deployment status. If something is
+  not implemented, label it as planned.
+- Shared primitives (`lib/`, `components/ui/`, `components/motion/`) exist in
+  both `frontend/` and `webapp/` as physical copies. Apply the same change to
+  both and keep their public APIs in sync.
+- Never commit `.env`, `.env.local`, `node_modules/`, `.next/`, `.venv/`, or the
+  legacy `frontend-backup/`, `frontend_old/`, `frontend-before-final/` trees.
+- Do not edit the legacy frontend copies.
+
+## Development setup
+
+See [`docs/development/setup.md`](docs/development/setup.md).
+
+## Verification
+
+Run the checks for the area you changed. See
+[`docs/development/testing.md`](docs/development/testing.md) for the full list.
+
+```bash
+# backend (install test deps once: pip install -r requirements-dev.txt)
+cd backend && .venv/bin/python -m pytest -q
+
+# frontend
+cd frontend && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/next lint && npm run design:check
+
+# webapp
+cd webapp && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/next lint && npm run design:check
+```
+
+## Pull requests
+
+- Keep changes focused and describe what changed and why.
+- Use the pull request template.
+- Confirm the relevant checks pass before requesting review.
+- Note any migration, environment variable, or known gap in the PR description.
+
+## Documentation
+
+- Durable engineering knowledge belongs in `docs/` or `AGENT.md`.
+- Historical session notes belong in `docs/archive/`, not the repository root.
+- Update [`docs/README.md`](docs/README.md) when you add a document.
