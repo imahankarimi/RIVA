@@ -28,6 +28,14 @@
   <img src="https://img.shields.io/badge/license-proprietary-101C2C" alt="License: proprietary">
 </p>
 
+## The RIVA film
+
+<p align="center"><em>Accounting tells you what happened. RIVA helps you decide what happens next.</em></p>
+
+https://github.com/user-attachments/assets/6d53133c-80f0-495b-b6bb-bbc3ac756f69
+
+<p align="center"><sub>Brand film · 1:16</sub></p>
+
 ---
 
 RIVA is a financial platform for businesses that goes beyond recording
