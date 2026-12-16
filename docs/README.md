@@ -9,6 +9,7 @@ partially implemented, it is labelled as such.
 | Document | What it covers |
 |---|---|
 | [`../README.md`](../README.md) | Product overview, stack, repository layout, quick start |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | Notable changes, Keep a Changelog format |
 | [`../AGENT.md`](../AGENT.md) | Operating guide for contributors: architecture, feature status, conventions, traps |
 | [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) | The complete design system specification (tokens, components, RTL, accessibility) |
 
@@ -32,6 +33,7 @@ partially implemented, it is labelled as such.
 | [`development/setup.md`](development/setup.md) | Local environment setup for backend, frontend and webapp |
 | [`development/testing.md`](development/testing.md) | Test suites, what they require, and how to run them |
 | [`development/ci.md`](development/ci.md) | GitHub Actions workflows and what each one validates |
+| [`development/releases.md`](development/releases.md) | Versioning, release checklist, and release notes template |
 
 ## Audits
 
@@ -67,5 +69,5 @@ should not be treated as current instructions — verify against the code.
 | [`../design-system/README.md`](../design-system/README.md) | How the shared design tokens are consumed and validated |
 | [`../frontend/README.md`](../frontend/README.md) | Desktop application notes |
 | [`../frontend/DESIGN.md`](../frontend/DESIGN.md) | Pointer to the design system (superseded by `docs/DESIGN_SYSTEM.md`) |
-| [`../ios/README.md`](../ios/README.md) | Native iOS client — Phase 1 foundation status |
 | [`../RIVA-Brand-Assets/README.md`](../RIVA-Brand-Assets/README.md) | Brand asset inventory |
+| [`../scripts/README.md`](../scripts/README.md) | One-off maintenance scripts (historical) |

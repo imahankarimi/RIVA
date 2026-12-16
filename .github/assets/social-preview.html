@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RIVA — Social Preview</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: #0B0B0C;
+    color: #F4F1EA;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(168,185,245,0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168,185,245,0.055) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: -1px -1px;
+  }
+  .glow {
+    position: absolute; right: -180px; top: -180px;
+    width: 760px; height: 760px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(168,185,245,0.16) 0%, rgba(168,185,245,0.05) 42%, transparent 70%);
+  }
+  .glow2 {
+    position: absolute; left: -220px; bottom: -260px;
+    width: 620px; height: 620px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(168,185,245,0.08) 0%, transparent 68%);
+  }
+  .frame {
+    position: absolute; inset: 40px;
+    border: 1px solid rgba(168,185,245,0.16);
+    border-radius: 20px;
+  }
+  .content {
+    position: relative; z-index: 2;
+    height: 100%;
+    padding: 74px 84px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .top { display: flex; align-items: center; gap: 18px; }
+  .top img { height: 44px; width: auto; display: block; }
+  .top .rule { width: 1px; height: 30px; background: rgba(168,185,245,0.28); }
+  .top .tag {
+    font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: rgba(244,241,234,0.62);
+  }
+  .mid { max-width: 880px; }
+  .eyebrow {
+    font-size: 14px; letter-spacing: 0.26em; text-transform: uppercase;
+    color: #A8B9F5; margin-bottom: 22px;
+  }
+  h1 {
+    font-size: 76px; line-height: 1.02; font-weight: 600;
+    letter-spacing: -0.028em; color: #F4F1EA;
+  }
+  h1 .accent { color: #A8B9F5; }
+  .sub {
+    margin-top: 26px; font-size: 22px; line-height: 1.45;
+    color: rgba(244,241,234,0.72); max-width: 720px; font-weight: 400;
+  }
+  .bottom { display: flex; align-items: flex-end; justify-content: space-between; }
+  .pillars { display: flex; gap: 34px; }
+  .pillar { font-size: 15px; letter-spacing: 0.06em; color: rgba(244,241,234,0.58); }
+  .pillar b { color: #F4F1EA; font-weight: 600; }
+  .url {
+    font-size: 15px; letter-spacing: 0.12em; color: #A8B9F5;
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="glow2"></div>
+  <div class="frame"></div>
+  <div class="content">
+    <div class="top">
+      <img src="riva-symbol.svg" alt="RIVA symbol">
+      <div class="rule"></div>
+      <div class="tag">Financial Intelligence Platform</div>
+    </div>
+
+    <div class="mid">
+      <div class="eyebrow">Records · Intelligence · Visibility · Automation</div>
+      <h1>Accounting that<br><span class="accent">thinks ahead.</span></h1>
+      <p class="sub">An AI-powered accounting and financial intelligence platform for businesses — grounded in a real double-entry ledger.</p>
+    </div>
+
+    <div class="bottom">
+      <div class="pillars">
+        <div class="pillar"><b>Double-entry</b> ledger</div>
+        <div class="pillar"><b>Grounded</b> AI assistant</div>
+        <div class="pillar"><b>Bilingual</b> EN · فارسی</div>
+      </div>
+      <div class="url">theriva.ir</div>
+    </div>
+  </div>
+</body>
+</html>

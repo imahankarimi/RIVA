@@ -76,12 +76,6 @@ npm run design:check
 `design:check` runs `design-system/validate.mjs` and fails if the shared token
 wiring is broken or a colour token lost its dark-mode counterpart.
 
-## iOS
-
-`ios/scripts/test.sh` runs the Swift foundation test suite. It requires a
-Swift toolchain; the Xcode app build was not verified (Xcode is not installed on
-the development machine). See `ios/README.md`.
-
 ## What is not covered
 
 - No end-to-end browser tests.

@@ -4,10 +4,19 @@
 
 <h3 align="center">AI-powered accounting and financial intelligence for businesses</h3>
 
+<p align="center"><em>Records. Intelligence. Visibility. Automation.</em></p>
+
 <p align="center">
   <a href="docs/README.md">Documentation</a> ·
   <a href="AGENT.md">Contributor Guide</a> ·
-  <a href="docs/DESIGN_SYSTEM.md">Design System</a>
+  <a href="docs/DESIGN_SYSTEM.md">Design System</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/imahankarimi/RIVA/actions/workflows/backend.yml"><img src="https://github.com/imahankarimi/RIVA/actions/workflows/backend.yml/badge.svg" alt="Backend CI"></a>
+  <a href="https://github.com/imahankarimi/RIVA/actions/workflows/frontend.yml"><img src="https://github.com/imahankarimi/RIVA/actions/workflows/frontend.yml/badge.svg" alt="Frontend CI"></a>
+  <a href="https://github.com/imahankarimi/RIVA/actions/workflows/webapp.yml"><img src="https://github.com/imahankarimi/RIVA/actions/workflows/webapp.yml/badge.svg" alt="Webapp CI"></a>
 </p>
 
 <p align="center">
@@ -29,6 +38,18 @@ the numbers get answered:
 The product is under active development. Features are labelled below by their
 actual implementation status.
 
+## At a glance
+
+| | |
+|---|---|
+| **Product** | RIVA — accounting and financial intelligence for businesses |
+| **Surfaces** | Desktop web app, mobile PWA, REST API |
+| **Languages** | English, Persian (RTL) |
+| **Currencies** | IRR, TOMAN, USD, EUR, GBP (one base currency per business) |
+| **Backend** | FastAPI · SQLAlchemy 2.0 · PostgreSQL |
+| **Frontend** | Next.js 14 · React 18 · TypeScript · Tailwind CSS |
+| **CI** | GitHub Actions — backend tests, typecheck, lint, design check, build |
+
 ## Core capabilities
 
 | Capability | Status | Notes |
@@ -45,7 +66,7 @@ actual implementation status.
 | RIVA Advisor dashboard | Placeholder | Foundation screen; the intelligence layer is not built yet |
 | Budgets, goals, debts, subscriptions | Demo only | UI exists with sample data; no backend model |
 | Forecasting | Planned | Not implemented |
-| Native iOS client | Foundation | SwiftUI project with tokens, networking and auth; no product screens yet |
+| Native iOS client | In development | A SwiftUI foundation exists but is not yet part of this repository |
 
 The AI assistant is grounded by design: the model interprets, the code
 computes. Thirteen deterministic tools read the ledger and return figures; any
@@ -61,7 +82,7 @@ posts the journal entry. The assistant never invents numbers.
 | Mobile PWA | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Glisse |
 | Design system | CSS custom properties, Tailwind preset, shared token validator |
 | AI | OpenAI-compatible LLM provider, deterministic tool layer |
-| iOS | SwiftUI (iOS 17+), no third-party runtime dependencies |
+| iOS | SwiftUI (iOS 17+), no third-party runtime dependencies — in development, not yet in this repository |
 
 ## Architecture
 
@@ -78,7 +99,6 @@ webapp    (Next.js, :3001) ─┘            │
 - **`webapp/`** — the mobile-first installable PWA.
 - **`design-system/`** — the shared token source of truth consumed by both
   frontends.
-- **`ios/`** — a native SwiftUI client, currently at foundation stage.
 
 Both frontends are separate applications that share code by physical copy, not
 by a shared package. See [`docs/architecture/overview.md`](docs/architecture/overview.md)
@@ -93,7 +113,6 @@ RIVA/
 ├── frontend/           Desktop web application (Next.js, port 3000)
 ├── webapp/             Mobile-first PWA (Next.js, port 3001)
 ├── design-system/      Shared design tokens, Tailwind preset, validator
-├── ios/                Native SwiftUI client (foundation)
 ├── docs/               Documentation — see docs/README.md
 ├── RIVA-Brand-Assets/  Logos, symbols, wordmarks
 ├── .github/            CI workflows, issue and PR templates
@@ -162,6 +181,9 @@ See [`docs/development/testing.md`](docs/development/testing.md) and
 | [`docs/api/README.md`](docs/api/README.md) | Backend HTTP surface |
 | [`docs/development/setup.md`](docs/development/setup.md) | Local setup |
 | [`docs/development/testing.md`](docs/development/testing.md) | Testing |
+| [`docs/development/ci.md`](docs/development/ci.md) | CI workflows |
+| [`docs/development/releases.md`](docs/development/releases.md) | Release process |
+| [`CHANGELOG.md`](CHANGELOG.md) | Notable changes |
 | [`docs/audits/`](docs/audits/) | Engineering and production-readiness audits |
 | [`docs/archive/`](docs/archive/) | Historical fix reports |
 
