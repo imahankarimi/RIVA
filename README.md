@@ -1,5 +1,6 @@
 <p align="center">
-  <img src="RIVA-Brand-Assets/01-Primary-Logo/Light/riva-logo-light.svg" alt="RIVA" width="220">
+  <img src="RIVA-Brand-Assets/01-Primary-Logo/Light/riva-logo-light.svg#gh-light-mode-only" alt="RIVA" width="220">
+  <img src="RIVA-Brand-Assets/01-Primary-Logo/Dark/riva-logo-dark.svg#gh-dark-mode-only" alt="RIVA" width="220">
 </p>
 
 <h3 align="center">AI-powered accounting and financial intelligence for businesses</h3>
