@@ -1,0 +1,137 @@
+/* Shared RIVA identity animation. Only used by genuine loading states. */
+.riva-loader-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgb(var(--c-loader-navy));
+  color: rgb(var(--c-loader-white));
+}
+
+.riva-loader-logo {
+  --perimeter: calc(var(--dur-logo-trace) * 1.42);
+  --handoff: calc(var(--perimeter) - 65ms);
+  --finish: calc(var(--handoff) + 360ms);
+  display: block;
+  width: min(28vw, 124px, 30vh);
+  height: auto;
+  overflow: visible;
+  flex: none;
+}
+
+.riva-loader-fill {
+  fill: currentColor;
+  opacity: 0;
+  animation: riva-loader-fill var(--dur-slow) var(--ease-standard) var(--finish) both;
+}
+
+/* Each dash ends at the same moving point. The extra gap keeps its tail
+   from wrapping onto the far side of the closed contour at launch. */
+.riva-loader-trace {
+  --travel: var(--perimeter);
+  --start: 0ms;
+  animation: riva-loader-trace-out var(--dur-slow) var(--ease-standard) var(--finish) both;
+}
+.riva-loader-trace + .riva-loader-trace {
+  --travel: 360ms;
+  --start: var(--handoff);
+}
+.riva-loader-trace path {
+  stroke-dasharray: var(--length) 2;
+  stroke-width: 2.2;
+  animation: riva-loader-trace var(--travel) cubic-bezier(.36,.03,.35,1) var(--start) both;
+}
+.riva-loader-line { --length: 1; opacity: .67; }
+.riva-loader-tail { --length: .095; opacity: .5; }
+.riva-loader-trace .riva-loader-tip { --length: .026; stroke-width: 3.6; }
+.riva-loader-trace + .riva-loader-trace .riva-loader-tail { --length: .25; }
+.riva-loader-trace + .riva-loader-trace .riva-loader-tip { --length: .08; }
+
+@keyframes riva-loader-trace {
+  from { stroke-dashoffset: calc(var(--length) * 1px); opacity: 0; }
+  7% { opacity: var(--intensity, 1); }
+  86% { opacity: var(--intensity, 1); }
+  to { stroke-dashoffset: calc((var(--length) - 1) * 1px); opacity: var(--rest, 0); }
+}
+.riva-loader-line { --intensity: .67; --rest: .67; }
+.riva-loader-tail { --intensity: .5; }
+@keyframes riva-loader-trace-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes riva-loader-fill {
+  to { opacity: 1; }
+}
+
+/* The long reflection and its narrow leading edge orbit the outer bevel.
+   The short inset catches the same light as it crosses the crown. */
+.riva-loader-sweep {
+  stroke: rgb(var(--c-loader-steel));
+  animation: riva-loader-catch var(--dur-slow) ease-out calc(var(--finish) + var(--dur-slow)) both;
+}
+.riva-loader-sweep path {
+  stroke-width: 3;
+  opacity: .36;
+  animation: riva-loader-orbit var(--dur-logo-sweep) linear calc(var(--finish) + var(--dur-slow)) infinite;
+}
+.riva-loader-sweep path:nth-child(2) {
+  stroke-width: 2;
+  opacity: .75;
+  --phase: -.145px;
+}
+.riva-loader-sweep path:last-child {
+  stroke-width: 2;
+  animation-name: riva-loader-inset;
+}
+@keyframes riva-loader-catch { from { opacity: 0; } to { opacity: 1; } }
+@keyframes riva-loader-orbit {
+  from { stroke-dashoffset: var(--phase, 0px); }
+  25% { stroke-dashoffset: calc(var(--phase, 0px) - .22px); }
+  70% { stroke-dashoffset: calc(var(--phase, 0px) - .74px); }
+  to { stroke-dashoffset: calc(var(--phase, 0px) - 1px); }
+}
+@keyframes riva-loader-inset {
+  0%, 62% { stroke-dashoffset: 0px; opacity: 0; }
+  80% { opacity: .6; }
+  100% { stroke-dashoffset: -1px; opacity: 0; }
+}
+.riva-loader-settled {
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-riva);
+}
+.riva-loader-screen[data-exiting] {
+  pointer-events: none;
+  animation: riva-loader-exit var(--dur-moderate) var(--ease-standard) both;
+}
+.riva-loader-screen[data-exiting] .riva-loader-settled { opacity: 1; }
+.riva-loader-screen[data-exiting] .riva-loader-sweep { animation: none; opacity: 0; }
+
+@keyframes riva-loader-exit {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Preserve the full branded sequence with stationary contour fades.
+     The global reduced-motion rule otherwise collapses these animations. */
+  .riva-loader-fill { animation-duration: var(--dur-slow) !important; }
+  .riva-loader-trace { animation-duration: var(--dur-slow) !important; }
+  .riva-loader-trace .riva-loader-line {
+    stroke-dasharray: none;
+    animation-name: riva-loader-reduced-trace;
+    animation-duration: var(--travel) !important;
+  }
+  .riva-loader-tail, .riva-loader-tip, .riva-loader-sweep { display: none; }
+  .riva-loader-screen[data-exiting] { animation-duration: 1ms; }
+  .riva-loader-settled { transition: none; }
+}
+
+@keyframes riva-loader-reduced-trace {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Only the pre-paint landing handoff can activate the initial drawing. */
+.riva-global-content { display: contents; }
+html:not([data-riva-entry]) .riva-loader-screen { display: none; }
+html[data-riva-entry] .riva-global-content:not([data-exiting]) { visibility: hidden; }

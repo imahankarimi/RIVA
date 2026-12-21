@@ -37,7 +37,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         <span className="text-[12.5px] text-ink-soft">{formatDate(tx.date, locale)}</span>
         <span
           className={cn(
-            "font-mono font-figures text-[13.5px] font-semibold tabular-nums",
+            "font-mono tracking-[-0.01em] text-[13.5px] font-semibold tabular-nums",
             positive ? "text-fin-positive" : "text-fin-negative"
           )}
         >
@@ -82,7 +82,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <p
             className={cn(
-              "font-mono font-figures text-[14.5px] font-semibold tabular-nums",
+              "font-mono tracking-[-0.01em] text-[14.5px] font-semibold tabular-nums",
               positive ? "text-fin-positive" : "text-fin-negative"
             )}
           >

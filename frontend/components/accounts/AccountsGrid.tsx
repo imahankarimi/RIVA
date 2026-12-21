@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -58,9 +60,11 @@ const FILTERS: Array<{ value: Account["type"] | "all"; labelKey: string }> = [
 type AddStep = "idle" | "form" | "loading" | "success";
 
 export function AccountsGrid({
+  internal = false,
   accounts,
   currency,
 }: {
+  internal?: boolean;
   accounts: Account[];
   currency: BackendCurrency;
 }) {
@@ -126,6 +130,7 @@ export function AccountsGrid({
         {FILTERS.map((tab) => (
           <button
             key={tab.value}
+            aria-pressed={internal ? filter === tab.value : undefined}
             onClick={() => setFilter(tab.value)}
             className={cn(
               "glass-lens rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
@@ -162,9 +167,11 @@ export function AccountsGrid({
             return (
               <motion.div
                 key={account.id}
-                initial={{ opacity: 0, y: 12 }}
+                layout={internal ? "position" : false}
+                whileHover={internal ? { y: -2 } : undefined}
+                initial={internal ? { opacity: 0.65, y: 5 } : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: i * 0.05 }}
+                transition={internal ? { duration: DURATION.base, ease: EASE_OUT, delay: Math.min(i, 3) * 0.025 } : { duration: 0.3, delay: i * 0.05 }}
                 className="group relative cursor-pointer overflow-hidden rounded-xl bg-card p-4 ring-1 ring-line transition-shadow hover:shadow-card"
               >
                 <div className={cn("absolute inset-y-0 start-0 w-1", meta.accent)} />
@@ -180,7 +187,7 @@ export function AccountsGrid({
                   <p className="mt-3 truncate text-sm font-semibold text-foreground">{account.name}</p>
 
                   <p className="mt-3 text-xl font-bold tabular-nums tracking-tight text-foreground">
-                    {formatCurrency(account.balance, currency, locale)}
+                    {internal ? <span key={account.balance} className="riva-value">{formatCurrency(account.balance, currency, locale)}</span> : formatCurrency(account.balance, currency, locale)}
                   </p>
 
                   <div className="mt-2 flex items-center justify-between">
@@ -244,6 +251,7 @@ export function AccountsGrid({
                         return (
                           <button
                             key={type}
+                            aria-pressed={internal ? draftType === type : undefined}
                             onClick={() => setDraftType(type)}
                             className={cn(
                               "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
@@ -265,7 +273,7 @@ export function AccountsGrid({
                 )}
 
                 {step === "loading" && (
-                  <motion.div key="loading" className="flex flex-col items-center gap-3 text-muted-foreground">
+                  <motion.div key="loading" initial={internal ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={internal ? { opacity: 0 } : undefined} className="flex flex-col items-center gap-3 text-muted-foreground">
                     <Loader2 className="size-8 animate-spin" />
                     <p className="text-sm">{t("accounts.connecting")}</p>
                   </motion.div>

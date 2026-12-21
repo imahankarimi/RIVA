@@ -65,6 +65,11 @@ export const rivaPreset = {
         // navy in light but warm white in dark, so a hardcoded white
         // foreground vanishes in dark mode.
         onSignal: "rgb(var(--c-on-signal) / <alpha-value>)",
+        loader: {
+          navy: "rgb(var(--c-loader-navy) / <alpha-value>)",
+          white: "rgb(var(--c-loader-white) / <alpha-value>)",
+          steel: "rgb(var(--c-loader-steel) / <alpha-value>)",
+        },
 
         // --- Status ramp ----------------------------------------------------
         // The only place rose / amber / moss are allowed to appear.

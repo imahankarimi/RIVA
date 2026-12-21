@@ -1,5 +1,6 @@
 "use client";
 
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 import { motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, Download, Sparkle, User } from "lucide-react";
 import { downloadReportExport } from "@/lib/api/chat";
@@ -11,6 +12,7 @@ import { QuickChoices } from "./QuickChoices";
 import type { ChatMessage as ChatMessageType } from "@/lib/types";
 
 interface ChatMessageProps {
+  latest?: boolean;
   message: ChatMessageType;
   onConfirm?: () => void;
   onCancel?: () => void;
@@ -18,14 +20,14 @@ interface ChatMessageProps {
   isSubmitting?: boolean;
 }
 
-export function ChatMessage({ message, onConfirm, onCancel, onChoice, isSubmitting }: ChatMessageProps) {
+export function ChatMessage({ latest, message, onConfirm, onCancel, onChoice, isSubmitting }: ChatMessageProps) {
   const isUser = message.role === "user";
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={latest ? { opacity: 0, y: 6 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: DURATION.base, ease: EASE_OUT }}
       className="group relative flex gap-3 px-3 py-4 sm:gap-4 sm:px-4 sm:py-6"
     >
       {/* Avatar */}

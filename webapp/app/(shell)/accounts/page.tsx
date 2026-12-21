@@ -64,7 +64,7 @@ export default function AccountsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
         >
-          <AccountsGrid accounts={accounts} currency={business.currency} />
+          <AccountsGrid internal accounts={accounts} currency={business.currency} />
         </motion.div>
       )}
     </div>

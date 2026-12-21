@@ -30,6 +30,9 @@
   /* --- Surfaces ---------------------------------------------------------
      Light mode is designed around warm-white paper with pure-white cards
      lifting off it, so elevation reads without needing heavy shadows. */
+  --c-loader-navy: 16 28 44;
+  --c-loader-white: 255 255 255;
+  --c-loader-steel: 126 147 167;
   --c-paper: 247 247 243; /* Warm White — page background        */
   --c-surface: 255 255 255; /* cards, bars                        */
   --c-surface-muted: 244 244 240; /* inset wells, table headers      */
@@ -349,6 +352,9 @@
   --dur-base: 180ms;
   --dur-moderate: 240ms;
   --dur-slow: 320ms;
+  /* Identity animation runs only while actual loading is pending. */
+  --dur-logo-trace: 780ms;
+  --dur-logo-sweep: 2800ms;
   --ease-riva: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -368,6 +374,9 @@
    the same direction it does in light mode. Every foundation token and every
    semantic token above MUST have a counterpart here with the same name. */
 .dark {
+  --c-loader-navy: 16 28 44;
+  --c-loader-white: 255 255 255;
+  --c-loader-steel: 126 147 167;
   color-scheme: dark;
 
   --c-paper: 16 19 26; /* Deep Ink — page */

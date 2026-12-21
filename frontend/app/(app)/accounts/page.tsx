@@ -64,7 +64,7 @@ export default function AccountsPage() {
           )}
 
           {status !== "loading" && status !== "error" && accounts.length > 0 && (
-            <AccountsGrid accounts={accounts} currency={business.currency} />
+            <AccountsGrid internal accounts={accounts} currency={business.currency} />
           )}
         </motion.div>
       </div>

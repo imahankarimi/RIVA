@@ -1,25 +1,116 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Menu, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { BrandMark } from "@/components/landing/BrandMark";
-import { LandingThemeToggle } from "@/components/landing/LandingThemeToggle";
+import { transitionLanguage } from "./transitionLanguage";
+import styles from "./LandingNav.module.css";
 import { rivaWebappUrl } from "@/lib/riva-links";
 import { useTheme } from "@/lib/theme/ThemeProvider";
-import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { label: "Platform", href: "#platform" },
-  { label: "Intelligence", href: "#intelligence" },
-  { label: "Insights", href: "#insights" },
-  { label: "Technology", href: "#technology" },
+  { label: "landing.navProduct", href: "#connected" },
+  { label: "landing.navIntelligence", href: "#riva-ai" },
+  { label: "landing.navAdvisor", href: "#advisor" },
+  { label: "landing.navTrust", href: "#technology" },
 ] as const;
 
-export function LandingNav() {
-  const [scrolled, setScrolled] = useState(false);
+function LanguagePicker({ onOpen }: { onOpen: () => void }) {
+  const { t, locale, setLocale } = useI18n();
+  const [expanded, setExpanded] = useState(false);
+  const picker = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (!expanded) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!picker.current?.contains(event.target as Node)) setExpanded(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [expanded]);
+
+  return (
+    <div
+      ref={picker}
+      className="relative"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && expanded) {
+          event.stopPropagation();
+          setExpanded(false);
+          trigger.current?.focus();
+        }
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        aria-label={`${t("common.changeLanguage")} · ${locale.toUpperCase()}`}
+        aria-expanded={expanded}
+        aria-controls={expanded ? "landing-languages" : undefined}
+        className={styles.language}
+        onClick={() => {
+          if (!expanded) onOpen();
+          setExpanded(!expanded);
+        }}
+      >
+        <span className={styles.flag} aria-hidden>
+          {locale === "en" ? "🇬🇧" : (
+            <Image src="/images/flags/landing-fa.png" alt="" width={24} height={24} unoptimized />
+          )}
+        </span>
+        <ChevronDown size={14} aria-hidden />
+      </button>
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            id="landing-languages"
+            role="group"
+            aria-label={t("common.changeLanguage")}
+            className={styles.options}
+            initial={reduced ? false : { opacity: 0, y: -5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: reduced ? 0 : .18, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {(["en", "fa"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                aria-pressed={locale === code}
+                onClick={() => {
+                  setExpanded(false);
+                  trigger.current?.focus();
+                  const page = picker.current?.closest<HTMLElement>("[data-landing]");
+                  if (locale !== code && page) {
+                    void transitionLanguage(page, code, () => setLocale(code));
+                  }
+                }}
+              >
+                <span lang="en" dir="ltr">{code === "en" ? "English" : "Persian"}</span>
+                {locale === code && <Check size={15} aria-hidden />}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function LandingNav({ onBackToTop }: { onBackToTop: () => void }) {
+  const { t, locale } = useI18n();
+  const header = useRef<HTMLElement>(null);
+  const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
@@ -27,12 +118,59 @@ export function LandingNav() {
   const { resolved } = useTheme();
   const webappHref = rivaWebappUrl(resolved);
 
+  function navigate(event: React.MouseEvent<HTMLAnchorElement>) {
+    setOpen(false);
+    // Lenis handles fine pointers. Use native smooth scrolling on touch devices.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        !window.matchMedia("(prefers-reduced-motion: no-preference) and (not (pointer: fine))").matches) return;
+    const hash = event.currentTarget.hash;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth" }));
+  }
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const bar = header.current;
+    const hero = document.getElementById("top");
+    if (!bar || !hero) return;
+    // Track chapter starts in page order. Sticky scenes stay active until the next chapter.
+    const chapters = [
+      { start: document.querySelector("#riva-ai"), href: "#riva-ai" },
+      { start: document.querySelector("#reach"), href: "#connected" },
+      { start: document.querySelector("#advisor")?.previousElementSibling, href: "#advisor" },
+      { start: document.querySelector("#advisor"), href: "#advisor" },
+      { start: document.querySelector("#payment"), href: "#connected" },
+      { start: document.querySelector("#technology"), href: "#technology" },
+    ];
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeMenu = () => setOpen(false);
+    let lastProgress = -1;
+    const update = () => {
+      const bounds = hero.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -bounds.top / Math.max(1, bounds.height)));
+      const marker = window.innerHeight * .35;
+      let current = "";
+      for (const { start, href } of chapters) {
+        if (start && start.getBoundingClientRect().top <= marker) current = href;
+      }
+      setActive(current);
+      if (progress !== lastProgress) {
+        bar.style.setProperty("--hero-progress", String(progress));
+        lastProgress = progress;
+      }
+    };
+    update();
+    desktop.addEventListener("change", closeMenu);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      desktop.removeEventListener("change", closeMenu);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [locale]);
 
   useEffect(() => {
     if (!open) return;
@@ -56,32 +194,42 @@ export function LandingNav() {
   }, [open]);
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
-        scrolled || open
-          ? "border-b border-line bg-paper/[0.85] backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent"
-      )}
-    >
-      <div className="mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
-        <Link
-          href="/"
-          aria-label="RIVA — home"
-          className="relative z-10 shrink-0 rounded-sm"
+    <header ref={header} data-lenis-prevent={open ? "" : undefined} className={styles.header}>
+      <div className={styles.bar}>
+        <button
+          type="button"
+          aria-label={`RIVA — ${t("landing.BackToTop")}`}
+          className="relative z-10 flex shrink-0 cursor-pointer items-center rounded-sm transition-opacity duration-200 hover:opacity-80"
+          onClick={() => {
+            if (open) {
+              setOpen(false);
+              requestAnimationFrame(onBackToTop);
+            } else {
+              onBackToTop();
+            }
+          }}
         >
           <BrandMark priority width={104} />
-        </Link>
+        </button>
 
-        <nav aria-label="Primary" className="hidden lg:block">
+        <nav aria-label={t("landing.Primary")} className={styles.links}>
           <ul className="flex items-center gap-1">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="rounded-md px-3.5 py-2 text-[13px] font-medium text-ink-soft transition-colors duration-200 hover:bg-surfaceMuted hover:text-ink"
+                  onClick={navigate}
+                  className="rounded-md px-3.5 py-2 text-[13px] font-medium text-ink-soft transition-colors duration-200 hover:text-ink"
+                  aria-current={active === link.href ? "location" : undefined}
                 >
-                  {link.label}
+                  {t(link.label)}
+                  {active === link.href && (
+                    <motion.span
+                      className={styles.indicator}
+                      layoutId="landing-active"
+                      transition={{ duration: reduceMotion ? 0 : .26, ease: [0.16, 1, 0.3, 1] }}
+                    />
+                  )}
                 </a>
               </li>
             ))}
@@ -90,10 +238,10 @@ export function LandingNav() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <a
-            href={webappHref}
+            data-riva-web-entry="" href={webappHref}
             className="group hidden h-9 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface/50 px-4 text-[12.5px] font-semibold text-ink transition-colors duration-base ease-riva hover:border-signal-300 hover:bg-surfaceMuted/70 lg:inline-flex"
           >
-            Get RIVA Webapp
+            {t("landing.GetRivaWebapp")}
             <ArrowUpRight
               size={12}
               strokeWidth={2.2}
@@ -101,18 +249,12 @@ export function LandingNav() {
               aria-hidden
             />
           </a>
-          <LandingThemeToggle />
+          <LanguagePicker onOpen={() => setOpen(false)} />
           <Link
             href="/login"
-            className="hidden whitespace-nowrap rounded-md px-3 py-2 text-[13px] font-medium text-ink-soft transition-colors hover:text-ink sm:inline-flex"
+            className="group hidden h-9 whitespace-nowrap items-center gap-1.5 rounded-lg bg-signal-500 px-4 text-[13px] font-semibold text-onSignal shadow-subtle transition-all duration-200 ease-riva motion-safe:hover:-translate-y-px hover:bg-signal-600 hover:shadow-card active:translate-y-0 active:shadow-none sm:inline-flex"
           >
-            Sign in
-          </Link>
-          <Link
-            href="/login"
-            className="group hidden h-9 whitespace-nowrap items-center gap-1.5 rounded-lg bg-signal-500 px-4 text-[13px] font-semibold text-onSignal shadow-subtle transition-all duration-200 ease-riva hover:-translate-y-0.5 hover:bg-signal-600 sm:inline-flex"
-          >
-            Get started
+            {t("landing.GetStarted")}
             <ArrowUpRight
               size={14}
               strokeWidth={2.2}
@@ -125,7 +267,7 @@ export function LandingNav() {
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="landing-mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={t(open ? "landing.CloseMenu" : "landing.OpenMenu")}
             className="inline-flex size-10 items-center justify-center rounded-lg border border-line bg-surface/70 text-ink transition-colors hover:bg-surfaceMuted lg:hidden"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
@@ -141,19 +283,20 @@ export function LandingNav() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="border-t border-line bg-paper/95 backdrop-blur-xl lg:hidden"
+            className={styles.panel}
           >
-            <nav aria-label="Mobile" className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8">
+            <nav aria-label={t("landing.Mobile")} className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8">
               <ul className="flex flex-col">
                 {NAV_LINKS.map((link, index) => (
                   <li key={link.href}>
                     <a
                       ref={index === 0 ? firstLinkRef : undefined}
                       href={link.href}
-                      onClick={() => setOpen(false)}
+                      aria-current={active === link.href ? "location" : undefined}
+                      onClick={navigate}
                       className="flex items-center justify-between border-b border-line-soft py-4 text-[17px] font-medium text-ink transition-colors hover:text-signal-400"
                     >
-                      {link.label}
+                      {t(link.label)}
                       <ArrowUpRight size={16} className="text-ink-faint" />
                     </a>
                   </li>
@@ -161,11 +304,11 @@ export function LandingNav() {
               </ul>
               <div className="mt-6 flex flex-col gap-3">
                 <a
-                  href={webappHref}
+                  data-riva-web-entry="" href={webappHref}
                   onClick={() => setOpen(false)}
                   className="group inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-5 text-[14px] font-semibold text-ink transition-colors duration-base ease-riva hover:border-signal-300 hover:bg-surfaceMuted"
                 >
-                  Get RIVA Webapp
+                  {t("landing.GetRivaWebapp")}
                   <ArrowUpRight
                     size={15}
                     strokeWidth={2.2}
@@ -178,14 +321,7 @@ export function LandingNav() {
                   onClick={() => setOpen(false)}
                   className="inline-flex h-12 items-center justify-center rounded-lg bg-signal-500 px-5 text-[14px] font-semibold text-onSignal"
                 >
-                  Get started
-                </Link>
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="inline-flex h-12 items-center justify-center rounded-lg border border-line px-5 text-[14px] font-semibold text-ink"
-                >
-                  Sign in
+                  {t("landing.GetStarted")}
                 </Link>
               </div>
             </nav>

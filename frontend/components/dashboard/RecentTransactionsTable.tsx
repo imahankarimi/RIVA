@@ -1,5 +1,7 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardAction } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -53,7 +55,7 @@ export function RecentTransactionsTable({ transactions }: { transactions: Transa
           <EmptyState title={t("overview.noTransactions")} body={t("overview.noTransactionsBody")} />
         ) : (
           <div className="overflow-x-auto">
-            <div className="min-w-[600px] space-y-1">
+            <div className="relative min-w-[600px] space-y-1">
               <div className="grid grid-cols-[1fr_140px_110px_120px_32px] gap-4 border-b pb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 <span>{t("overview.merchant")}</span>
                 <span className="hidden sm:inline">{t("common.date")}</span>
@@ -62,12 +64,16 @@ export function RecentTransactionsTable({ transactions }: { transactions: Transa
                 <span />
               </div>
 
-              {rows.map((tx) => {
+              <AnimatePresence mode="popLayout">
+              {rows.map((tx, i) => {
                 const Icon = iconFor(tx.icon);
                 const positive = tx.amount > 0;
                 return (
-                  <div
-                    key={tx.id}
+                  <motion.div
+                    key={tx.id} layout="position"
+                    initial={{ opacity: 0.65, y: 4 }} animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -3, transition: { duration: DURATION.fast } }}
+                    transition={{ duration: DURATION.base, ease: EASE_OUT, delay: Math.min(i, 3) * 0.025 }}
                     className="group grid grid-cols-[1fr_140px_110px_120px_32px] items-center gap-4 rounded-lg py-2.5 transition-colors hover:bg-muted/50"
                   >
                     <div className="flex items-center gap-3">
@@ -107,14 +113,15 @@ export function RecentTransactionsTable({ transactions }: { transactions: Transa
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="size-8 opacity-0 transition-opacity group-hover:opacity-100"
+                      className="size-8 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
                       aria-label={t("common.more")}
                     >
                       <MoreHorizontal className="size-4" />
                     </Button>
-                  </div>
+                  </motion.div>
                 );
               })}
+              </AnimatePresence>
             </div>
           </div>
         )}

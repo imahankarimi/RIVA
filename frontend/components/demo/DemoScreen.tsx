@@ -41,7 +41,7 @@ export function GoalCard({
   const { locale, t } = useI18n();
   const percent = Math.round((current / target) * 100);
   return (
-    <Card className="col-span-full">
+    <Card className="riva-plan col-span-full">
       <CardContent>
         <div className="flex items-center gap-4">
           <span className="flex size-11 items-center justify-center rounded-xl bg-muted text-2xl">{icon}</span>
@@ -82,7 +82,7 @@ export function RecurringRow({
 }) {
   const { locale, t } = useI18n();
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-line p-3 transition-colors hover:bg-muted/40">
+    <div className="riva-row flex items-center gap-3 rounded-lg border border-line p-3 transition-colors hover:bg-muted/40">
       <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-base">🔄</span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-foreground">{name}</p>

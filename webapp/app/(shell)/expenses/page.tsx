@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Search, TrendingDown, FileUp, SlidersHorizontal } from "lucide-react";
 import { WebappHeader } from "@/components/webapp/WebappHeader";
 import { WebappNotice } from "@/components/webapp/WebappNotice";
@@ -11,7 +10,7 @@ import { useBusiness } from "@/app/providers";
 import { usePreview } from "@/components/preview/PreviewProvider";
 import { GuestTransactionsView } from "@/components/preview/views/GuestTransactionsView";
 import { useTransactions } from "@/lib/hooks/useTransactions";
-import { TransactionRow } from "@/components/transactions/TransactionRow";
+import { TransactionList } from "@/components/transactions/TransactionList";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { ImportExportModal } from "@/components/settings/ImportExportModal";
@@ -128,20 +127,7 @@ export default function ExpensesPage() {
                 {filtered.length === 0 ? (
                   <p className="px-4 py-10 text-center text-[13px] text-ink-faint">{t("transactions.empty")}</p>
                 ) : (
-                  <AnimatePresence initial={false}>
-                    <div className="divide-y divide-line-soft">
-                      {filtered.map((tx, i) => (
-                        <motion.div
-                          key={tx.id}
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: Math.min(i * 0.025, 0.3), duration: 0.18, ease: EASE_OUT }}
-                        >
-                          <TransactionRow tx={tx} />
-                        </motion.div>
-                      ))}
-                    </div>
-                  </AnimatePresence>
+                  <TransactionList rows={filtered} />
                 )}
               </div>
             )}

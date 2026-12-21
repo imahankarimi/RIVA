@@ -1,221 +1,134 @@
 "use client";
 
-import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { CalendarIcon, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 
-export interface DateRange {
-  from?: Date;
-  to?: Date;
+export type DateRange = { from: Date; to: Date };
+
+function shift(date: Date, delta: number) {
+  return new Date(date.getFullYear(), date.getMonth() + delta, 1);
 }
 
-const DAYS_EN = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] as const;
-
-function daysForLocale(locale: string) {
-  return DAYS_EN;
-}
-
-function startOfMonth(d: Date) {
-  return new Date(d.getFullYear(), d.getMonth(), 1);
-}
-
-function addMonths(d: Date, n: number) {
-  return new Date(d.getFullYear(), d.getMonth() + n, 1);
-}
-
-function isSameDay(a: Date, b: Date) {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
-function isBetween(day: Date, from?: Date, to?: Date) {
-  if (!from || !to) return false;
-  const t = day.getTime();
-  return t >= from.getTime() && t <= to.getTime();
-}
-
-function inRange(day: Date, from?: Date, to?: Date, hovered?: Date | null) {
-  if (from && to) return isBetween(day, from, to);
-  if (from && hovered) {
-    const a = from.getTime();
-    const b = hovered.getTime();
-    const lo = Math.min(a, b);
-    const hi = Math.max(a, b);
-    return day.getTime() >= lo && day.getTime() <= hi;
-  }
-  return false;
-}
-
-function formatMonthLabel(date: Date, locale: string) {
-  return new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-US", {
-    month: "long",
-    year: "numeric",
-  }).format(date);
-}
-
-interface DateRangePickerProps {
+// The native top layer escapes the dashboard's clipped, transformed cards.
+// Keep the draft separate so dismissal never applies half a range.
+export function DateRangePicker({ selected, onSelect }: {
   selected?: DateRange;
-  onSelect?: (range: DateRange) => void;
-  defaultMonth?: Date;
-  numberOfMonths?: number;
-  className?: string;
-}
+  onSelect: (range?: DateRange) => void;
+}) {
+  const { dir, locale, t } = useI18n();
+  const reduced = useReducedMotion();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [month, setMonth] = useState(() => shift(new Date(), 0));
+  const [direction, setDirection] = useState(1);
+  const [anchor, setAnchor] = useState<Date>();
+  const [hover, setHover] = useState<Date>();
+  const language = locale === "fa" ? "fa-IR-u-ca-gregory" : "en-US";
+  const label = new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric" });
+  const title = new Intl.DateTimeFormat(language, { month: "long", year: "numeric" });
+  const weekday = new Intl.DateTimeFormat(language, { weekday: locale === "fa" ? "narrow" : "short" });
+  const number = new Intl.NumberFormat(language);
+  const transition = { duration: reduced ? 0 : DURATION.base, ease: EASE_OUT };
+  const start = anchor ?? selected?.from;
+  const end = anchor ? hover ?? anchor : selected?.to;
 
-function DateRangePicker({
-  selected,
-  onSelect,
-  defaultMonth,
-  numberOfMonths = 2,
-  className,
-}: DateRangePickerProps) {
-  const { dir, locale } = useI18n();
-  const base = defaultMonth ?? startOfMonth(new Date());
-  const [monthIndex, setMonthIndex] = React.useState(
-    Math.max(0, (base.getFullYear() - 2025) * 12 + base.getMonth())
-  );
-  const [hovered, setHovered] = React.useState<Date | null>(null);
+  function show() {
+    setAnchor(undefined);
+    setHover(undefined);
+    setMonth(shift(selected?.from ?? new Date(), 0));
+    dialog.current?.showModal();
+    dialog.current?.scrollTo(0, 0);
+    setOpen(true);
+  }
 
-  const from = selected?.from;
-  const to = selected?.to;
-
-  const months = React.useMemo(() => {
-    const baseMonth = startOfMonth(
-      addMonths(new Date(2025, 0, 1), Math.max(0, monthIndex))
-    );
-    return Array.from({ length: numberOfMonths }, (_, i) =>
-      addMonths(baseMonth, i)
-    );
-  }, [monthIndex, numberOfMonths]);
-
-  function renderMonth(monthStart: Date) {
-    const first = startOfMonth(monthStart);
-    const offset = first.getDay();
-    const daysInMonth = new Date(
-      first.getFullYear(),
-      first.getMonth() + 1,
-      0
-    ).getDate();
-
-    const cells: (Date | null)[] = [];
-    for (let i = 0; i < offset; i++) cells.push(null);
-    for (let d = 1; d <= daysInMonth; d++) {
-      cells.push(new Date(first.getFullYear(), first.getMonth(), d));
+  function choose(day: Date) {
+    if (!anchor) {
+      setAnchor(day);
+      setHover(undefined);
+      return;
     }
+    onSelect(day < anchor ? { from: day, to: anchor } : { from: anchor, to: day });
+    setAnchor(undefined);
+    setOpen(false);
+  }
 
-    return (
-      <div key={first.toISOString()} className="flex w-full flex-col gap-3">
-        <div className="text-center text-xs font-semibold text-foreground">
-          {formatMonthLabel(first, locale)}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1">
-          {daysForLocale(locale).map((d) => (
-            <div
-              key={d}
-              className="flex h-7 items-center justify-center text-[10px] font-medium text-muted-foreground"
-            >
-              {d}
-            </div>
-          ))}
-
-          {cells.map((day, i) => {
-            if (!day)
-              return <div key={`e${i}`} className="h-7" />;
-
-            const start = from && isSameDay(day, from);
-            const end = to && isSameDay(day, to);
-            const inSel = inRange(day, from, to, hovered);
-            const isToday = isSameDay(day, new Date());
-
-            const handleClick = () => {
-              if (!onSelect) return;
-              if (!from || (from && to)) {
-                onSelect({ from: day, to: undefined });
-              } else {
-                if (day.getTime() < from.getTime()) {
-                  onSelect({ from: day, to: from });
-                } else {
-                  onSelect({ from, to: day });
-                }
-              }
-            };
-
-            return (
-              <motion.button
-                key={day.toISOString()}
-                type="button"
-                whileTap={{ scale: 0.9 }}
-                onClick={handleClick}
-                onMouseEnter={() => setHovered(day)}
-                onMouseLeave={() => setHovered(null)}
-                className={cn(
-                  "glass-lens relative flex h-7 items-center justify-center text-[11px] font-medium transition-all duration-100 rounded-sm",
-                  inSel && "bg-primary/15 text-foreground",
-                  start && "rounded-l-md bg-primary text-primary-foreground",
-                  end && "rounded-r-md bg-primary text-primary-foreground",
-                  start && end && "rounded-md",
-                  !inSel &&
-                    "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  isToday && !start && !end && "font-semibold text-primary"
-                )}
-              >
-                {day.getDate()}
-              </motion.button>
-            );
-          })}
-        </div>
-      </div>
-    );
+  function navigate(delta: number) {
+    setHover(undefined);
+    setDirection(Math.sign(delta) * (dir === "rtl" ? -1 : 1));
+    setMonth(current => shift(current, delta));
   }
 
   return (
-    <div
-      dir={dir}
-      className={cn(
-        "w-full bg-popover p-4",
-        numberOfMonths > 1 &&
-          "flex flex-col gap-4 sm:gap-6 md:flex-row md:gap-8",
-        className
-      )}
-    >
-      <div className="flex items-center justify-between gap-2 pb-3">
-        <button
-          type="button"
-          aria-label="Previous month"
-          onClick={() => setMonthIndex((m) => Math.max(0, m - 1))}
-          className="glass-lens flex h-8 px-3 items-center justify-center rounded-md border border-border text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          ← Earlier
-        </button>
-        <span className="text-xs font-semibold text-foreground flex-1 text-center">
-          {months[0] ? formatMonthLabel(months[0], locale) : ""}
-          {numberOfMonths > 1 && months[1] && (
-            <span className="text-muted-foreground">
-              {" "}
-              — {formatMonthLabel(months[1], locale)}
-            </span>
-          )}
-        </span>
-        <button
-          type="button"
-          aria-label="Next month"
-          onClick={() => setMonthIndex((m) => m + 1)}
-          className="glass-lens flex h-8 px-3 items-center justify-center rounded-md border border-border text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          Next →
-        </button>
-      </div>
-
-      <div className="flex flex-col gap-4 md:gap-6 md:flex-row md:pt-10">
-        {months.map(renderMonth)}
-      </div>
-    </div>
+    <>
+      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={show}
+        className="flex min-h-8 max-w-full items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-xs font-normal text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+        <CalendarIcon className="size-4 shrink-0" />
+        {selected ? label.formatRange(selected.from, selected.to) : t("overview.pickRange")}
+      </button>
+      <dialog ref={dialog} dir={dir} aria-label={t("overview.pickRange")}
+        className="riva-range !m-auto max-h-[92dvh] w-[min(42rem,94vw)] max-w-none overflow-auto rounded-2xl bg-transparent p-0 text-popover-foreground backdrop:bg-black/30"
+        onCancel={event => { event.preventDefault(); setOpen(false); }}
+        onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
+        <motion.div initial={false}
+          animate={open ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.985, y: 4 }}
+          transition={transition}
+          onAnimationComplete={() => { if (!open) dialog.current?.close(); }}
+          className="rounded-2xl border border-line bg-popover p-3 sm:p-5">
+          <div className="flex items-center justify-between gap-1">
+            {([-12, -1, 1, 12] as const).map(delta => {
+              const Icon = delta === -12 ? ChevronsLeft : delta === -1 ? ChevronLeft : delta === 1 ? ChevronRight : ChevronsRight;
+              const name = delta === -12 ? t("calendar.previousYear") : delta === -1 ? t("calendar.previousMonth") :
+                delta === 1 ? t("calendar.nextMonth") : t("calendar.nextYear");
+              return <button key={delta} type="button" aria-label={name} title={name} onClick={() => navigate(delta)}
+                className="grid size-9 place-items-center rounded-full hover:bg-surfaceMuted">
+                <Icon className="size-4 rtl:rotate-180" />
+              </button>;
+            })}
+            <button type="button" aria-label={t("common.close")} onClick={() => setOpen(false)}
+              className="grid size-9 place-items-center rounded-full hover:bg-surfaceMuted"><X size={16} /></button>
+          </div>
+          <div className="overflow-hidden">
+            <motion.div key={month.getTime()} initial={reduced ? false : { x: direction * 10, opacity: 0.65 }}
+              animate={{ x: 0, opacity: 1 }} transition={transition} className="grid gap-5 sm:grid-cols-2">
+              {[month, shift(month, 1)].map((first, index) => {
+                const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+                return <section key={first.getTime()} className={index ? "hidden sm:block" : ""}>
+                  <h3 aria-live="polite" className="py-2 text-center text-sm font-semibold">{title.format(first)}</h3>
+                  <div className="grid grid-cols-7 gap-y-1 text-center text-xs" onMouseLeave={() => setHover(undefined)}>
+                    {Array.from({ length: 7 }, (_, i) =>
+                      <span key={i} className="py-2 text-muted-foreground">{weekday.format(new Date(2023, 0, i + 1))}</span>)}
+                    {Array.from({ length: 42 }, (_, i) => {
+                      const n = i - first.getDay() + 1;
+                      if (n < 1 || n > days) return <span key={i} className="h-9" />;
+                      const day = new Date(first.getFullYear(), first.getMonth(), n);
+                      const edge = +day === start?.getTime() || +day === end?.getTime();
+                      const inside = start && end && ((start < day && day < end) || (end < day && day < start));
+                      return <button key={i} type="button" aria-label={label.format(day)}
+                        aria-pressed={!!(edge || inside)} onClick={() => choose(day)}
+                        onMouseEnter={() => { if (anchor) setHover(day); }}
+                        onFocus={() => { if (anchor) setHover(day); }}
+                        className={cn("h-9 rounded-full transition-colors duration-180",
+                          edge ? "bg-primary text-primary-foreground" : inside ? "rounded-lg bg-primary/15 text-foreground" :
+                            "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                        {number.format(n)}
+                      </button>;
+                    })}
+                  </div>
+                </section>;
+              })}
+            </motion.div>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+            <span aria-live="polite">{start && end ? label.formatRange(start < end ? start : end, start < end ? end : start) : t("overview.pickRange")}</span>
+            <button type="button" className="rounded-full bg-surfaceMuted px-3 py-2"
+              onClick={() => { onSelect(undefined); setOpen(false); }}>{locale === "fa" ? "پاک کردن" : "Clear"}</button>
+          </div>
+        </motion.div>
+      </dialog>
+    </>
   );
 }
-
-export { DateRangePicker };

@@ -1,5 +1,8 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
+import { DURATION } from "@/lib/motion/tokens";
+
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useI18n } from "@/lib/i18n";
 import { formatCurrency, formatMonthShort } from "@/lib/currency";
@@ -10,6 +13,7 @@ import type { BackendCurrency } from "@/lib/currency";
 
 export function CashFlowChart({ months, currency }: { months: MonthPoint[]; currency: BackendCurrency }) {
   const { t, locale } = useI18n();
+  const reduced = useReducedMotion();
   const CC = useChartColors();
 
   const data = months.map((m) => ({
@@ -49,8 +53,8 @@ export function CashFlowChart({ months, currency }: { months: MonthPoint[]; curr
             stroke={CC.primary}
             strokeWidth={2}
             fill="url(#cashFlowFill)"
-            isAnimationActive
-            animationDuration={800}
+            isAnimationActive={!reduced}
+            animationDuration={DURATION.slow * 1000}
             animationEasing="ease-out"
           />
         </AreaChart>

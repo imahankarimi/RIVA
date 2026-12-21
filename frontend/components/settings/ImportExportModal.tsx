@@ -54,6 +54,7 @@ export function ImportExportModal({
         {(["export", "import"] as const).map((id) => (
           <button
             key={id}
+            aria-pressed={tab === id}
             onClick={() => setTab(id)}
             className={`glass-lens flex-1 rounded-md py-2 text-[13px] font-medium transition-colors duration-150 ${
               tab === id ? "bg-surface text-ink shadow-subtle" : "text-ink-faint hover:text-ink-soft"
@@ -64,11 +65,13 @@ export function ImportExportModal({
         ))}
       </div>
 
-      {tab === "export" ? (
-        <ExportPanel transactions={transactions} currency={currency} />
-      ) : (
-        <ImportPanel />
-      )}
+      <div key={tab} className="riva-state">
+        {tab === "export" ? (
+          <ExportPanel transactions={transactions} currency={currency} />
+        ) : (
+          <ImportPanel />
+        )}
+      </div>
     </Modal>
   );
 }

@@ -55,6 +55,51 @@ function accountIcon(account: Account) {
   }
 }
 
+/** The same face in the dashboard stack and the non-interactive public example. */
+export function AccountFace({
+  account,
+  currency,
+  index,
+}: {
+  account: Account;
+  currency: BackendCurrency;
+  index: number;
+}) {
+  const { t, locale } = useI18n();
+  const style = cardVisual(index);
+  const meta = TYPE_META[account.type];
+
+  return (
+    <div className={cn("flex h-[152px] w-full flex-col justify-between rounded-2xl px-5 py-4", style)}>
+      <div className="flex items-center justify-between">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold tracking-wide">{account.name}</p>
+          <span
+            className={cn(
+              "mt-1 inline-flex h-5 items-center rounded-full px-2 text-[10px] font-medium",
+              meta.chip
+            )}
+          >
+            {t(`accounts.${account.type === "asset" ? "assets" : account.type}`)}
+          </span>
+        </div>
+        {accountIcon(account)}
+      </div>
+
+      <div className="flex items-end justify-between">
+        <span className="flex items-center gap-2">
+          <span className="inline-flex h-7 w-10 items-center justify-center rounded-md bg-foreground/10 text-[9px] font-medium tracking-widest opacity-80">
+            •••• {String(Math.abs(account.balance)).slice(0, 1)}●
+          </span>
+        </span>
+        <p data-account-balance className="text-xl font-bold tabular-nums tracking-tight">
+          {formatCurrency(account.balance, currency, locale)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Account Cards — ported from the reference's stacked-card Account Cards
  * widget. Cards cycle to the front with a spring, each rendered from RIVA's
@@ -68,7 +113,7 @@ export function AccountCards({
   accounts: Account[];
   currency: BackendCurrency;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const safe = accounts
     .filter((a) => Number.isFinite(a.balance))
     .sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance))
@@ -109,10 +154,7 @@ export function AccountCards({
           {order.map((cardIdx, stackPos) => {
             const account = safe[cardIdx];
             if (!account) return null;
-            const isFront = stackPos === order.length - 1;
             const maxOffset = 48 / Math.max(order.length - 1, 1);
-            const style = cardVisual(cardIdx);
-            const meta = TYPE_META[account.type];
 
             return (
               <motion.button
@@ -127,33 +169,7 @@ export function AccountCards({
                 transition={{ type: "spring", stiffness: 400, damping: 28 }}
                 className="absolute inset-x-0 flex h-[152px] cursor-pointer text-left"
               >
-                <div className={cn("flex h-[152px] w-full flex-col justify-between rounded-2xl px-5 py-4", style)}>
-                  <div className="flex items-center justify-between">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold tracking-wide">{account.name}</p>
-                      <span
-                        className={cn(
-                          "mt-1 inline-flex h-5 items-center rounded-full px-2 text-[10px] font-medium",
-                          meta.chip
-                        )}
-                      >
-                        {t(`accounts.${account.type === "asset" ? "assets" : account.type}`)}
-                      </span>
-                    </div>
-                    {accountIcon(account)}
-                  </div>
-
-                  <div className="flex items-end justify-between">
-                    <span className="flex items-center gap-2">
-                      <span className="inline-flex h-7 w-10 items-center justify-center rounded-md bg-foreground/10 text-[9px] font-medium tracking-widest opacity-80">
-                        •••• {String(Math.abs(account.balance)).slice(0, 1)}●
-                      </span>
-                    </span>
-                    <p className="text-xl font-bold tabular-nums tracking-tight">
-                      {formatCurrency(account.balance, currency, locale)}
-                    </p>
-                  </div>
-                </div>
+                <AccountFace account={account} currency={currency} index={cardIdx} />
               </motion.button>
             );
           })}

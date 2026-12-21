@@ -1,0 +1,72 @@
+.track {height:755svh;background:#0a121c;color:#f7f7f3}
+.stage {position:sticky;top:0;height:100svh;overflow:hidden;perspective:1600px;z-index:3}
+/* Separate the opaque studio wall from the panels for instrument occlusion. */
+.track::before {content:"";display:block;position:sticky;top:0;height:100svh;margin-bottom:-100svh;background:radial-gradient(ellipse at 60% 65%,#354963,#172435 40%,#0a121c 78%)}
+.bar,.caption,.copy,.center {position:absolute;z-index:6}
+.bar {inset:clamp(78px,11svh,135px) var(--gutter) auto;display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.bar small,.copy small,.center p {color:#a9b8c6}
+.bar bdi,.copy bdi {font:500 12px var(--landing-label);color:#a9b8c6;margin-inline-end:1em}
+.center,.copy {text-wrap:balance;font-size:min(5vw,9svh);font-weight:500;line-height:1.04;letter-spacing:-.055em}
+.center {inset:18% 5% auto;text-align:center;font-size:min(4.5vw,7.8svh)}
+.center p {font-size:.77em;letter-spacing:-.04em;margin-top:.18em}
+.copy {inset-inline-start:var(--gutter);width:32%;top:50%;transform:translateY(-50%)}
+.beat:nth-child(5) .copy,.beat:nth-child(7) .copy {inset-inline:auto var(--gutter);text-align:end}
+.copy small {display:block;font-size:15px;letter-spacing:normal;margin-bottom:1.5em}
+.stage h3 span {display:inline-block;overflow:hidden;padding-bottom:.19em;margin-block-end:-.19em;white-space:pre;vertical-align:top}
+.stage h3 em {display:inline-block;font-style:normal}
+.stage:dir(rtl) :is(.copy,.center,.center p) {letter-spacing:normal;line-height:1.55}
+.caption {bottom:5%;inset-inline:5%;text-align:center;font-size:clamp(16px,1.65vw,30px);letter-spacing:-.028em;text-wrap:balance}
+.progress {position:absolute;bottom:0;height:2px;width:100%;background:#a9b8c6;transform-origin:left}
+.panel {position:absolute;top:50%;left:50%;width:1000px;height:560px;border-radius:22px;overflow:hidden;pointer-events:none;color:rgb(var(--c-ink));background:rgb(var(--c-paper));box-shadow:0 0 0 2px #dce3e9,0 3px 0 4px #637388,0 6px 0 5px #172435,0 42px 95px #0a121c99}
+.panel:after {content:"";position:absolute;inset:0;background:linear-gradient(116deg,#f7f7f31a,transparent 35% 77%,#a9b8c614);box-shadow:inset 0 0 0 1px #a9b8c655;border-radius:inherit}
+.panel>[data-content] {padding:24px}
+.heading {font-size:23px;font-weight:600;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.heading small {font-size:13px;font-weight:500}
+.world {position:absolute;left:8%;width:84%;height:43%;bottom:9%;transform-style:preserve-3d;pointer-events:none}
+.floor {position:absolute;left:-100%;width:300%;top:100%;height:220%;transform-origin:top;transform:rotateX(90deg) translateY(-50%);background:repeating-linear-gradient(90deg,#a9b8c639 0 1px,transparent 1px 5.55555%),repeating-linear-gradient(#a9b8c624 0 1px,transparent 1px 9%);mask-image:radial-gradient(ellipse,#000,transparent 68%)}
+.fin {position:absolute;bottom:0;width:8%;transform-style:preserve-3d;background:linear-gradient(145deg,currentColor,transparent 110%);box-shadow:inset 1px 1px #f7f7f39c;transform-origin:bottom}
+.fin i,.fin b {position:absolute;background:currentColor;box-shadow:inset 0 1px #f7f7f3}
+.fin i {width:5vw;height:100%;left:100%;transform-origin:left;transform:rotateY(90deg);background:linear-gradient(150deg,#26364a,transparent)}
+.fin b {width:100%;height:5vw;bottom:100%;transform-origin:bottom;transform:rotateX(90deg)}
+@media(max-aspect-ratio:11/10) {
+ .stage .beat .copy,.center {inset:18% 4% auto;width:auto;transform:none;text-align:center;font-size:min(8.5vw,5.3svh)}
+ .copy small {font-size:13px;margin-bottom:.6em}
+ .stage:dir(rtl) .beat .copy,.stage:dir(rtl) .center {font-size:min(7vw,4.4svh)}
+ .caption {bottom:4%}
+}
+@media(max-width:639px) {
+ .panel {width:390px;height:550px}
+ .panel>[data-content] {padding:15px}
+ .bar {font-size:12px}
+}
+@media(prefers-reduced-motion:reduce),(forced-colors:active) {
+ .track::before {display:none}
+ .track,.stage {height:auto}
+ .stage {position:relative;padding:80px 4%;perspective:none;background:radial-gradient(ellipse at 60% 65%,#354963,#172435 40%,#0a121c 78%)}
+ .stage .beat .copy,.stage .center,.stage .caption,.stage .bar,.stage .panel {position:static;transform:none;text-align:center;width:auto;margin:24px auto}
+ .stage .panel {max-width:1000px;height:auto;min-height:550px;text-align:start}
+ .beat {margin-top:76px}
+ .progress,.world {display:none}
+}
+.panel :global(.recharts-surface) text:global(.fill-ink) {font-size:15px}
+.fin {background:linear-gradient(165deg,color-mix(in srgb,currentColor 65%,transparent),#26364a77);border-inline-start:1px solid #dce3e961}
+.fin b {background:color-mix(in srgb,currentColor 65%,#26364a)}
+.fin i {background:linear-gradient(150deg,#26364a,#0a121c33);border-inline-end:1px solid #a9b8c62b}
+.floor {opacity:.62}
+@media(max-aspect-ratio:11/10) {
+ .world {bottom:14%;height:39%}
+}
+@media(max-width:959px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .track {height:655svh}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .stage .beat .copy,.center {top:21%;font-size:4.5svh}
+ .caption {font-size:14px;bottom:2%}
+}
+@media(max-height:519px) and (orientation:landscape){
+ .bar {top:70px;font-size:11px}
+ .center {top:29%;font-size:6svh}
+ .copy {top:56%;font-size:6svh}
+ .copy small {font-size:11px;margin-bottom:6px}
+ .caption {font-size:13px;bottom:2%}
+}

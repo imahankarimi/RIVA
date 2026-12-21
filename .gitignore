@@ -57,3 +57,8 @@ backend/backups/
 .mypy_cache/
 .coverage
 htmlcov/
+
+# Local development tools
+/.agents/
+/.perch/
+/skills-lock.json

@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
-import { AnimatePresence, motion } from "framer-motion";
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/glisse";
@@ -68,13 +69,16 @@ function subcategorySlices(category: AnalyticsCategory): Subslice[] {
 }
 
 export function CategoryDonut({
+  internal = false,
   data,
   currency,
 }: {
+  internal?: boolean;
   data: AnalyticsData;
   currency: BackendCurrency;
 }) {
   const { t, locale } = useI18n();
+  const reduced = useReducedMotion();
   const CC = useChartColors();
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -143,13 +147,14 @@ export function CategoryDonut({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
+            transition={internal ? { duration: reduced ? 0 : DURATION.fast, ease: EASE_OUT } : { duration: 0.2 }}
             className="mx-auto aspect-square h-[280px] w-full"
           >
             <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
                 data={pieData}
+                {...(internal && { isAnimationActive: !reduced, animationBegin: 0, animationDuration: DURATION.slow * 1000 })}
                 dataKey="value"
                 nameKey="name"
                 cx="50%"
@@ -200,7 +205,7 @@ export function CategoryDonut({
             const fill = CC.category[i % CC.category.length];
             const value = "value" in row ? row.value : row.amount;
             return (
-              <div key={i} className="flex items-center gap-2">
+              <div key={internal ? (selected ?? "all") + i : i} className="riva-row flex items-center gap-2">
                 <span
                   className="size-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: fill }}

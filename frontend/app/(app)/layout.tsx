@@ -1,5 +1,8 @@
 "use client";
 
+import "../../../design-system/internal-motion.css";
+import { MotionConfig } from "framer-motion";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
@@ -11,11 +14,12 @@ import { LiquidLensInstaller } from "@/app/LiquidLensInstaller";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
+    <MotionConfig reducedMotion="user">
     <AuthGate>
       <LiquidLensInstaller />
       <SidebarProvider>
         <AddIncomeProvider>
-          <div className="flex h-screen overflow-hidden bg-paper">
+          <div className="riva-internal flex h-screen overflow-hidden bg-paper">
             <Sidebar />
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
               {/*
@@ -26,9 +30,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 never hidden behind it. Desktop (`lg`) has a sidebar, not a bar,
                 so it needs no padding.
               */}
-              <main className="flex min-w-0 flex-1 flex-col overflow-y-auto pb-[calc(env(safe-area-inset-bottom)+80px)] lg:pb-0">
+              <PageTransition className="flex min-w-0 flex-1 flex-col overflow-y-auto pb-[calc(env(safe-area-inset-bottom)+80px)] lg:pb-0">
                 {children}
-              </main>
+              </PageTransition>
             </div>
             <MobileNav />
             <MobileNavDrawer />
@@ -37,5 +41,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </AddIncomeProvider>
       </SidebarProvider>
     </AuthGate>
+    </MotionConfig>
   );
 }

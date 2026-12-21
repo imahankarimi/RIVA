@@ -1,0 +1,78 @@
+.page {
+  --white:rgb(var(--c-ink));
+  --night:rgb(var(--c-paper));
+  --line:rgb(var(--c-signal-400)/.38);
+  --green:rgb(var(--c-fin-positive-fill));
+  background:var(--white);
+  color:var(--night);
+}
+.event,.inner {width:min(90%,1360px);margin:auto;padding-block:clamp(72px,8vw,140px)}
+.event {display:grid;grid-template-columns:42% 52%;column-gap:6%;align-items:center}
+.event>div {position:relative;min-width:0}
+.kicker {display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:16px;font:500 clamp(10px,.87vw,13px)/1.5 var(--landing-label);text-transform:uppercase;letter-spacing:.045em}
+.kicker span {text-align:end}
+.page h2 {font-size:clamp(48px,6.45vw,108px);line-height:.98;font-weight:500;letter-spacing:-.065em;text-wrap:balance;margin:clamp(28px,3vw,60px) 0 24px}
+.page p {font-size:clamp(16px,1.4vw,22px);line-height:1.55;max-width:39ch}
+.toggle {display:inline-flex;gap:24px;border-bottom:1px solid var(--line);margin-block:24px}
+.toggle button {font-weight:500;font-size:15px;min-height:44px;opacity:.72}
+.toggle button[aria-pressed=true] {opacity:1;box-shadow:0 2px currentColor}
+.dial {grid-area:1/2/3/3;container-type:inline-size}
+.dial svg {width:100%;overflow:visible}
+.deposit {fill:var(--green)}
+.deposit path {transition:transform .35s ease-out,opacity .25s}
+.dial[data-paid=false] .deposit path {transform:translate(20px,-40px);opacity:.28}
+.dial>div {position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1.5cqw;font-size:2.9cqw}
+.dial>div>bdi {font:500 6.35cqw/1.2 var(--landing-figures);letter-spacing:-.065em}
+.dial small {font-size:2.35cqw;text-transform:uppercase;letter-spacing:.1em}
+.record {align-self:end;color:var(--white);background:var(--night);border-inline-start:4px solid var(--green)}
+.record>div,.accounts>div {border:none;background:none;border-radius:0;box-shadow:none}
+.record a {display:none}
+.ledger {background:var(--night);color:var(--white)}
+.heading,.proof {display:grid;grid-template-columns:1.2fr 1fr;gap:10%;align-items:end}
+.heading p {margin-bottom:24px;color:rgb(var(--c-ink-soft))}
+.heading h2 {max-width:10ch}
+.map {margin-block:clamp(44px,6vw,90px);display:grid;grid-template-columns:23% 54% 23%;align-items:stretch}
+.column {display:grid;grid-template-rows:48px 32px 80px 32px 68px}
+.column:last-child {text-align:end}
+.column strong {font-weight:500}
+.column span {color:rgb(var(--c-ink-soft));font-size:clamp(12px,1.2vw,18px)}
+.column bdi {font:500 clamp(19px,3.15vw,52px)/1.2 var(--landing-figures);letter-spacing:-.06em}
+.column bdi:first-of-type {color:rgb(var(--c-fin-positive))}
+.map svg {width:100%;height:260px;fill:none;stroke:var(--green);stroke-width:1}
+.map path:nth-last-child(2) {stroke:currentColor;stroke-width:1.6}
+.page:dir(rtl) .map svg {transform:scaleX(-1)}
+.proof {align-items:center;border-top:1px solid var(--line);padding-top:28px}
+.proof p {display:flex;align-items:center;gap:10px;font-size:clamp(14px,1.25vw,19px);margin-bottom:16px;max-width:none}
+.proof p bdi {margin-inline-start:auto;font-family:var(--landing-figures)}
+.proof p svg {width:18px}
+.accounts {border-inline-start:1px solid var(--line);padding-inline-start:6%}
+@media(max-width:850px){
+ .event,.heading,.proof {grid-template-columns:1fr;gap:0}
+ .dial {grid-area:auto;max-width:490px;width:100%;margin:12px auto 32px}
+ .lead h2 {max-width:14ch}
+ .map {grid-template-columns:34% 32% 34%;margin-block:24px}
+ .column strong {font-size:12px}
+ .column bdi {font-size:clamp(15px,4.7vw,30px)}
+ .column {grid-template-rows:48px 36px 64px 44px 48px}
+ .map svg {height:240px}
+ .accounts {border:0;border-top:1px solid var(--line);padding:0;margin-top:12px}
+ .accounts>div {padding-inline:0}
+ .proof {padding-top:0}
+ .proof p {gap:5px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ .deposit path,.map path:nth-last-child(n+3) {transition:none}
+ .record li,.accounts li div div {transform:none!important;opacity:1!important}
+ .accounts li div div div {display:none}
+}
+.dial small bdi {font:500 3.2cqw var(--landing-figures);color:color-mix(in srgb,var(--green) 74%,var(--night))}
+.record {min-height:132px}
+.unpaid {padding:16px 20px;font-size:15px}
+.unpaid>div {display:flex;justify-content:space-between;margin-top:24px}
+.unpaid bdi {font-family:var(--landing-figures)}
+.map path:nth-last-child(n+3) {transition:opacity .3s ease-out}
+.map[data-paid=false] path:nth-last-child(n+3) {opacity:.16}
+.accounts[data-paid=true] li:last-child>div:last-child>div>div {visibility:hidden}
+@media(min-width:851px) {
+ .lead h2 {max-width:10ch}
+}

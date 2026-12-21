@@ -1,0 +1,83 @@
+/* Only the two authenticated/preview shells opt in. Keep fixed descendants
+   anchored to the viewport by never transforming the main scroll container. */
+@keyframes riva-reveal {
+  from { opacity: .68; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes riva-update {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.riva-internal) :where(button, a[href], [role="option"], [role="tab"], tbody tr,
+    input, textarea, select, [role="switch"]) {
+    transition-property: background-color, border-color, color, box-shadow, opacity, scale;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-riva);
+  }
+
+  .riva-internal :is(button:enabled, a[href], [role="option"]):not([aria-disabled="true"]):not([style*="transform"]):active {
+    scale: .985;
+    transition-duration: var(--dur-fast);
+  }
+
+  .riva-internal :is([data-slot="alert"], [role="tabpanel"], .riva-state, .riva-row:nth-child(-n+6)) {
+    animation: riva-reveal var(--dur-base) var(--ease-riva) backwards;
+  }
+  .riva-internal .riva-row:nth-child(2) { animation-delay: var(--step, 25ms); }
+  .riva-internal .riva-row:nth-child(3) { animation-delay: calc(2 * var(--step, 25ms)); }
+  .riva-internal .riva-row:nth-child(n+4):nth-child(-n+6) { animation-delay: calc(3 * var(--step, 25ms)); }
+
+  .riva-internal :is(.riva-value, .riva-panel, [aria-invalid="true"], [data-slot="card"]:nth-child(-n+4)) {
+    animation: riva-update var(--dur-moderate) var(--ease-riva);
+  }
+  .riva-internal tbody tr { transition: background-color var(--dur-fast) var(--ease-standard); }
+  .riva-internal :is(input, textarea, select) {
+    transition: border-color var(--dur-base) var(--ease-riva), box-shadow var(--dur-base) var(--ease-riva),
+      background-color var(--dur-base) var(--ease-riva);
+  }
+  @media (hover: hover) {
+    .riva-internal :is(a, button, [role="button"])[data-slot="card"] {
+      transition: translate var(--dur-base) var(--ease-riva), box-shadow var(--dur-base) var(--ease-riva);
+    }
+    .riva-internal :is(a, button:enabled, [role="button"])[data-slot="card"]:hover { translate: 0 -2px; }
+  }
+}
+
+@keyframes riva-confirm {
+  from { opacity: .5; scale: .8; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes riva-fill {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .riva-internal .riva-choice,
+  .riva-internal .riva-range button[aria-pressed="true"]:focus {
+    animation: riva-confirm var(--dur-base) var(--ease-riva);
+  }
+  .riva-internal .riva-plan [data-slot="progress-indicator"] {
+    transform-origin: left center;
+    animation: riva-fill var(--dur-slow) var(--ease-riva);
+    transition: width var(--dur-moderate) var(--ease-riva);
+  }
+  .riva-internal .riva-plan:dir(rtl) [data-slot="progress-indicator"] {
+    transform-origin: right center;
+  }
+  .riva-internal .riva-plan {
+    transition: box-shadow var(--dur-base) var(--ease-riva), border-color var(--dur-base) var(--ease-riva);
+  }
+  .riva-internal .recharts-bar-rectangle {
+    transition: opacity var(--dur-fast) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .riva-internal .recharts-bar-rectangles:hover .recharts-bar-rectangle:not(:hover) { opacity: .75; }
+    .riva-internal .riva-plan:hover { border-color: rgb(var(--c-primary) / .3); }
+  }
+  .riva-internal [data-recurring] > span:first-child {
+    transition: scale var(--dur-base) var(--ease-riva);
+  }
+  .riva-internal [data-recurring]:focus-within > span:first-child { scale: 1.06; }
+}

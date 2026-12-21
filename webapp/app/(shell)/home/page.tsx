@@ -261,7 +261,7 @@ export default function HomePage() {
                   <CardContentEmpty title={t("overview.noChartData")} body={t("overview.noChartDataBody")} />
                 </Card>
               ) : (
-                <FinancialOverview months={reports.data.months} currency={business.currency} />
+                <FinancialOverview transactions={reports.transactions} months={reports.data.months} currency={business.currency} />
               )}
             </motion.div>
 
@@ -295,7 +295,7 @@ export default function HomePage() {
                   <CardContentEmpty title={t("overview.noChartData")} />
                 </Card>
               ) : (
-                <MoneyMovement months={reports.data.months} currency={business.currency} />
+                <MoneyMovement transactions={reports.transactions} currency={business.currency} />
               )}
             </motion.div>
 
@@ -370,13 +370,16 @@ export default function HomePage() {
                   ) : (
                     <AnimatePresence initial={false}>
                       {recentTransactions.length > 0 ? (
-                        <div className="divide-y divide-line-soft/60">
+                        <div className="relative divide-y divide-line-soft/60">
+                          <AnimatePresence mode="popLayout">
                           {recentTransactions.map((tx, i) => (
                             <motion.div
                               key={tx.id}
+                              layout="position"
+                              exit={{ opacity: 0, y: -3 }}
                               initial={{ opacity: 0, y: 6 }}
                               animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: i * 0.04, duration: 0.24, ease: EASE_OUT }}
+                              transition={{ delay: Math.min(i, 3) * 0.025, duration: 0.24, ease: EASE_OUT }}
                               className="group cursor-pointer px-4 py-4 transition-colors active:bg-surfaceMuted/40 sm:px-5 sm:hover:bg-surfaceMuted/30"
                             >
                               <div className="flex items-center gap-3.5">
@@ -420,6 +423,7 @@ export default function HomePage() {
                               </div>
                             </motion.div>
                           ))}
+                          </AnimatePresence>
                         </div>
                       ) : (
                         <p className="px-4 py-12 text-center text-[13px] text-ink-faint">

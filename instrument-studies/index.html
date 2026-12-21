@@ -1,0 +1,174 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>RIVA / The Living Instrument</title>
+<style>
+@font-face{font-family:Plex;src:url(IBMPlexSans-400.woff2)}
+*{box-sizing:border-box}body{margin:0 auto;background:#10131a;color:#f7f7f3;font:16px Plex,sans-serif;width:91%;max-width:1540px}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #39414e}small,b{font:12px monospace;letter-spacing:.1em;color:#9daebe;text-transform:uppercase}h1,h2{font-weight:400;letter-spacing:-.055em;margin:0}h1{font-size:clamp(34px,4vw,70px)}nav{margin:30px 0}main{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}button{color:inherit;background:none;border:1px solid #424c59;border-radius:30px;padding:9px 16px;font:14px Plex;cursor:pointer}button:hover,button.on{color:#10131a;background:#f7f7f3}article{background:radial-gradient(ellipse at 50% 32%,#354253,#1b222e 59%,#161c26);position:relative;cursor:zoom-in}canvas{width:100%;display:block}article b{position:absolute;top:18px;left:20px}footer{padding:0 6% 6%}h2{font-size:clamp(23px,2vw,36px)}p{color:#c1ccd7;line-height:1.55;margin:9px 0 24px}aside{padding:6%}main.detail{grid-template-columns:1.65fr 1fr;align-items:center}main.detail article{cursor:auto}body>p{font-size:14px;margin:20px 0} @media(max-width:950px){main{grid-template-columns:1fr 1fr}main.detail{display:block}}@media(max-width:610px){main{display:block}article{margin-bottom:14px}}
+</style>
+<header><img width="103" src="riva-logo-dark.svg"><small>Visual identity &nbsp; / &nbsp; Studies 01–06</small></header>
+<nav><h1>The Living Instrument</h1><div id="views"></div></nav>
+<main></main><p id="note">Open a study to play its motion loop and inspect materials. Use the view controls to compare all six at the same angle.</p>
+<script id="shader" type="text/plain">
+#version 300 es
+precision highp float;
+uniform float time,yaw,tilt;
+uniform vec2 size;
+out vec4 color;
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+float box(vec3 p,vec3 b,float r){
+ vec3 q=abs(p)-b+r;
+ return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;
+}
+float poly(vec2 p,int start,int end){
+ const vec2 v[16]=vec2[](vec2(76.176,0),vec2(0,76.172),vec2(70.84,146.999),vec2(98.37,119.471),vec2(53.505,74.608),vec2(96.417,31.698),vec2(143.822,79.102),vec2(104.593,118.332),vec2(133.272,147),vec2(202.819,77.466),vec2(125.35,0),vec2(77.561,2.273),vec2(86.915,2.273),vec2(153.753,69.111),vec2(146.103,76.761),vec2(77.561,8.881));
+ float d=1e5,s=1.;
+ for(int i=start,j=end-1;i<end;j=i,i++){
+ vec2 a=v[j]-v[i],b=p-v[i],c=b-a*clamp(dot(a,b)/dot(a,a),0.,1.);
+ d=min(d,dot(c,c));bvec3 k=bvec3(p.y>=v[i].y,p.y<v[j].y,a.x*b.y>a.y*b.x);
+ if(all(k)||all(not(k)))s=-s;
+ }return s*sqrt(d);
+}
+vec2 joinD(vec2 a,vec2 b){return a.x<b.x?a:b;}
+vec2 field(vec3 p){
+ float w=.5-.5*cos(time);
+ vec2 d=vec2(5.,0.);
+#if ID==0
+ vec2 q=p.xy*vec2(102,-102)+vec2(101.41,73.5);
+ float h=max(poly(q,0,11),-poly(q,11,16))/102.;
+ for(int i=-1;i<=1;i++){
+ vec2 a=vec2(h+.009,abs(p.z-float(i)*(.164+.17*w))-.067);
+ d=joinD(d,vec2(min(max(a.x,a.y),0.)+length(max(a,0.))-.009,i==0?1.:0.));}
+#elif ID==1
+ // radial array of pivoting shutters
+ float sector=6.2831853/18.;
+ float base=floor(atan(p.y,p.x)/sector+.5);
+ for(int i=-1;i<=1;i++){
+ vec3 q=p;q.xy=rot(-(base+float(i))*sector)*p.xy;
+ q.x-=.625;q.xz=rot(.36+w*1.04)*q.xz;
+ d=joinD(d,vec2(box(q,vec3(.39,.066,.081),.026),2.));
+ d=joinD(d,vec2(length(q.xz)-.044+max(abs(q.y)-.116,0.),0.));
+ }
+#elif ID==2
+ p.x/=1.12;
+ float a=atan(p.y,p.x);
+ vec2 q=vec2(length(p.xy)-.598-.117*sin(2.*a+time),p.z-.24*cos(2.*a+time));
+ q=rot(a+time*.5)*q;
+ float r=.212+.106*sin(a-time)+.052*cos(3.*a+time);
+ d=vec2((length(q*vec2(.82,1.3))-r)*.56,3.);
+#elif ID==3
+ for(int i=-1;i<=1;i++){
+ vec3 q=p; q.z-=float(i)*.426;
+ q.x-=float(i)*(.21+.21*w);
+ if(i==0)q.y=-q.y;
+ float arch=length(vec2(q.x,max(q.y-.12,0.)))-.378;
+ d=joinD(d,vec2(max(max(abs(q.z)-.182,abs(q.x)-.578),max(abs(q.y)-.78,-arch))-.015,i==0?0.:4.));
+ }
+#elif ID==4
+ // squircle track with a travelling axial wave
+ float a=atan(p.y,p.x);
+ float r=length(p.xy);
+ float target=.799/pow(1.+pow(sin(2.*a),2.)*2.,.25);
+ vec2 q=vec2(r-target,p.z-.32*sin(2.*a-time));
+ q=rot(a*.5-time*.5)*q;
+ d=vec2((length(max(abs(q)-vec2(.142,.046),0.))-.042)*.58,2.);
+#else
+ p.xy=rot(-.51)*p.xy;
+ for(int i=-3;i<=3;i++){
+ vec3 q=p;float f=float(i);
+ q.y-=f*.202;
+ q.xz=rot(f*(.16+.26*w))*q.xz;
+ float l=.84-.039*f*f;
+ float cut=length(vec2(q.x+.12,q.z))-.203;
+ d=joinD(d,vec2(max(box(q,vec3(l,.094,.418),.038),-cut),i==0?0.:(abs(i)==1?1.:5.)));
+ }
+#endif
+ return d;
+}
+float dist(vec3 p){return field(p).x;}
+void main(){
+ vec2 uv=(gl_FragCoord.xy-.5*size)/size.y*2.52;
+ vec3 p=vec3(uv,1.55),v=normalize(vec3(uv*.088,-1));
+ p.yz=rot(tilt)*p.yz;v.yz=rot(tilt)*v.yz;
+ p.xz=rot(yaw)*p.xz;v.xz=rot(yaw)*v.xz;
+ vec2 hit;
+ for(int i=0;i<100;i++){hit=field(p);if(hit.x<.00065)break;p+=v*hit.x;if(length(p)>3.)discard;}
+ if(hit.x>.002)discard;
+ vec2 e=vec2(.001,0);
+ vec3 n=normalize(vec3(dist(p+e.xyy)-dist(p-e.xyy),dist(p+e.yxy)-dist(p-e.yxy),dist(p+e.yyx)-dist(p-e.yyx)));
+ float ao=1.;
+ for(int i=1;i<=5;i++){float h=.046*float(i);ao-=.15*max(0.,1.-dist(p+h*n)/h);}
+ vec3 r=reflect(v,n);
+ n.xz=rot(-yaw)*n.xz;r.xz=rot(-yaw)*r.xz;
+ n.yz=rot(-tilt)*n.yz;r.yz=rot(-tilt)*r.yz;
+ float m=hit.y;
+ float blur=m==5.?.028:m==2.?.086:.18;
+ float h=r.y+.42*r.x-.24*r.z;
+ float key=smoothstep(.03,.85,n.y-.52*n.x+.39*n.z);
+ float strip=1.-smoothstep(.105,.105+blur,abs(h-.46));
+ float rim=1.-smoothstep(.018,.018+blur,abs(r.x+.25*r.z+.82));
+ float gloss=strip*.69+rim*.88+.48*exp(-19.*abs(h+.63))+pow(1.-abs(n.z),3.)*.72;
+ float a=.21+.33*key+.14*h+gloss+.24*abs(n.z)*smoothstep(-.8,.9,p.y-.5*p.x);
+ if(m==1.)a=.035+.15*key+.54*gloss;
+ if(m==3.)a=.36+.5*key+.32*gloss;
+ if(m==4.)a=.49+.49*key+.12*gloss;
+ if(m==5.)a=.08+.15*key+.84*gloss+.15*abs(r.y);
+ vec3 ink=vec3(16,19,26)/255.,steel=vec3(126,147,167)/255.,paper=vec3(247,247,243)/255.;
+ vec3 c=mix(mix(ink,steel,clamp(a*2.,0.,1.)),paper,clamp(a*2.-1.,0.,1.));
+ color=vec4(c*ao,1);
+}
+</script>
+<script>
+const data=[
+['Logo Evolved','Three depth planes carry the exact RIVA outline. The flat crown, fine diagonal slot and open lower seam register as one mark from the front.','Satin silver faces surround an ink core. A grazing strip picks out the bevel along the cut.','The faceplates separate along the viewing axis and close in register.'],
+['Kinetic Structure','Eighteen hinged vanes share a pitch circle. Their repeated chamfers turn the sharp corners of the mark into a precision mechanism.','Polished steel blades with silver pivots. A narrow reflection travels across the blade edges.','The vanes tip together, trading aperture width for depth.'],
+['Liquid Continuum','A folded, asymmetric channel pools at one end and tapers at the other. The shifting opening carries forward the negative space of the mark.','Warm white enamel with a soft overhead reflection and steel in the folds.','A swell moves around the channel as its section rolls inward.'],
+['Financial Architecture','Two vaults cradle an inverted span. Shared loads give physical form to the relationships between RIVA’s accounts.','Matte warm white piers and a brushed silver bridge. Deep recesses catch the cool fill.','The outer supports slide in opposite directions, revealing the central bridge.'],
+['Infinite Form','One rounded diamond runs continuously between near and far planes. The four corners recall the opening in RIVA’s symbol at icon scale.','Bright rolled steel with a polished edge. A strip light traces the half twist.','A wave carries the twist around the perimeter without turning the silhouette.'],
+['Material Sculpture','Seven pierced slabs share one bore. Their displaced ends expose a silver center, like a ledger opening around its binding.','Mirror-finished ink lacquer, dark steel and a satin silver center. Thin white reflections separate the layers.','Each layer turns in proportion to its distance from the center.']
+]
+const main=document.querySelector('main'),surface=document.createElement('canvas'),gl=surface.getContext('webgl2',{alpha:true}),programs=[]
+function compile(type,src){
+ let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s)
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+ return s
+}
+function program(i){
+ let p=gl.createProgram()
+ gl.attachShader(p,compile(gl.VERTEX_SHADER,`#version 300 es
+ void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`))
+ gl.attachShader(p,compile(gl.FRAGMENT_SHADER,shader.textContent.trim().replace('precision', '#define ID '+i+'\nprecision')))
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
+ return p
+}
+let view=2,active=-1,t=0,last=0,playing=false
+function draw(canvas,i){
+ let w=canvas.width,h=canvas.height
+ if(active>=0&&playing){w=840;h=700}
+ surface.width=w;surface.height=h;gl.viewport(0,0,w,h)
+ let p=programs[i]??=program(i);gl.useProgram(p)
+ let loc=k=>gl.getUniformLocation(p,k)
+ gl.uniform2f(loc('size'),w,h)
+ gl.uniform1f(loc('yaw'),[0,Math.PI/2,.65+.21*Math.sin(t)][view])
+ gl.uniform1f(loc('tilt'),view===2?-.37:0)
+ gl.uniform1f(loc('time'),t)
+ gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3)
+ let c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(surface,0,0,canvas.width,canvas.height)
+}
+function show(i=-1){
+ if(i!==active){t=0;playing=i>=0&&!matchMedia('(prefers-reduced-motion)').matches;active=i;if(i>=0)view=2}
+ views.innerHTML=['Front','Side','¾ View'].map((x,j)=>`<button class="${j===view?'on':''}" onclick="view=${j};show(active)">${x}</button>`).join(' ')
+ main.className=i<0?'':'detail';main.innerHTML='';note.hidden=i>=0
+ data.forEach(([name,idea,material,motion],j)=>{
+ if(i>=0&&i!==j)return
+ let a=document.createElement('article')
+ a.innerHTML=`<b>0${j+1} / 06</b><canvas width="${i<0?840:1440}" height="${i<0?600:1200}"></canvas><footer><h2>${name}</h2><button>${i<0?'Study ↗':'← All six'}</button></footer>`
+ a.onclick=e=>{if(i<0)show(j);else if(e.target.closest('button'))show()}
+ main.append(a);draw(a.querySelector('canvas'),j)
+ if(i>=0)main.insertAdjacentHTML('beforeend',`<aside><small>Form</small><p>${idea}</p><small>Material & light</small><p>${material}</p><small>Movement / 8 s</small><p>${motion}</p><button onclick="playing=!playing;show(active)">${playing?'Pause':'Play'}</button> <button onclick="t=0;playing=false;show(active)">Reset</button> <button onclick="show((active+1)%6)">Next →</button></aside>`)
+ })
+ scrollTo(0,0)
+}
+function loop(now){
+ if(playing&&now-last>32){t=(t+Math.min(now-last,100)*Math.PI/4000)%(2*Math.PI);last=now;draw(main.querySelector('canvas'),active)}
+ requestAnimationFrame(loop)
+}
+show();requestAnimationFrame(loop)
+</script>

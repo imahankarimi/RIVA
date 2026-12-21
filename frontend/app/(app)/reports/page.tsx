@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 import { motion } from "framer-motion";
 import { Topbar } from "@/components/layout/Topbar";
 import { FinancialActivityHeatmap } from "@/components/analytics/FinancialActivityHeatmap";
@@ -50,8 +51,6 @@ export default function AnalyticsPage() {
     <div className="flex min-h-screen flex-col">
       <Topbar title={t("analytics.title")} subtitle={t("analytics.subtitle")} />
       <div className="relative mx-auto w-full max-w-content flex-1 px-4 py-6 sm:px-6">
-        {/* Subtle ambient gradient for analytics context */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[350px] bg-gradient-to-b from-signal-50/25 via-transparent to-transparent dark:from-signal-950/18" />
 
         <div className="relative">
           {usingDemoData && <Alert variant="warning" className="mb-4">{t("common.demoDataNotice")}</Alert>}
@@ -68,23 +67,29 @@ export default function AnalyticsPage() {
             <motion.div
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-2"
+              className="flex flex-wrap items-center gap-2"
             >
               <span className="text-[12px] font-medium text-ink-faint">
                 {t("analytics.period")}:
               </span>
-              <div className="flex gap-1 rounded-lg bg-surfaceMuted p-1 shadow-sm">
+              <div className="flex flex-wrap gap-1 rounded-lg bg-surfaceMuted p-1 shadow-sm">
                 {PERIOD_OPTIONS.map((p) => (
                   <button
                     key={p}
+                    aria-pressed={p === period}
                     onClick={() => setPeriod(p)}
                     className={cn(
-                      "rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-all duration-180",
+                      "relative isolate rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-all duration-180",
                       p === period
-                        ? "bg-surface text-ink shadow-subtle"
+                        ? "text-ink"
                         : "text-ink-soft hover:bg-surface/50 hover:text-ink"
                     )}
                   >
+                    {p === period && (
+                      <motion.span aria-hidden layoutId="report-period"
+                        className="absolute inset-0 -z-10 rounded-md bg-surface shadow-subtle"
+                        transition={{ duration: DURATION.base, ease: EASE_OUT }} />
+                    )}
                     {t(PERIOD_LABEL_KEY[p])}
                   </button>
                 ))}
@@ -96,7 +101,7 @@ export default function AnalyticsPage() {
 
             {/* Row 2 — Donut + Month Comparison */}
             <div className="grid gap-4 lg:grid-cols-2">
-              <CategoryDonut data={analytics} currency={business.currency} />
+              <CategoryDonut internal data={analytics} currency={business.currency} />
               <MonthComparison data={analytics} currency={business.currency} />
             </div>
 

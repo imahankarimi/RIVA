@@ -37,7 +37,7 @@ export function SavingsGoals({ goals, currency }: { goals: DemoSavingsGoal[]; cu
             const Icon = iconMap[g.iconName] ?? Target;
 
             return (
-              <div key={g.id} className="flex gap-4 rounded-xl border border-line p-4">
+              <div key={g.id} className="riva-plan flex gap-4 rounded-xl border border-line p-4">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                   <Icon className="size-5" strokeWidth={1.8} />
                 </div>
