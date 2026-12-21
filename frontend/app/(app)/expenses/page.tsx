@@ -3,9 +3,8 @@
 import { useEffect, useMemo } from "react";
 import { Topbar } from "@/components/layout/Topbar";
 import { Card } from "@/components/ui/Card";
-import { TransactionRow } from "@/components/transactions/TransactionRow";
+import { TransactionList } from "@/components/transactions/TransactionList";
 import { LoadingState, EmptyState, ErrorState } from "@/components/ui/StateViews";
-import { StaggerContainer, StaggerItem } from "@/components/motion/Stagger";
 import { useI18n } from "@/lib/i18n";
 import { useBusiness } from "@/app/providers";
 import { useTransactions } from "@/lib/hooks/useTransactions";
@@ -44,13 +43,7 @@ export default function ExpensesPage() {
             <EmptyState title={t("expenses.empty")} />
           )}
           {status !== "loading" && status !== "error" && expenses.length > 0 && (
-            <StaggerContainer as="div" className="divide-y divide-line-soft">
-              {expenses.map((tx) => (
-                <StaggerItem key={tx.id} as="div">
-                  <TransactionRow tx={tx} />
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
+            <TransactionList rows={expenses} />
           )}
         </Card>
       </div>

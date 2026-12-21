@@ -1,0 +1,65 @@
+@font-face {
+  font-family: Panchang;
+  src: url("https://cdn.fontshare.com/wf/47WQXPVBB5FZSBSKG7EM3GTGOVFM5BBT/ODED7M7ROA7KYKTD3MYSN4KKO6JVXBQE/EE3DYKUPHF3W5SWXFO53CRP5KMNTTNTH.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.track {
+  position: relative;
+  z-index: 3;
+  background: #10131a;
+  color: rgb(var(--c-ink));
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #10131a;
+  color: color-mix(in srgb, white, rgb(var(--c-ink)) clamp(0%, (var(--fill, 0) - .8) * 500%, 100%));
+}
+.frame {height: 100%; position: relative}
+.track .stage .frame h2 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  width: max-content;
+  white-space: nowrap;
+  text-align: center;
+  font: 700 min(6.6vw, 6.37255vh)/.9 Panchang, Arial, sans-serif;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.track .frame h2 span {display:inline-block; line-height:inherit}
+.track[data-play] {
+  --original-height: 1000vh;
+  --factor: 10;
+  /* Exclude the half-screen lead-in and the sticky viewport from the timeline. */
+  height: calc(150dvh + (var(--original-height) - 150dvh) * var(--duration));
+}
+.track[data-play] .frame {transform: scale(calc(1 + var(--zoom) * 3))}
+.track[data-play] .frame h2 span:not(.letter) {opacity: calc(1 - var(--fade))}
+.letter i {display: inline-block; width: 0; height: 0; vertical-align: baseline}
+.track[data-play] .letter {
+  transform: translate(calc(var(--dx) * var(--move)), calc(var(--dy) * var(--move)))
+    scale(calc(1 + var(--zoom) * (var(--factor) - 1)));
+}
+.track[data-measuring] .frame, .track[data-measuring] .letter {transform: none}
+.track[data-play] .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform: scaleX(var(--fill));
+}
+@media (max-width: 799px) {
+  .track[data-play] {--original-height: 360svh; --factor: 18.2}
+  .track[data-play] .stage .frame h2 {font-size: min(6.6vw, 3.6svh)}
+}
+@media(max-width:959px){
+ .stage {height:100svh}
+ .track[data-play] {height:calc(150svh + 210svh * var(--duration))}
+}

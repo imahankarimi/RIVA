@@ -1,20 +1,17 @@
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import { staggerContainer, staggerItem } from "@/lib/motion/tokens";
+import { motion, type MotionStyle, type HTMLMotionProps } from "framer-motion";
 
 type Tag = "div" | "ul" | "li" | "section";
 
 interface StaggerContainerProps extends HTMLMotionProps<"div"> {
   staggerMs?: number;
-  delayMs?: number;
   as?: Tag;
 }
 
 /** Parent for a group of StaggerItems — stat cards, transaction rows, report cards. */
 export function StaggerContainer({
-  staggerMs = 0.06,
-  delayMs = 0,
+  staggerMs = 0.025,
   as = "div",
   children,
   ...props
@@ -23,9 +20,7 @@ export function StaggerContainer({
 
   return (
     <MotionTag
-      variants={staggerContainer(staggerMs, delayMs)}
-      initial="hidden"
-      animate="show"
+      style={{ "--step": `${Math.min(staggerMs, 0.03)}s` } as MotionStyle}
       {...props}
     >
       {children}
@@ -47,8 +42,7 @@ export function StaggerItem({
 
   return (
     <MotionTag
-      variants={staggerItem}
-      className={className}
+      className={`riva-row ${className ?? ""}`}
       {...props}
     >
       {children}

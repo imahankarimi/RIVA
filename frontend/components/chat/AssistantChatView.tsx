@@ -47,7 +47,7 @@ export function AssistantChatView({
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [messages, aiState]);
 
   return (
@@ -96,9 +96,10 @@ export function AssistantChatView({
           // Conversation - ChatGPT style
           <div className="mx-auto w-full max-w-3xl px-4 py-8">
             <div className="flex flex-col gap-4">
-              {messages.map((message) => (
+              {messages.map((message, index) => (
                 <ChatMessage
                   key={message.id}
+                  latest={index === messages.length - 1}
                   message={message}
                   isSubmitting={aiState === "submitting"}
                   onConfirm={() => confirmTransaction(message.id)}

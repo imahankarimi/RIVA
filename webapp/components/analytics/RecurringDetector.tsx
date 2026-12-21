@@ -109,7 +109,7 @@ export function RecurringDetector({
               const flag = flags[id] ?? "neutral";
               return (
                 <div
-                  key={id}
+                  key={id} data-recurring={flag}
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surfaceMuted/60"
                   )}
@@ -148,7 +148,7 @@ export function RecurringDetector({
                           : t("analytics.neutral")
                     }
                   >
-                    <FlagIcon flag={flag} />
+                    <span key={flag} className="riva-choice block"><FlagIcon flag={flag} /></span>
                   </button>
                 </div>
               );
@@ -159,11 +159,11 @@ export function RecurringDetector({
 
       {recurring.length > 0 && (
         <div className="flex items-center justify-between border-t border-line-soft px-5 py-3 text-[11.5px] text-ink-soft">
-          <span className="flex items-center gap-1.5">
+          <span key={summary.keep} className="riva-value flex items-center gap-1.5">
             <CheckCircle2 className="size-3.5 text-moss-500" />
             {t("analytics.keptCount", { n: String(summary.keep) })}
           </span>
-          <span className="flex items-center gap-1.5">
+          <span key={"review-" + summary.review} className="riva-value flex items-center gap-1.5">
             <FlagGlyph className="size-3.5 text-amber-500" />
             {t("analytics.reviewCount", { n: String(summary.review) })}
           </span>

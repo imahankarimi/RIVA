@@ -1,0 +1,83 @@
+.ask {
+  inset-inline-end:var(--gutter);
+  width:53%;
+  top:53%;
+  translate:0 -50%;
+  --gap:clamp(10px,min(1.45vw,2svh),24px);
+  --line:rgb(var(--c-line));
+  --muted:rgb(var(--c-ink-soft));
+  --indent:44px;
+}
+.conversation {
+  background:rgb(var(--c-paper));
+  color:rgb(var(--c-ink));
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:0 var(--gap) var(--gap);
+  box-shadow:0 24px 72px #0004,0 1px 0 #ffffff17 inset;
+}
+.heading {display:flex;align-items:center;gap:9px;padding-block:var(--gap);border-bottom:1px solid var(--line);font-size:clamp(14px,1.12vw,20px)}
+.heading span {margin-inline-start:auto;color:var(--muted);font:500 clamp(10px,.87vw,14px)/1.4 var(--mono)}
+/* Preserve ChatMessage roles, avatars and message surfaces. The financial
+   attachment shares the assistant message's lower edge and inset. */
+.conversation :global(.group) {padding:var(--gap) 0 0;gap:12px}
+.conversation :global(.group)>div:last-child {gap:5px}
+.conversation :global(.rounded-xl) {padding:calc(var(--gap)*.7) var(--gap);max-width:none}
+.question p {font-size:clamp(16px,min(1.7vw,2.7svh),28px);font-weight:500;line-height:1.24;letter-spacing:-.025em}
+.reply :global(.group)>div:last-child,.reply :global(.group)>div:last-child>div:last-child,.reply :global(.rounded-xl) {width:100%}
+.reply :global(.rounded-xl) {border-radius:12px 12px 0 0;border-bottom:0;box-shadow:none;padding-bottom:0}
+.reply p {font-size:clamp(14px,min(1.21vw,2svh),21px);line-height:1.45;color:var(--muted)}
+.reply strong {font-variant-numeric:tabular-nums;white-space:nowrap}
+.details {margin-inline-start:var(--indent);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:rgb(var(--c-surface));padding:var(--gap) var(--gap) calc(var(--gap)*.45)}
+.graph {display:grid;grid-template-rows:repeat(4,1fr);gap:calc(var(--gap)*.45);padding-bottom:var(--gap)}
+.line {display:grid;grid-template-columns:27% 1fr 16% 28%;align-items:center;gap:1%;font-size:clamp(12px,min(1vw,1.8svh),18px);line-height:1.25}
+.line bdi {text-align:right;font-size:1.04em;font-weight:600;letter-spacing:-.04em}
+.record {font:500 clamp(10px,.81vw,15px)/1.3 var(--mono);letter-spacing:-.04em;text-align:end;color:var(--muted)}
+.axis {height:calc(var(--gap)*.53);background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 5px)}
+.axis div {height:100%;transform-origin:left}
+.axis i {display:block;height:100%;background:repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px 5px);border-inline-end:2px solid currentColor}
+.line:nth-child(2) i {background:currentColor}
+.suggestions {border-top:1px solid var(--line);padding-top:calc(var(--gap)*.4)}
+.suggestions button {display:flex;align-items:center;gap:8px;width:100%;text-align:start;font-size:clamp(13px,min(1.08vw,1.91svh),19px);min-height:clamp(28px,3.8svh,48px);line-height:1.24}
+.suggestions svg {color:var(--muted);flex:none}
+.suggestions button:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.25em}
+.close {font-size:min(2vw,3.45svh,40px);line-height:1.2;font-weight:500;letter-spacing:-.033em;margin-top:var(--gap);text-align:center}
+:global([dir=rtl]) .axis div {transform-origin:right}
+:global([dir=rtl]) .record {text-align:left}
+:global([dir=rtl]) .suggestions svg {transform:scaleX(-1)}
+:global([dir=rtl]) .ask .heading span {font-family:inherit}
+@media(min-width:901px) and (max-width:1130px){
+  .line {grid-template-columns:26% 1fr 18% 30%}
+  .account {display:none}
+}
+@media(max-width:900px){
+  .ask {top:58%;width:92%;inset-inline:0;margin:auto;--gap:clamp(8px,1.35svh,15px);--indent:0px}
+  .conversation {border-radius:16px}
+  .heading {font-size:13px;gap:5px}
+  .conversation :global(.group) {display:block;position:relative}
+  .conversation :global(.group)>div:first-child {position:absolute;top:var(--gap)}
+  .conversation :global(.group)>div:first-child>div {width:20px;height:20px}
+  .conversation :global(.group) svg {width:12px;height:12px}
+  .conversation :global(.group)>div:last-child>div:first-child {padding-inline-start:27px;font-size:12px;line-height:20px}
+  .question p {font-size:clamp(14px,2svh,20px)}
+  .reply p {font-size:clamp(13px,1.78svh,18px);line-height:1.38}
+  .line {grid-template-columns:30% 1fr 19% 30%;font-size:clamp(11px,1.53svh,15px)}
+  .record {font-size:clamp(9px,1.29svh,13px)}
+  .account {display:none}
+  .suggestions button {font-size:clamp(12px,1.65svh,17px);min-height:clamp(28px,4svh,42px);gap:5px}
+  .close {font-size:min(4.5vw,2.7svh)}
+}
+@media(max-width:900px) and (max-height:740px){
+  .ask {--gap:7px;top:59%}
+  .conversation :global(.group)>div:last-child {gap:2px}
+  .line {line-height:1.1}
+  .reply p {font-size:12px;line-height:1.32}
+  .suggestions button {min-height:25px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .axis i {transition:width .34s cubic-bezier(.2,.7,.25,1)}
+}
+@media(max-width:1130px){
+  .line>span:first-child {text-transform:capitalize}
+  .record {text-wrap:balance}
+}

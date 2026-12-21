@@ -1,7 +1,8 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { I18nProvider } from "@/lib/i18n";
+import { RivaLoadingProvider } from "@/components/ui/RivaLoading";
+import { I18nProvider, useI18n } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme/ThemeProvider";
 import { PreferencesProvider } from "@/lib/preferences/PreferencesProvider";
 import {
@@ -235,6 +236,12 @@ export function useBusiness() {
   return ctx;
 }
 
+function LoadingProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
+  const { status } = useAuth();
+  return <RivaLoadingProvider initialized={status !== "loading"} label={t("common.loading")}>{children}</RivaLoadingProvider>;
+}
+
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
@@ -242,7 +249,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <I18nProvider>
           <AuthProvider>
             <BusinessProvider>
-              <ToastProvider>{children}</ToastProvider>
+              <ToastProvider><LoadingProvider>{children}</LoadingProvider></ToastProvider>
             </BusinessProvider>
           </AuthProvider>
         </I18nProvider>

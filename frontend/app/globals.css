@@ -19,6 +19,7 @@
    ========================================================================== */
 @import "../../design-system/tokens.css";
 @import "../../design-system/landing.css";
+@import "../../design-system/loading.css";
 @import "./vazirmatn.css";
 
 @tailwind base;

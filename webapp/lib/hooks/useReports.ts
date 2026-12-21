@@ -41,8 +41,7 @@ function monthKey(iso: string): { key: string; monthIndex: number } {
   return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, monthIndex: d.getMonth() };
 }
 
-function buildEmptyMonths(windowMonths: number): MonthPoint[] {
-  const now = new Date();
+function buildEmptyMonths(windowMonths: number, now = new Date()): MonthPoint[] {
   const out: MonthPoint[] = [];
   for (let i = windowMonths - 1; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -58,8 +57,8 @@ function buildEmptyMonths(windowMonths: number): MonthPoint[] {
   return out;
 }
 
-function deriveReports(transactions: Transaction[], windowMonths: number): ReportsData {
-  const months = buildEmptyMonths(windowMonths);
+export function deriveReports(transactions: Transaction[], windowMonths: number, ending?: Date): ReportsData {
+  const months = buildEmptyMonths(windowMonths, ending);
   const byKey = new Map(months.map((m) => [m.key, m]));
 
   // Scope every derived figure (categories, counts, insights) to transactions

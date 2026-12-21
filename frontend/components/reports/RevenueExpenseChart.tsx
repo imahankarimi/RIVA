@@ -1,5 +1,8 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
+import { DURATION } from "@/lib/motion/tokens";
+
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { useI18n } from "@/lib/i18n";
 import { formatCurrency, formatMonthShort } from "@/lib/currency";
@@ -16,6 +19,7 @@ export function RevenueExpenseChart({
   currency: BackendCurrency;
 }) {
   const { t, locale } = useI18n();
+  const reduced = useReducedMotion();
   const CC = useChartColors();
 
   const data = months.map((m) => ({
@@ -55,8 +59,8 @@ export function RevenueExpenseChart({
             name={t("reports.revenue")}
             fill={CC.revenue}
             radius={[4, 4, 0, 0]}
-            isAnimationActive
-            animationDuration={700}
+            isAnimationActive={!reduced}
+            animationDuration={DURATION.slow * 1000}
             animationEasing="ease-out"
           />
           <Bar
@@ -64,8 +68,8 @@ export function RevenueExpenseChart({
             name={t("reports.expenses")}
             fill={CC.expenses}
             radius={[4, 4, 0, 0]}
-            isAnimationActive
-            animationDuration={700}
+            isAnimationActive={!reduced}
+            animationDuration={DURATION.slow * 1000}
             animationEasing="ease-out"
             animationBegin={100}
           />

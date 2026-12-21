@@ -52,13 +52,13 @@ function resolve(dict: Dictionary, path: string): string {
 const STORAGE_KEY = "ledgerai.locale";
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    if (typeof window !== "undefined") {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored === "en" || stored === "fa") return stored;
-    }
-    return "en";
-  });
+  // Match server-rendered English until hydration, then apply the saved UI font and locale.
+  const [locale, setLocaleState] = useState<Locale>("en");
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored === "en" || stored === "fa") setLocaleState(stored);
+  }, []);
 
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l);

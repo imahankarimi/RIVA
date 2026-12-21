@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION } from "@/lib/motion/tokens";
+import { useReducedMotion } from "framer-motion";
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/Chart";
@@ -17,6 +19,7 @@ import type { BackendCurrency } from "@/lib/currency";
  * on-track / over-budget status and stat tiles.
  */
 export function MonthProjection({ budgets, dailySpending, currency }: { budgets: DemoBudget[]; dailySpending: { day: number; amount: number }[]; currency: BackendCurrency }) {
+  const reduced = useReducedMotion();
   const { locale, t } = useI18n();
 
   const chartConfig: ChartConfig = {
@@ -91,8 +94,8 @@ export function MonthProjection({ budgets, dailySpending, currency }: { budgets:
             />
             <ChartTooltip content={<ChartTooltipContent formatter={(v) => formatCurrency(Number(v), currency, locale)} />} />
             <ReferenceLine y={stats.totalBudget} stroke="var(--chart-5)" strokeDasharray="4 4" strokeOpacity={0.5} />
-            <Area dataKey="budget" type="linear" stroke="var(--chart-3)" strokeOpacity={0.25} strokeDasharray="4 4" fill="transparent" dot={false} />
-            <Area dataKey="cumulative" type="monotone" stroke="var(--color-primary)" strokeWidth={2} fill="url(#fillSpend)" dot={false} />
+            <Area isAnimationActive={!reduced} animationDuration={DURATION.slow * 1000} dataKey="budget" type="linear" stroke="var(--chart-3)" strokeOpacity={0.25} strokeDasharray="4 4" fill="transparent" dot={false} />
+            <Area isAnimationActive={!reduced} animationDuration={DURATION.slow * 1000} dataKey="cumulative" type="monotone" stroke="var(--color-primary)" strokeWidth={2} fill="url(#fillSpend)" dot={false} />
           </AreaChart>
         </ChartContainer>
       </CardContent>
@@ -104,7 +107,7 @@ function Stat({ label, value, tone = "default" }: { label: string; value: string
   return (
     <div>
       <p className="text-[10px] font-medium text-muted-foreground">{label}</p>
-      <p className={cn("text-lg font-bold tabular-nums", tone === "danger" ? "text-destructive" : "text-foreground")}>{value}</p>
+      <p className={cn("text-lg font-bold tabular-nums", tone === "danger" ? "text-destructive" : "text-foreground")}><span key={value} className="riva-value">{value}</span></p>
     </div>
   );
 }

@@ -1,30 +1,42 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { usePathname } from "next/navigation";
+import { useLayoutEffect, useRef, type ComponentProps } from "react";
 import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 
-/**
- * Wraps the app shell's routed content. Keys on pathname so each route
- * gets a small, consistent fade+rise on entry — not a full slide/route
- * transition, which would feel heavy for a data-dense accounting app.
- * Self-contained: reads the pathname itself, so callers just render
- * <PageTransition>{children}</PageTransition> once in the shell layout.
- */
-export function PageTransition({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  return (
-    <AnimatePresence mode="sync" initial={false}>
-      <motion.div
-        key={pathname}
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -6 }}
-        transition={{ duration: DURATION.moderate, ease: EASE_OUT }}
-        className="flex min-h-screen flex-col"
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
-  );
+// Keep one live scroll viewport. Link feedback never waits for the router
+// and restores itself even if navigation is cancelled or slow.
+export function PageTransition(props: ComponentProps<"main">) {
+  const path = usePathname();
+  const viewport = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const main = viewport.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let animation: Animation | undefined;
+    function fade(opacity: number[], duration: number) {
+      animation?.cancel();
+      if (!reduced.matches && main.animate) {
+        animation = main.animate({ opacity }, {
+          duration: duration * 1000,
+          easing: `cubic-bezier(${EASE_OUT.join(",")})`,
+        });
+      }
+    }
+    function leave(event: MouseEvent) {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.target || link.hasAttribute("download") || link.origin !== location.origin ||
+          link.pathname === path || !link.closest(".riva-internal")) return;
+      fade([1, 0.88, 1], DURATION.base);
+    }
+    fade([0.84, 1], DURATION.moderate);
+    document.addEventListener("click", leave, true);
+    return () => {
+      animation?.cancel();
+      document.removeEventListener("click", leave, true);
+    };
+  }, [path]);
+
+  return <main ref={viewport} {...props} />;
 }

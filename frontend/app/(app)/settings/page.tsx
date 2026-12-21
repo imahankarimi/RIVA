@@ -30,7 +30,7 @@ import { useTransactions } from "@/lib/hooks/useTransactions";
 import { CURRENCY_META, defaultCurrencyFor, type BackendCurrency } from "@/lib/currency";
 import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
-import { staggerContainer, staggerItem } from "@/lib/motion/tokens";
+import { DURATION, EASE_OUT, staggerContainer, staggerItem } from "@/lib/motion/tokens";
 
 type TabId = "profile" | "business" | "ai" | "appearance" | "language" | "data";
 
@@ -129,7 +129,7 @@ function ProfileTab() {
   };
 
   return (
-    <motion.div variants={staggerContainer(0.06)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
       <SectionCard title={t("settings.profile")} description={user?.email}>
         <div className="flex items-center gap-4">
           <Avatar name={displayName || user?.email} size="lg" className="h-16 w-16 text-lg" />
@@ -139,17 +139,23 @@ function ProfileTab() {
           </div>
         </div>
         <Separator className="my-4" />
+        <AnimatePresence initial={false} mode="wait">
         {editing ? (
-          <div className="space-y-3">
+          <motion.div key="edit" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }} transition={{ duration: DURATION.base, ease: EASE_OUT }}
+            className="space-y-3 overflow-hidden">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5"><Label>{t("profile.firstName")}</Label><Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder={t("profile.firstNamePlaceholder")} /></div>
               <div className="space-y-1.5"><Label>{t("profile.lastName")}</Label><Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder={t("profile.lastNamePlaceholder")} /></div>
             </div>
             <div className="flex gap-2 pt-1"><Button onClick={handleSave} disabled={saving || !firstName.trim() || !lastName.trim()}>{saving && <Loader2 size={14} className="animate-spin" />}{t("profile.save")}</Button><Button variant="ghost" onClick={() => setEditing(false)}>{t("common.cancel")}</Button></div>
-          </div>
+          </motion.div>
         ) : (
+          <motion.div key="view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: DURATION.fast }}>
           <Button variant="outline" onClick={() => { setFirstName(user?.firstName ?? ""); setLastName(user?.lastName ?? ""); setEditing(true); }}><Pencil size={14} />{t("common.edit")}</Button>
+          </motion.div>
         )}
+        </AnimatePresence>
       </SectionCard>
 
       <SectionCard title={t("auth.changePassword")} description={t("auth.changePasswordBody")}>
@@ -252,7 +258,7 @@ function BusinessTab() {
   };
 
   return (
-    <motion.div variants={staggerContainer(0.06)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
       <SectionCard title={t("settings.baseCurrency")} description={t("settings.currencyLockedBody")}>
         <div className="flex items-center gap-3 rounded-lg border border-line bg-surfaceMuted/50 px-4 py-3">
           <span className="text-[20px]">{currentMeta.flag}</span>
@@ -312,7 +318,7 @@ function AITab() {
   const { showAccountingTermsByDefault, setShowAccountingTermsByDefault } = usePreferences();
   const { t } = useI18n();
   return (
-    <motion.div variants={staggerContainer(0.06)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
       <SectionCard title={t("settings.aiPreferences")}>
         <div className="space-y-1">
           {[
@@ -342,17 +348,17 @@ function AppearanceTab() {
   ];
 
   return (
-    <motion.div variants={staggerContainer(0.06)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
       <SectionCard title={t("settings.appearance")}>
         <div className="grid gap-3 sm:grid-cols-3">
           {options.map(({ id, icon: Icon, label }) => (
-            <button key={id} onClick={() => setPreference(id)} className={cn(
+            <button key={id} aria-pressed={preference === id} onClick={() => setPreference(id)} className={cn(
               "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-[13px] font-medium transition-all",
               preference === id ? "border-signal-500 bg-signal-50/60 text-ink" : "border-line bg-surface text-ink-soft hover:border-signal-300"
             )}>
               <Icon size={20} strokeWidth={1.8} className={preference === id ? "text-signal-600" : "text-ink-faint"} />
               {label}
-              {preference === id && <Check size={14} className="text-signal-600" />}
+              {preference === id && <Check size={14} className="riva-choice text-signal-600" />}
             </button>
           ))}
         </div>
@@ -365,17 +371,17 @@ function AppearanceTab() {
 function LanguageTab() {
   const { t, locale, setLocale } = useI18n();
   return (
-    <motion.div variants={staggerContainer(0.06)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
       <SectionCard title={t("settings.language")}>
         <div className="grid gap-3 sm:grid-cols-2">
           {(Object.keys(localeMeta) as Locale[]).map((l) => (
-            <button key={l} onClick={() => setLocale(l)} className={cn(
+            <button key={l} aria-pressed={l === locale} onClick={() => setLocale(l)} className={cn(
               "flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-[13px] font-medium transition-all",
               l === locale ? "border-signal-500 bg-signal-50/60 text-ink" : "border-line bg-surface text-ink-soft hover:border-signal-300"
             )}>
               <span className="text-[18px]">{localeMeta[l].flag}</span>
               <span className="flex-1 text-left">{localeMeta[l].nativeLabel}</span>
-              {l === locale && <Check size={14} className="text-signal-600" />}
+              {l === locale && <Check size={14} className="riva-choice text-signal-600" />}
             </button>
           ))}
         </div>
@@ -391,7 +397,7 @@ function DataTab() {
   const { transactions } = useTransactions(business?.id ?? null);
   const [importExportOpen, setImportExportOpen] = useState(false);
   return (
-    <motion.div variants={staggerContainer(0.06)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
       <SectionCard title={t("importExport.title")} description={t("settings.dataBody")}>
         <Button variant="outline" onClick={() => setImportExportOpen(true)} className="gap-2"><HardDrive size={14} />{t("importExport.title")}</Button>
       </SectionCard>
@@ -430,7 +436,7 @@ export default function SettingsPage() {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}
                   className={cn(
                     "glass-lens flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 text-left",
                     activeTab === tab.id
@@ -460,7 +466,7 @@ export default function SettingsPage() {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}
                   className={cn(
                     "glass-lens flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium transition-colors whitespace-nowrap",
                     activeTab === tab.id
@@ -476,7 +482,7 @@ export default function SettingsPage() {
           </div>
 
           {/* Content area */}
-          <div className="min-w-0 flex-1">
+          <div key={activeTab} className="riva-panel min-w-0 flex-1">
             {tabContent[activeTab]}
           </div>
         </div>

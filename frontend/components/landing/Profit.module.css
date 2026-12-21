@@ -1,0 +1,34 @@
+.figure {--rule:rgb(var(--c-border-strong));border-top:1px solid var(--rule);padding-top:18px}
+.figure figcaption,.figure dl {display:flex;align-items:center;justify-content:space-between}
+.figure figcaption {color:rgb(var(--c-ink-soft));font-size:14px}
+.figure figcaption strong {color:rgb(var(--c-ink));font-size:18px;font-weight:500}
+.figure dl {margin-block:36px 20px}
+.figure dt {font-size:clamp(12px,1.3vw,19px)}
+.figure dd {font-size:clamp(17px,4vw,62px);letter-spacing:-.06em;line-height:1.35;text-align:start}
+.figure dl div:last-child {color:rgb(var(--c-fin-positive))}
+.figure dl div:nth-child(2) {color:rgb(var(--c-fin-expense))}
+.plot {position:relative;padding-bottom:48px}
+.plot svg {width:100%;height:clamp(200px,32vw,420px);fill:none}
+.profit {stroke:rgb(var(--c-fin-positive-fill))}
+.expenses {stroke:rgb(var(--c-fin-expense))}
+.months {position:absolute;inset:0 -1.43%;display:flex}
+.months button {flex:1;display:grid;align-content:end;padding-bottom:12px;color:rgb(var(--c-ink-soft));font:14px var(--landing-figures)}
+.months button[aria-pressed=true] {color:rgb(var(--c-ink));box-shadow:0 2px currentColor;font-weight:700}
+.figure details {margin-top:16px;border-block:1px solid var(--rule)}
+.figure summary {padding-block:22px;cursor:pointer;font-size:clamp(15px,1.4vw,20px);font-weight:500;list-style:none}
+.figure summary::-webkit-details-marker {display:none}
+.figure summary::after {content:"+";float:inline-end}
+.figure details[open] summary::after {content:"−"}
+@media(max-width:600px){
+ .figure dl {align-items:end;gap:6px}
+ .figure dd {font-size:4.5vw}
+ .figure dt {max-width:12ch;line-height:1.3;margin-bottom:8px}
+ .months button {font-size:12px}
+ .plot svg {height:175px}
+ .profit path,.expenses path {stroke-width:2}
+}
+.figure table {width:100%;font-size:clamp(11px,2.4vw,16px);text-align:center}
+.figure td,.figure th {padding-block:8px;border-top:1px solid var(--rule)}
+.figure :global(.recharts-legend-wrapper) {visibility:hidden}
+.legend {display:flex;justify-content:center;gap:24px;padding-bottom:20px;font-size:14px}
+.legend i {display:inline-block;width:10px;height:10px;margin-inline-end:7px}

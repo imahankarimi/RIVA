@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { translateCategory } from "@/lib/i18n/labels";
 import { DeleteTransactionButton } from "./DeleteTransactionButton";
 
-export function TransactionRow({ tx }: { tx: Transaction }) {
+export function TransactionRow({ tx, table = false }: { tx: Transaction; table?: boolean }) {
   const { t, locale } = useI18n();
   const Icon = iconFor(tx.icon);
   const positive = tx.amount > 0;
@@ -15,7 +15,9 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
   return (
     <>
       {/* Desktop / tablet row */}
-      <div className="hidden items-center gap-4 px-5 py-3.5 transition-colors duration-150 hover:bg-surfaceMuted/60 sm:grid sm:grid-cols-[2fr_1fr_1fr_1fr_auto_auto]">
+      <div className={cn("hidden items-center gap-4 px-5 py-3.5 transition-colors duration-150 hover:bg-surfaceMuted/60", table
+        ? "[@container(min-width:780px)]:grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_7rem_minmax(9rem,1.3fr)_5rem_4rem]"
+        : "sm:grid sm:grid-cols-[2fr_1fr_1fr_1fr_auto_auto]")}>
         <div className="flex min-w-0 items-center gap-3">
           <span className={cn(
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
@@ -29,7 +31,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         <span className="text-[13px] text-ink-soft">{formatDate(tx.date, locale)}</span>
         <span
           className={cn(
-            "font-mono font-figures text-[14px] font-semibold tabular-nums",
+            "[overflow-wrap:anywhere] font-mono tracking-[-0.01em] text-[14px] font-semibold tabular-nums",
             positive ? "text-fin-positive" : "text-fin-negative"
           )}
         >
@@ -42,7 +44,8 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
       </div>
 
       {/* Mobile card */}
-      <div className="flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-surfaceMuted/60 sm:hidden">
+      <div className={cn("flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-surfaceMuted/60",
+        table ? "[@container(min-width:780px)]:hidden" : "sm:hidden")}>
         <span className={cn(
           "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
           positive ? "bg-moss-100 text-moss-700" : "bg-surfaceMuted text-ink-soft"
@@ -55,10 +58,10 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
             {translateCategory(tx.category, t)} · {formatDate(tx.date, locale)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="text-right">
+        <div className="flex max-w-[55%] items-center gap-2">
+          <div className="min-w-0 text-end">
             <p className={cn(
-              "font-mono font-figures text-[14px] font-semibold tabular-nums",
+              "[overflow-wrap:anywhere] font-mono tracking-[-0.01em] text-[14px] font-semibold tabular-nums",
               positive ? "text-fin-positive" : "text-fin-negative"
             )}>
               {formatCurrency(tx.amount, tx.currency, locale, { signed: true })}

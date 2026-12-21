@@ -1,23 +1,24 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
+import { DURATION } from "@/lib/motion/tokens";
+
 import { useMemo, useState } from "react";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  CardAction,
 } from "@/components/ui/Card";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/Popover";
+
 import { DateRangePicker, type DateRange } from "@/components/ui/DateRangePicker";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/Chart";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis, type DotProps } from "recharts";
-import { CalendarIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
-import { formatCurrency, formatNumber, formatMonthShort } from "@/lib/currency";
+import { formatCurrency, formatNumber } from "@/lib/currency";
 import { useChartColors } from "@/components/reports/chartColors";
-import type { MonthPoint } from "@/lib/hooks/useReports";
+import type { Transaction } from "@/lib/types";
+import { deriveReports, type MonthPoint } from "@/lib/hooks/useReports";
 import type { BackendCurrency } from "@/lib/currency";
 
 /**
@@ -44,12 +45,15 @@ function SquareDot({ cx, cy, fill, opacity = 1, size = 6 }: DotProps & { size?: 
 }
 
 export function FinancialOverview({
+  transactions,
   months,
   currency,
 }: {
+  transactions: Transaction[];
   months: MonthPoint[];
   currency: BackendCurrency;
 }) {
+  const reduced = useReducedMotion();
   const { t, locale } = useI18n();
   const CC = useChartColors();
   const [range, setRange] = useState<DateRange | undefined>();
@@ -60,12 +64,29 @@ export function FinancialOverview({
   };
 
   const data = useMemo(() => {
-    return months.map((m, i) => ({
-      label: formatMonthShort(m.key, locale),
+    let points = months;
+    if (range) {
+      const { from, to } = range;
+      const until = new Date(to.getFullYear(), to.getMonth(), to.getDate() + 1);
+      const count = (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth() + 1;
+      // Date-only journal entries represent local calendar days. Preserve
+      // instants for timestamps, including the last day across DST changes.
+      const rows = transactions.flatMap(tx => {
+        const date = tx.date.length === 10 ? tx.date + "T00:00:00" : tx.date;
+        const day = new Date(date);
+        return day >= from && day < until ? [{ ...tx, date }] : [];
+      });
+      points = deriveReports(rows, count, to).months;
+    }
+    const ticks = new Intl.DateTimeFormat(locale === "fa" ? "fa-IR-u-ca-gregory" : "en-US", {
+      month: "short", year: points.length > 12 ? "numeric" : undefined,
+    });
+    return points.map((m, i) => ({
+      label: ticks.format(new Date(m.key + "-01T12:00:00")),
       current: m.revenue - m.expenses,
       prior: (m.revenue - m.expenses) * (0.82 + ((i % 3) * 0.06)), // projected prior series
     }));
-  }, [months, locale]);
+  }, [months, locale, transactions, range]);
 
   const totals = useMemo(() => {
     const current = data.reduce((s, d) => s + d.current, 0);
@@ -80,7 +101,7 @@ export function FinancialOverview({
           <CardTitle className="text-base font-semibold">
             {t("overview.cashFlowTrend")}
           </CardTitle>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <div key={totals.current + "/" + totals.prior} aria-live="polite" className="riva-value flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-primary shadow-[0_0_4px_rgba(113,135,155,0.4)]" />
               {t("overview.revenue")}
@@ -97,34 +118,7 @@ export function FinancialOverview({
             </span>
           </div>
         </div>
-        <Popover>
-          <PopoverTrigger className="w-full sm:w-auto">
-            <span
-              className={cn(
-                "flex h-8 w-full items-center justify-start gap-2 rounded-md border border-border bg-background px-3 text-xs font-normal text-muted-foreground sm:w-[220px]",
-                "transition-colors hover:bg-muted hover:text-foreground"
-              )}
-            >
-              <CalendarIcon className="size-4" />
-              {range?.from ? (
-                range.to ? (
-                  <>
-                    {new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-US", { month: "short", year: "numeric" }).format(range.from)}{" "}
-                    —{" "}
-                    {new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-US", { month: "short", year: "numeric" }).format(range.to)}
-                  </>
-                ) : (
-                  new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-US", { month: "short", year: "numeric" }).format(range.from)
-                )
-              ) : (
-                t("overview.pickRange")
-              )}
-            </span>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-auto p-0">
-            <DateRangePicker selected={range} onSelect={setRange} numberOfMonths={2} />
-          </PopoverContent>
-        </Popover>
+        <DateRangePicker selected={range} onSelect={setRange} />
       </CardHeader>
       <CardContent className="pt-0">
         <ChartContainer config={chartConfig} className="h-[260px] w-full">
@@ -161,6 +155,7 @@ export function FinancialOverview({
               content={<ChartTooltipContent formatter={(v) => formatCurrency(Number(v), currency, locale)} />}
             />
             <Area
+              isAnimationActive={!reduced} animationDuration={DURATION.slow * 1000}
               dataKey="prior"
               type="linear"
               stroke={CC.axis}
@@ -170,6 +165,7 @@ export function FinancialOverview({
               dot={<SquareDot fill={CC.axis} opacity={0.3} size={5} />}
             />
             <Area
+              isAnimationActive={!reduced} animationDuration={DURATION.slow * 1000}
               dataKey="current"
               type="linear"
               stroke={CC.primary}

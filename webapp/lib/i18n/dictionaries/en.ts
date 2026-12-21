@@ -154,6 +154,12 @@ const en = {
     demoNotice: "Showing a realistic preview — real budget data will appear here once budgets are enabled.",
   },
   calendar: {
+    chooseMonth: "Choose month and year",
+    previousYear: "Previous year",
+    nextYear: "Next year",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    agenda: "This month’s events",
     today: "Today",
     noEvents: "No events this day",
     noEventsBody: "Income, expenses and recurring charges you record will show up here.",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n";
 import { Moon, Sun } from "lucide-react";
 
 import { useTheme } from "@/lib/theme/ThemeProvider";
@@ -17,7 +18,8 @@ import { cn } from "@/lib/utils";
 export function LandingThemeToggle({ className }: { className?: string }) {
   const { resolved, toggle } = useTheme();
   const isDark = resolved === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+  const { t } = useI18n();
+  const label = t(isDark ? "landing.SwitchToLightMode" : "landing.SwitchToDarkMode");
 
   return (
     <button

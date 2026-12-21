@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Wallet, ArrowDownToLine, ArrowUpFromLine, Plus,
 } from "lucide-react";
@@ -14,7 +14,7 @@ import { usePreview } from "@/components/preview/PreviewProvider";
 import { GuestTransactionsView } from "@/components/preview/views/GuestTransactionsView";
 import { useTransactions } from "@/lib/hooks/useTransactions";
 import { useAccounts } from "@/lib/hooks/useAccounts";
-import { TransactionRow } from "@/components/transactions/TransactionRow";
+import { TransactionList } from "@/components/transactions/TransactionList";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { ImportExportModal } from "@/components/settings/ImportExportModal";
@@ -253,29 +253,11 @@ export default function CashPage() {
                 </div>
 
                 {filtered.length === 0 ? (
-                  <p className="px-4 py-12 text-center text-[13px] text-ink-faint">
+                  <p className="riva-state px-4 py-12 text-center text-[13px] text-ink-faint">
                     {t("transactions.empty")}
                   </p>
                 ) : (
-                  <AnimatePresence initial={false}>
-                    <div className="divide-y divide-line-soft/60">
-                      {filtered.map((tx, i) => (
-                        <motion.div
-                          key={tx.id}
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{
-                            delay: Math.min(i * 0.03, 0.2),
-                            duration: 0.22,
-                            ease: EASE_OUT,
-                          }}
-                          className="transition-colors active:bg-surfaceMuted/30 sm:hover:bg-surfaceMuted/20"
-                        >
-                          <TransactionRow tx={tx} />
-                        </motion.div>
-                      ))}
-                    </div>
-                  </AnimatePresence>
+                  <TransactionList rows={filtered} table />
                 )}
               </div>
             )}

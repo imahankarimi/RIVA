@@ -1,4 +1,5 @@
 "use client";
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -89,7 +90,7 @@ function Tooltip({
             initial={{ opacity: 0, ...offset }}
             animate={{ opacity: 1, x: 0, y: 0 }}
             exit={{ opacity: 0, ...offset }}
-            transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: DURATION.base, ease: EASE_OUT }}
             style={style}
             className={cn(
               "pointer-events-none whitespace-nowrap rounded-md bg-signal-500 px-2.5 py-1.5 text-[12px] font-medium text-onSignal shadow-raised",

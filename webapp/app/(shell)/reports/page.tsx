@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 import { motion } from "framer-motion";
 import { BarChart3, TrendingUp } from "lucide-react";
 import { WebappHeader } from "@/components/webapp/WebappHeader";
@@ -76,24 +77,30 @@ export default function ReportsPage() {
           <motion.div
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-2 rounded-lg border border-line bg-surface p-3"
+            className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-3"
           >
             <span className="text-[12px] font-medium text-ink-faint">
               {t("analytics.period")}:
             </span>
-            <div className="flex gap-1 rounded-md bg-surfaceMuted p-1">
+            <div className="flex flex-wrap gap-1 rounded-md bg-surfaceMuted p-1">
               {PERIOD_OPTIONS.map((p) => (
                 <button
                   key={p}
+                  aria-pressed={p === period}
                   onClick={() => setPeriod(p)}
                   className={cn(
-                    "rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-all sm:text-[12px]",
+                    "relative isolate rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-all sm:text-[12px]",
                     p === period
-                      ? "bg-surface text-ink shadow-sm"
+                      ? "text-ink"
                       : "text-ink-soft hover:text-ink"
                   )}
                 >
-                  {t(PERIOD_LABEL_KEY[p])}
+                  {p === period && (
+                      <motion.span aria-hidden layoutId="report-period"
+                        className="absolute inset-0 -z-10 rounded-md bg-surface shadow-sm"
+                        transition={{ duration: DURATION.base, ease: EASE_OUT }} />
+                    )}
+                    {t(PERIOD_LABEL_KEY[p])}
                 </button>
               ))}
             </div>
@@ -114,7 +121,7 @@ export default function ReportsPage() {
 
               {/* Row 2 — Donut + Month Comparison */}
               <div className="grid gap-4 sm:grid-cols-2">
-                <CategoryDonut data={analytics} currency={business.currency} />
+                <CategoryDonut internal data={analytics} currency={business.currency} />
                 <MonthComparison data={analytics} currency={business.currency} />
               </div>
 

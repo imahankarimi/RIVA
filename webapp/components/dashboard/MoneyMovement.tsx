@@ -1,5 +1,8 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+
 import { useMemo, useState } from "react";
 import {
   Card,
@@ -14,7 +17,8 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { formatCurrency, formatNumber, formatMonthShort } from "@/lib/currency";
 import { useChartColors } from "@/components/reports/chartColors";
-import type { MonthPoint } from "@/lib/hooks/useReports";
+import type { Transaction } from "@/lib/types";
+import { deriveReports } from "@/lib/hooks/useReports";
 import type { BackendCurrency } from "@/lib/currency";
 
 type Range = "3" | "6" | "12";
@@ -25,20 +29,21 @@ type Range = "3" | "6" | "12";
  * Built from RIVA's real monthly revenue/expense points.
  */
 export function MoneyMovement({
-  months,
+  transactions,
   currency,
 }: {
-  months: MonthPoint[];
+  transactions: Transaction[];
   currency: BackendCurrency;
 }) {
+  const reduced = useReducedMotion();
   const { t, locale } = useI18n();
   const CC = useChartColors();
   const [range, setRange] = useState<Range>("6");
 
   const budget = useMemo(() => {
     const n = Number(range);
-    return months.slice(-n);
-  }, [months, range]);
+    return deriveReports(transactions, n).months;
+  }, [transactions, range]);
 
   const chartConfig: ChartConfig = {
     moneyIn: { label: t("overview.revenue"), color: CC.primary },
@@ -46,7 +51,7 @@ export function MoneyMovement({
   };
 
   const data = budget.map((m) => ({
-    label: formatMonthShort(m.key, locale),
+    label: formatMonthShort(m.key + "-01T12:00:00", locale),
     moneyIn: m.revenue,
     moneyOut: m.expenses,
   }));
@@ -73,14 +78,18 @@ export function MoneyMovement({
           {OPTIONS.map((o) => (
             <button
               key={o.value}
+              aria-pressed={range === o.value}
               onClick={() => setRange(o.value)}
               className={cn(
-                "glass-lens h-full rounded-[5px] px-2.5 text-[11px] font-medium transition-all",
+                "glass-lens relative isolate h-full rounded-[5px] px-2.5 text-[11px] font-medium transition-all",
                 range === o.value
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
+              {range === o.value && <motion.span layoutId="money-period" aria-hidden
+                transition={{ duration: DURATION.base, ease: EASE_OUT }}
+                className="absolute inset-0 -z-10 rounded-[5px] bg-background shadow-sm" />}
               {o.label}
             </button>
           ))}
@@ -88,7 +97,7 @@ export function MoneyMovement({
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Summary cards */}
-        <div className="grid grid-cols-2 gap-3">
+        <div key={range} className="riva-value grid grid-cols-2 gap-3">
           <div className="flex items-center gap-2.5 rounded-xl bg-moss-100/60 px-3 py-2.5 rtl:flex-row-reverse">
             <div className="flex size-8 items-center justify-center rounded-lg bg-moss-500/15">
               <ArrowDownLeftIcon className="size-4 text-moss-700" />
@@ -122,7 +131,7 @@ export function MoneyMovement({
               totals.net >= 0 ? "text-moss-700" : "text-rose-700"
             )}
           >
-            {formatCurrency(totals.net, currency, locale, { signed: true })}
+            <span key={totals.net} className="riva-value">{formatCurrency(totals.net, currency, locale, { signed: true })}</span>
           </span>
         </div>
 
@@ -152,8 +161,8 @@ export function MoneyMovement({
               cursor={{ fill: CC.cursor }}
               content={<ChartTooltipContent formatter={(v) => formatCurrency(Number(v), currency, locale)} />}
             />
-            <Bar dataKey="moneyIn" fill="var(--color-moneyIn)" radius={[6, 6, 0, 0]} maxBarSize={24} />
-            <Bar dataKey="moneyOut" fill="var(--color-moneyOut)" fillOpacity={0.35} radius={[6, 6, 0, 0]} maxBarSize={24} />
+            <Bar isAnimationActive={!reduced} animationDuration={DURATION.slow * 1000} dataKey="moneyIn" fill="var(--color-moneyIn)" radius={[6, 6, 0, 0]} maxBarSize={24} />
+            <Bar isAnimationActive={!reduced} animationDuration={DURATION.slow * 1000} dataKey="moneyOut" fill="var(--color-moneyOut)" fillOpacity={0.35} radius={[6, 6, 0, 0]} maxBarSize={24} />
           </BarChart>
         </ChartContainer>
       </CardContent>

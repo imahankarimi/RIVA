@@ -46,7 +46,7 @@ export default function DebtsPage() {
             {debts.map((d) => {
               const pct = Math.round((d.balance / d.limit) * 100);
               return (
-                <Card key={d.name}>
+                <Card className="riva-plan" key={d.name}>
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between text-sm">
                       {d.name}

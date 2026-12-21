@@ -2,35 +2,16 @@
 
 import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
-import { formatNumber, type BackendCurrency } from "@/lib/currency";
+import { formatCurrency, type BackendCurrency } from "@/lib/currency";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { AnalyticsData } from "@/lib/analytics";
 
-const DAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
-const CELL_SIZE = 13;
-const CELL_GAP = 3;
-const TOTAL = CELL_SIZE + CELL_GAP;
+const levels = ["bg-surfaceMuted", "bg-signal-500/25", "bg-signal-500/40", "bg-signal-500/60", "bg-signal-500/80"];
 
-function intensityClass(amount: number, max: number): string {
-  if (amount === 0) return "fill-surfaceMuted/50";
+function intensity(amount: number, max: number) {
   const ratio = amount / max;
-  if (ratio < 0.2) return "fill-signal-500/15";
-  if (ratio < 0.4) return "fill-signal-500/30";
-  if (ratio < 0.65) return "fill-signal-500/50";
-  return "fill-signal-500/70";
-}
-
-function dayKey(d: Date): string {
-  const s = d.toISOString();
-  const idx = s.indexOf("T");
-  return s.slice(0, idx === -1 ? s.length : idx);
-}
-
-function shortMonth(d: Date, locale: "en" | "fa"): string {
-  return new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-US", {
-    month: "short",
-  }).format(d);
+  return levels[!amount ? 0 : ratio < 0.2 ? 1 : ratio < 0.4 ? 2 : ratio < 0.65 ? 3 : 4];
 }
 
 export function FinancialActivityHeatmap({
@@ -41,178 +22,96 @@ export function FinancialActivityHeatmap({
   currency: BackendCurrency;
 }) {
   const { t, locale } = useI18n();
-  const [hoverData, setHoverData] = useState<{ x: number; y: number; text: string } | null>(null);
-
-  const { grid, monthLabels, yearTotal, max } = useMemo(() => {
-    const activity = data.dailyActivity;
-
-    const now = new Date();
-    const today = dayKey(now);
-    const todayDate = new Date(today + "T12:00:00");
-    const gridEnd = todayDate;
-    gridEnd.setDate(gridEnd.getDate() - gridEnd.getDay()); // back to Sunday
-
-    const weeks: { date: string; amount: number; col: number; row: number; transactionCount: number; income: number; expense: number }[] = [];
-    const months: { label: string; col: number }[] = [];
-    const seenMonths = new Set<string>();
-
-    for (let col = 0; col < 53; col++) {
-      for (let row = 0; row < 7; row++) {
-        const d = new Date(gridEnd);
-        d.setDate(d.getDate() - (52 - col) * 7 + row);
-        const key = dayKey(d);
-
-        const dayActivity = activity.get(key);
-        const amount = dayActivity?.total ?? 0;
-        const transactionCount = dayActivity?.transactionCount ?? 0;
-        const income = dayActivity?.income ?? 0;
-        const expense = dayActivity?.expense ?? 0;
-
-        weeks.push({ date: key, amount, col, row, transactionCount, income, expense });
-
-        const monthKey = `${d.getFullYear()}-${d.getMonth()}`;
-        if (!seenMonths.has(monthKey) && row === 0) {
-          seenMonths.add(monthKey);
-          months.push({ label: shortMonth(d, locale), col });
-        }
+  const [hover, setHover] = useState<string | null>(null);
+  const { grid, columns, total, max, months, weekdays, range } = useMemo(() => {
+    // Match the UTC day keys used by deriveAnalytics, including across DST.
+    const start = Date.parse(data.rangeStart);
+    const end = Date.parse(data.rangeEnd);
+    const offset = new Date(start).getUTCDay();
+    const lang = locale === "fa" ? "fa-IR-u-ca-gregory" : "en-US";
+    const date = new Intl.DateTimeFormat(lang, { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+    const month = new Intl.DateTimeFormat(lang, { timeZone: "UTC", month: "short" });
+    const weekday = new Intl.DateTimeFormat(lang, { timeZone: "UTC", weekday: locale === "fa" ? "narrow" : "short" });
+    const weekdays = [1, 3, 5].map(row => weekday.format(Date.UTC(2023, 0, 1 + row)));
+    const grid = [];
+    const months = [];
+    let total = 0;
+    let max = 1;
+    for (let time = start, index = offset; time <= end; time += 86400000, index++) {
+      const d = new Date(time);
+      const key = d.toISOString().slice(0, 10);
+      const col = Math.floor(index / 7);
+      const row = index % 7;
+      if (time === start || (d.getUTCDate() <= 7 && row === 0 && col > 0)) {
+        if (col === 1) months.pop();
+        months.push({ col, label: month.format(d) });
       }
+      const entry = data.dailyActivity.get(key);
+      const amount = entry?.total ?? 0;
+      total += amount;
+      max = Math.max(max, amount);
+      const label = entry
+        ? `${date.format(d)} · ${formatCurrency(amount, currency, locale)} · ${t("nav.transactions")} (${entry.transactionCount})`
+        : date.format(d);
+      grid.push({ key, col, row, amount, label });
     }
-
-    const amounts = weeks.map((w) => w.amount).filter((a) => a > 0);
-    const max = amounts.length ? Math.max(...amounts) : 1;
-    const yearTotal = amounts.reduce((s, a) => s + a, 0);
-
-    return { grid: weeks, monthLabels: months, yearTotal, max };
-  }, [data, locale]);
+    const columns = Math.ceil((grid.length + offset) / 7);
+    return { grid, columns, total, max, months, weekdays, range: [date.format(start), date.format(end)] };
+  }, [data, locale, currency, t]);
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="min-w-0 gap-0 p-0">
       <div className="flex flex-col gap-2 border-b border-line-soft px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="font-display text-[14.5px] font-bold text-ink">
             {t("analytics.financialActivity")}
           </h3>
           <p className="mt-0.5 text-[12.5px] text-ink-soft">
-            <span className="font-mono font-figures font-semibold text-ink">
-              {formatNumber(yearTotal, locale)}
+            <span dir="ltr" className="inline-block font-mono font-figures font-semibold text-ink">
+              {formatCurrency(total, currency, locale)}
             </span>{" "}
             {t("analytics.totalActivity")}
             <span className="text-ink-faint">
-              {" "}· {data.rangeStart} → {data.rangeEnd}
+              {" "}· {range.join(" – ")}
             </span>
           </p>
         </div>
         <div className="flex items-center gap-1.5 text-[11.5px] text-ink-soft">
           <span>{t("analytics.less")}</span>
-          <span className="inline-block size-3 rounded-sm bg-surfaceMuted/50" />
-          <span className="inline-block size-3 rounded-sm bg-signal-500/15" />
-          <span className="inline-block size-3 rounded-sm bg-signal-500/30" />
-          <span className="inline-block size-3 rounded-sm bg-signal-500/50" />
-          <span className="inline-block size-3 rounded-sm bg-signal-500/70" />
+          {levels.map(level => <span key={level} className={cn("size-3 rounded-[3px]", level)} />)}
           <span>{t("analytics.more")}</span>
         </div>
       </div>
-
-      <div className="px-5 py-4">
-        <div className="overflow-x-auto relative">
-          <svg
-            width={53 * TOTAL + 32}
-            height={7 * TOTAL + 24}
-            className="text-ink-soft"
-            role="img"
-            aria-label={t("analytics.financialActivity")}
-            onMouseLeave={() => setHoverData(null)}
-          >
-            {/* Month labels */}
-            {monthLabels.map((m) => (
-              <text
-                key={`${m.label}-${m.col}`}
-                x={m.col * TOTAL + 32}
-                y={10}
-                className="fill-ink-faint text-[10px]"
-              >
-                {m.label}
-              </text>
-            ))}
-
-            {/* Day labels */}
-            {DAY_LABELS.map((label, i) =>
-              label ? (
-                <text
-                  key={i}
-                  x={0}
-                  y={i * TOTAL + 28}
-                  className="fill-ink-faint text-[10px]"
-                  dominantBaseline="middle"
-                >
-                  {label}
-                </text>
-              ) : null
-            )}
-
-            {/* Day cells */}
-            {grid.map((cell) => {
-              const formatted = formatNumber(cell.amount, locale);
-              const tooltipDate = new Date(cell.date + "T12:00:00");
-              const dateLabel = tooltipDate.toLocaleDateString(
-                locale === "fa" ? "fa-IR" : "en-US",
-                { month: "short", day: "numeric", year: "numeric" }
-              );
-              const txLabel =
-                cell.transactionCount === 1
-                  ? "1 transaction"
-                  : `${cell.transactionCount} transactions`;
-
-              const tooltipText = cell.amount > 0
-                ? `${formatted} · ${dateLabel} · ${txLabel}`
-                : dateLabel;
-
-              return (
-                <g
-                  key={cell.date}
-                  onMouseEnter={(e) => {
-                    const svg = e.currentTarget.closest("svg");
-                    if (!svg) return;
-                    const rect = svg.getBoundingClientRect();
-                    setHoverData({
-                      x: rect.left + cell.col * TOTAL + 32 + CELL_SIZE / 2,
-                      y: rect.top + cell.row * TOTAL + 18 - 8,
-                      text: tooltipText,
-                    });
-                  }}
-                  onMouseLeave={() => setHoverData(null)}
-                >
-                  <title>{tooltipText}</title>
-                  <rect
-                    x={cell.col * TOTAL + 32}
-                    y={cell.row * TOTAL + 18}
-                    width={CELL_SIZE}
-                    height={CELL_SIZE}
-                    rx={2}
-                    className={cn(
-                      intensityClass(cell.amount, max),
-                      "transition-colors hover:stroke-ink-faint hover:stroke-1 cursor-pointer"
-                    )}
-                  />
-                </g>
-              );
-            })}
-          </svg>
-
-          {/* Custom tooltip */}
-          {hoverData && (
-            <div
-              className="fixed z-50 px-2.5 py-1.5 text-[12px] rounded-md bg-signal-500 text-onSignal shadow-lg pointer-events-none whitespace-nowrap"
-              style={{
-                left: `${hoverData.x}px`,
-                top: `${hoverData.y}px`,
-                transform: "translate(-50%, -100%)",
-              }}
-            >
-              {hoverData.text}
-            </div>
-          )}
+      <div className="relative px-3 py-4 sm:px-5" dir="ltr">
+        <div className="grid gap-px sm:gap-0.5" onPointerLeave={() => setHover(null)}
+          style={{ gridTemplateColumns: `2rem repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: "1.25rem repeat(7, 1rem)" }}>
+          {months.map(({ label, col }, i) => (
+            <span key={col} style={{ gridColumn: `${col + 2} / -1`, gridRow: 1 }}
+              className={cn("text-[11px] text-ink-faint",
+                columns - col < 2 && "invisible",
+                i === 1 && col < 4 && "max-sm:invisible",
+                columns > 40 && i % 3 !== 0 && "hidden md:block",
+                columns > 20 && columns <= 40 && i % 2 !== 0 && "hidden sm:block",
+                columns - col < 5 && columns > 20 && "max-sm:invisible")}>{label}</span>
+          ))}
+          {weekdays.map((label, i) => (
+            <span key={label} style={{ gridColumn: 1, gridRow: 3 + i * 2 }} className="text-[11px] leading-4 text-ink-faint">{label}</span>
+          ))}
+          {grid.map(cell => (
+            <div key={cell.key} role="img" aria-label={cell.label}
+              style={{ gridColumn: cell.col + 2, gridRow: cell.row + 2 }}
+              onPointerEnter={() => setHover(cell.key)}
+              onClick={() => setHover(cell.key)}
+              className={cn("rounded-[3px] hover:ring-1 hover:ring-ink", intensity(cell.amount, max))} />
+          ))}
         </div>
+        {hover && (
+          <div className="pointer-events-none absolute inset-x-3 top-1 flex justify-center">
+            <span className="rounded-md bg-signal-500 px-2 py-1 text-center text-xs text-onSignal shadow-subtle">
+              {grid.find(cell => cell.key === hover)?.label}
+            </span>
+          </div>
+        )}
       </div>
 
       {data.zeroSpend && data.all.length === 0 && (

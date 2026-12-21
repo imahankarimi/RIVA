@@ -1,0 +1,37 @@
+.track {height:440svh;background:#0a121c;color:#f7f7f3}
+.stage {position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(ellipse at 63% 53%,#26364a,transparent 71%)}
+.stage h2 {position:absolute;inset-inline-start:var(--gutter);top:50%;transform:translateY(-50%);z-index:3;font-size:min(4.35vw,8svh);font-weight:500;line-height:1.04;letter-spacing:-.055em;opacity:0}
+.stage small {display:block;font-size:clamp(12px,1vw,17px);letter-spacing:normal;color:#dce3e9;margin-bottom:1.2em}
+.stage b {font:500 1em var(--landing-label);margin-inline-end:1em;color:#a9b8c6}
+.stage span {display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em}
+.stage em {display:block;font-style:normal}
+.stage span:last-child {color:#a9b8c6}
+.stage h2:last-of-type {inset-inline:0;text-align:center;top:12%;transform:none;font-size:min(4vw,6.6svh)}
+.stage h2:last-of-type span {display:inline-block;margin-inline:.1em}
+.still {display:none}
+@media(max-aspect-ratio: 11/10) {
+ .stage h2,.stage h2:last-of-type {inset-inline:0;text-align:center;top:14%;transform:none;font-size:min(9vw,5.5svh)}
+ .stage h2:last-of-type span {display:block}
+}
+.track[data-still] {height:auto}
+.track[data-still] .stage {position:relative;min-height:540px}
+.track[data-still] h2 {display:none}
+.track[data-still] h2:last-of-type {display:block;opacity:1!important}
+.track[data-still] em {transform:none!important}
+.track[data-still] .still {display:block;position:absolute;inset:36% 10% 6%;background:url(/reach/dashboard.png) center/contain no-repeat}
+.still:after {content:"";position:absolute;inset:24% 0 -2% auto;aspect-ratio:1170/2532;background:url(/reach/IMG_6694.PNG) center/contain no-repeat;border-radius:12%/5.5%;box-shadow:0 0 0 4px #0a121c,0 0 0 6px #a9b8c6}
+@media(max-height:650px) and (min-aspect-ratio:11/10) {
+ .stage h2:last-of-type {top:21%;font-size:5.5svh}
+ .stage h2:last-of-type small {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+ .track {height:auto}
+ .stage {position:relative;min-height:540px}
+}
+@media(max-aspect-ratio: 11/10) {
+ .track[data-still] .still {inset:34% 7% 4%;background-position:top center;background-size:contain}
+ .still:after {inset:38% 4% 2% auto}
+}
+@media(max-width:959px) and (prefers-reduced-motion:no-preference){
+ .track {height:375svh}
+}

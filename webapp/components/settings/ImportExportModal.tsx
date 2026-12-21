@@ -61,6 +61,7 @@ export function ImportExportModal({
           <Button
             key={id}
             variant="glass"
+            aria-pressed={tab === id}
             onClick={() => setTab(id)}
             className={`flex-1 py-2 text-[13px] ${
               tab === id ? "bg-surface text-ink shadow-subtle" : "text-ink-faint"
@@ -71,11 +72,13 @@ export function ImportExportModal({
         ))}
       </div>
 
-      {tab === "export" ? (
-        <ExportPanel transactions={transactions} currency={currency} />
-      ) : (
-        <ImportPanel />
-      )}
+      <div key={tab} className="riva-state">
+        {tab === "export" ? (
+          <ExportPanel transactions={transactions} currency={currency} />
+        ) : (
+          <ImportPanel />
+        )}
+      </div>
     </Modal>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { enterRiva } from "../../../design-system/RivaLoading";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -910,7 +911,7 @@ function FinalCta() {
 
 export function LandingPage() {
   return (
-    <div dir="ltr" className="min-h-screen overflow-x-hidden bg-paper text-ink">
+    <div onClickCapture={enterRiva} onAuxClickCapture={enterRiva} dir="ltr" className="min-h-screen overflow-x-hidden bg-paper text-ink">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-signal-500 focus:px-4 focus:py-2.5 focus:text-[13px] focus:font-semibold focus:text-onSignal"

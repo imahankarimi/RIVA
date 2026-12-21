@@ -196,7 +196,7 @@ export default function OverviewPage() {
                       <CardContentEmpty title={t("overview.noChartData")} body={t("overview.noChartDataBody")} />
                     </Card>
                   ) : (
-                    <FinancialOverview months={reports.data.months} currency={business.currency} />
+                    <FinancialOverview transactions={reports.transactions} months={reports.data.months} currency={business.currency} />
                   )}
                 </div>
 
@@ -215,7 +215,7 @@ export default function OverviewPage() {
                       <CardContentEmpty title={t("overview.noChartData")} />
                     </Card>
                   ) : (
-                    <MoneyMovement months={reports.data.months} currency={business.currency} />
+                    <MoneyMovement transactions={reports.transactions} currency={business.currency} />
                   )}
                 </div>
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { useAuth } from "@/app/providers";
 import { useI18n } from "@/lib/i18n";
 import { PreviewAuthSheet } from "@/components/preview/PreviewAuthSheet";
@@ -35,20 +37,21 @@ export function WebappShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <SessionKeyed>
       <AddIncomeProvider>
         <PreviewIntentResumer />
-        <div className="flex h-dvh flex-col bg-paper font-sans text-ink antialiased md:h-screen">
+        <div className="riva-internal flex h-dvh flex-col bg-paper font-sans text-ink antialiased md:h-screen">
           <div className="flex min-h-0 flex-1 md:overflow-hidden">
             <WebappSidebar />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <WebappDesktopBar />
-              <main
+              <PageTransition
                 id="webapp-main-scroll"
                 className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pt-[5rem] pb-[var(--riva-tabbar-reserve)] md:overflow-y-auto md:overscroll-contain md:pb-8 md:pt-0"
               >
                 {children}
-              </main>
+              </PageTransition>
             </div>
           </div>
           <WebappTopbar />
@@ -57,5 +60,6 @@ export function WebappShell({ children }: { children: React.ReactNode }) {
         <PreviewAuthSheet />
       </AddIncomeProvider>
     </SessionKeyed>
+    </MotionConfig>
   );
 }

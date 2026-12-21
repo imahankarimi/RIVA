@@ -1,5 +1,8 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
+import { DURATION } from "@/lib/motion/tokens";
+
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { useI18n } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/currency";
@@ -17,6 +20,7 @@ export function ExpenseCategoryChart({
   currency: BackendCurrency;
 }) {
   const { locale, t } = useI18n();
+  const reduced = useReducedMotion();
   const CC = useChartColors();
 
   const chartCategories = categories.map((entry) => ({
@@ -58,8 +62,8 @@ export function ExpenseCategoryChart({
             dataKey="amount"
             name={""}
             radius={[0, 4, 4, 0]}
-            isAnimationActive
-            animationDuration={700}
+            isAnimationActive={!reduced}
+            animationDuration={DURATION.slow * 1000}
             animationEasing="ease-out"
           >
             {categories.map((entry, i) => (
