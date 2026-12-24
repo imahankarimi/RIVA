@@ -108,8 +108,7 @@
 .key {inset-inline-start:var(--gutter);top:48%;font:500 clamp(11px,1vw,16px)/1.5 var(--mono);background:#0a121ce6;padding:8px}
 .bundle [data-allocation] {margin-inline-start:.6em;color:#4f6a7e}
 .stage .transfers {inset:0;pointer-events:none;z-index:2}
-.transfers bdi {position:absolute;left:0;top:0;translate:-100% 0;background:#f7f7f3;color:#10131a;box-shadow:0 2px 12px #0a121c55;font-size:clamp(12px,1.3vw,19px);font-weight:600;padding:1px 5px}
-:global([dir=rtl]) .transfers bdi {translate:none}
+.transfers bdi {position:absolute;left:0;top:0;background:#f7f7f3;color:#10131a;box-shadow:0 2px 12px #0a121c55;font-size:clamp(12px,1.3vw,19px);font-weight:600;padding:1px 5px}
 .stage .title {z-index:2;background:#0a121cdb;padding:3px 8px}
 @media(min-width:901px){
   .bundle article {font-size:clamp(11px,min(1vw,1.65svh),17px);padding:min(1vw,1.7svh)}

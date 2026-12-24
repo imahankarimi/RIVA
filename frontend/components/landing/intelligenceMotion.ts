@@ -26,7 +26,11 @@ export function intelligenceMotion(track:HTMLElement){
     figure.dir="ltr";
     figure.textContent=source.textContent;
     layer.appendChild(figure);
-    const startX=rtl?a.left:a.right, endX=rtl?b.left:b.right;
+    // GSAP owns the transform, so the chip's own width is applied here rather
+    // than through the stylesheet's translate:-100% (which GSAP clears).
+    const width=figure.getBoundingClientRect().width;
+    const startX=(rtl?a.left:a.right)-(rtl?0:width);
+    const endX=(rtl?b.left:b.right)-(rtl?0:width);
     const lift=at<3?-24:0;
     score.set(figure,{x:startX-stage.left,y:a.top-stage.top,opacity:0},0)
       .to(figure,{opacity:1,duration:.09},at)
