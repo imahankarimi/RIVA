@@ -39,7 +39,7 @@
  .panel>[data-content] {padding:15px}
  .bar {font-size:12px}
 }
-@media(prefers-reduced-motion:reduce),(forced-colors:active) {
+@media(prefers-reduced-motion:reduce),(forced-colors:active),(min-width:960px) and (max-height:480px) {
  .track::before {display:none}
  .track,.stage {height:auto}
  .stage {position:relative;padding:80px 4%;perspective:none;background:radial-gradient(ellipse at 60% 65%,#354963,#172435 40%,#0a121c 78%)}
@@ -63,7 +63,7 @@
  .stage .beat .copy,.center {top:21%;font-size:4.5svh}
  .caption {font-size:14px;bottom:2%}
 }
-@media(max-height:519px) and (orientation:landscape){
+@media(max-width:959px) and (max-height:519px) and (orientation:landscape){
  .bar {top:70px;font-size:11px}
  .center {top:29%;font-size:6svh}
  .copy {top:56%;font-size:6svh}

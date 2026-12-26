@@ -41,7 +41,8 @@ export function connectedMotion(track:HTMLElement, rtl:boolean) {
     const [fx,fy,fw,angle]=final[i] as [number,number,number,number];
     const end=shot(fx,fy,fit(fw,portrait?(i===2?.35:.23):.43),angle,-5);
     const floating=shot(portrait?.5:.5+side*.19,portrait?.64:[.58,.48,.51,.55][i]!,fit(portrait?.78:[.51,.49,.56,.52][i]!,.48),side*[-19,-24,-12,-16][i]!,i===1?10:4);
-    const close=shot(.5,h<520?.56:.51,fit(.92,h<520?.54:.66),0,0);
+    const compact=w<960 && h<520;
+    const close=shot(.5,compact?.56:.51,fit(.92,compact?.54:.66),0,0);
     const out=shot(portrait?.5:.5-side*.4,portrait?.79:.61,fit(.28,.29),side*32,-9);
     const content=screen.firstElementChild!;
     // Keep detail travel independent of chunk loading and chart measurement.

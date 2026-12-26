@@ -134,7 +134,8 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .language { height: 40px; }
+  .language, .options button { height: 44px; }
+  .bar button[aria-controls="landing-mobile-nav"] { width:44px; height:44px; }
   .options { top: calc(100% + 20px); }
 }
 

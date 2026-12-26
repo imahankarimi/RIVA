@@ -158,3 +158,23 @@
  .stage .report,.stage .matches,.stage .review {font-size:12px;padding:10px;top:54%}
  .copy {bottom:4%}
 }
+
+.track[data-split] .stage {
+  grid-template-columns:38% minmax(0,1fr);
+  overflow:clip;
+  gap:24px;
+  padding-inline:4%;
+}
+.track[data-split] .stage>* {grid-column:2}
+.track[data-split] .stage .world {
+  display:block;
+  grid-column:1;
+  grid-row:1 / span 9;
+  align-self:start;
+  position:sticky;
+  top:76px;
+  height:calc(100svh - 88px);
+}
+.track[data-split] .stage .bundle article {font-size:13px}
+.track[data-split] .stage .report {font-size:13px}
+.track[data-split] .stage .labels>* {white-space:normal}
