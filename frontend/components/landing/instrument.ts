@@ -274,9 +274,9 @@ export function instrument(root:HTMLElement){
     }
     let previous=performance.now();
     paint(previous);
-    if(amplitude>0 && !document.hidden && (!mobile || (opacity>.3 && !active))){
+    if(amplitude>0 && opacity>.3 && !document.hidden && !active){
       const breathe=(now:number)=>{
-        if(disposed||reduce.matches||!model)return;
+        if(disposed||document.hidden||reduce.matches||!model)return;
         if(now-previous>=1000/30-1){
           paint(now);
           previous=now;

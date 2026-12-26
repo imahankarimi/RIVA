@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -12,8 +14,6 @@ interface WebappHeaderProps {
   action?: React.ReactNode;
   className?: string;
 }
-
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Premium page header for RIVA Webapp.
@@ -40,7 +40,7 @@ export function WebappHeader({
             <motion.p
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24, ease: EASE_OUT }}
+              transition={{ duration: DURATION.moderate, ease: EASE_REVEAL }}
               className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint"
             >
               {eyebrow}
@@ -51,7 +51,7 @@ export function WebappHeader({
             <motion.h1
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: 0.04, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.04, ease: EASE_REVEAL }}
               className="flex items-center gap-2.5 font-display text-[32px] font-bold leading-tight text-ink sm:text-[36px] sm:leading-tight"
             >
               {Icon && <Icon className="h-7 w-7 shrink-0 text-ink-soft sm:h-8 sm:w-8" />}
@@ -63,7 +63,7 @@ export function WebappHeader({
             <motion.p
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.26, delay: 0.08, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.08, ease: EASE_REVEAL }}
               className="max-w-xl text-[13px] leading-relaxed text-ink-soft sm:text-[14px]"
             >
               {description}
@@ -75,7 +75,7 @@ export function WebappHeader({
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.24, delay: 0.12, ease: EASE_OUT }}
+            transition={{ duration: DURATION.moderate, delay: 0.12, ease: EASE_REVEAL }}
             className="shrink-0"
           >
             {action}

@@ -51,7 +51,7 @@ export function ConnectedBusiness() {
           <div className={s.fin} data-fin="" key={tx.id} style={{
             height: Math.abs(tx.amount)/peak*100+"%",
             left: (i+.5)*100/demoTransactions.length+"%",
-            color: tx.amount>0 ? "rgb(var(--c-fin-positive-fill))" : "#a9b8c6"
+            color: tx.amount>0 ? "rgb(var(--c-fin-positive-fill))" : "rgb(var(--c-fin-expense-fill))"
           }}><i/><b/></div>
         )}
       </div>

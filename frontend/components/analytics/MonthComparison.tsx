@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { useMemo } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ResponsiveContainer } from "recharts";
 import { Card } from "@/components/ui/Card";
@@ -79,6 +81,7 @@ export function MonthComparison({
 }) {
   const { t, locale } = useI18n();
   const CC = useChartColors();
+  const gradientId = useId();
 
   const { rows, thisMonthTotal, lastMonthTotal, thisMonthLabel, lastMonthLabel } =
     useMemo(() => {
@@ -180,6 +183,12 @@ export function MonthComparison({
             margin={{ top: 24, right: 8, bottom: 0, left: 0 }}
             barGap={4}
           >
+            <defs>
+              <linearGradient id={`${gradientId}-expense`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={CC.expenses} />
+                <stop offset="100%" stopColor={CC.expenses} stopOpacity={0.48} />
+              </linearGradient>
+            </defs>
             <CartesianGrid
               strokeDasharray="3 3"
               vertical={false}
@@ -221,7 +230,7 @@ export function MonthComparison({
             <Bar
               dataKey="thisMonth"
               name={t("analytics.thisMonth")}
-              fill={CC.primary}
+              fill={`url(#${gradientId}-expense)`}
               radius={[4, 4, 0, 0]}
               barSize={18}
             >

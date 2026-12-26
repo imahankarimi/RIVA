@@ -1,5 +1,5 @@
 .track {height:660svh;background:rgb(var(--c-paper));color:rgb(var(--c-ink))}
-.stage {position:sticky;top:0;height:100svh;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 50% 62%,rgb(var(--c-fin-neutral)/.24),transparent 65%)}
+.stage {position:sticky;top:0;height:100svh;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 50% 62%,rgb(var(--c-brand-bright-cyan)/.18),transparent 65%)}
 .stage small,.stage footer,.stage h2,.legend,.readout,.product {position:absolute;inset-inline:var(--gutter);z-index:3}
 .stage small,.stage footer {font:500 12px var(--landing-label);color:rgb(var(--c-ink-soft))}
 .stage small {top:max(80px,11svh);text-transform:uppercase;letter-spacing:.1em}

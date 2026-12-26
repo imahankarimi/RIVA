@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, type HTMLMotionProps, type Variants } from "framer-motion";
+import { motion, useReducedMotion, type HTMLMotionProps, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { DURATION, EASE_OUT, SPRING_SOFT } from "@/lib/motion/tokens";
+import { DURATION, SPRING_SOFT, EASE_REVEAL } from "@/lib/motion/tokens";
 
 interface AnimatedCardProps extends HTMLMotionProps<"div"> {
   delay?: number;
@@ -22,9 +22,10 @@ export function AnimatedCard({
   children,
   ...props
 }: AnimatedCardProps) {
+  const reduced = useReducedMotion();
   const variants: Variants = {
     hidden: { opacity: 0, y: 8 },
-    show: { opacity: 1, y: 0, transition: { duration: DURATION.moderate, ease: EASE_OUT, delay } },
+    show: { opacity: 1, y: 0, transition: { duration: DURATION.entrance, ease: EASE_REVEAL, delay } },
     hover: { scale: 1.01, y: -1, transition: SPRING_SOFT },
     tap: { scale: 0.98 },
   };
@@ -32,10 +33,10 @@ export function AnimatedCard({
   return (
     <motion.div
       variants={variants}
-      initial="hidden"
+      initial={reduced ? false : "hidden"}
       animate="show"
-      whileHover={interactive ? "hover" : undefined}
-      whileTap={interactive ? "tap" : undefined}
+      whileHover={interactive && !reduced ? "hover" : undefined}
+      whileTap={interactive && !reduced ? "tap" : undefined}
       className={cn(
         "rounded-2xl border border-line bg-surface shadow-subtle",
         interactive && "hover:shadow-card cursor-pointer",

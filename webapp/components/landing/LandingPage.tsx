@@ -1,5 +1,6 @@
 "use client";
 
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import { enterRiva } from "../../../design-system/RivaLoading";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -17,7 +18,6 @@ import {
   RefreshCw,
   Send,
   ShieldCheck,
-  Sparkles,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
@@ -211,7 +211,7 @@ function Hero() {
             >
               Beyond Accounting.
               <br />
-              Into <span className="text-signal-400">Intelligence.</span>
+              Into <span className="riva-hero-color">Intelligence.</span>
             </motion.h1>
 
             <motion.p
@@ -576,8 +576,8 @@ function AskPanel() {
     <div className="rounded-2xl border border-warm-white/10 bg-deep-ink/70 p-4 shadow-float sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-lg border border-warm-white/10 bg-warm-white/5 text-steel-blue">
-            <Sparkles size={13} aria-hidden />
+          <span className="flex size-7 items-center justify-center rounded-lg border border-warm-white/10 bg-warm-white/5 text-bright-cyan">
+            <RivaAiIcon size={13} aria-hidden />
           </span>
           <div>
             <p className="text-[11.5px] font-semibold text-warm-white">RIVA AI</p>

@@ -1,9 +1,9 @@
 "use client";
 import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 function Dialog({
   open,
@@ -41,6 +41,7 @@ function DialogContent({
   children: React.ReactNode;
 }) {
   const { open, onClose } = useDialogContext();
+  const reduced = useReducedMotion();
 
   React.useEffect(() => {
     if (!open) return;
@@ -63,7 +64,7 @@ function DialogContent({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: DURATION.base }}
+            transition={{ duration: reduced ? 0 : DURATION.base }}
             onClick={onClose}
             className="absolute inset-0 bg-ink/25 backdrop-blur-[1px]"
             aria-hidden
@@ -73,8 +74,8 @@ function DialogContent({
             aria-modal="true"
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: DURATION.moderate, ease: EASE_OUT }}
+            exit={{ opacity: 0, scale: 0.97, y: 8, transition: { duration: reduced ? 0 : DURATION.base, ease: EASE_REVEAL } }}
+            transition={{ duration: reduced ? 0 : DURATION.slow, ease: EASE_REVEAL }}
             className={cn(
               "relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-raised",
               className

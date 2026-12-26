@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -11,7 +13,6 @@ import {
 } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
-import { useTheme } from "@/lib/theme/ThemeProvider";
 import {
   HeartPulseIcon,
   TrendingUpIcon,
@@ -119,10 +120,10 @@ function formatDelta(v: number) {
 }
 
 const statusColor: Record<HealthFactor["status"], { text: string; bg: string; fill: string }> = {
-  excellent: { text: "text-moss-700 dark:text-moss-500", bg: "bg-moss-500/10", fill: "var(--chart-2)" },
-  good: { text: "text-signal-700 dark:text-signal-400", bg: "bg-signal-500/10", fill: "var(--color-primary)" },
-  fair: { text: "text-amber-700 dark:text-amber-500", bg: "bg-amber-500/10", fill: "var(--chart-4)" },
-  poor: { text: "text-rose-700 dark:text-rose-500", bg: "bg-rose-500/10", fill: "var(--chart-5)" },
+  excellent: { text: "text-fin-health", bg: "bg-moss-500/10", fill: "rgb(var(--c-fin-health-fill))" },
+  good: { text: "text-fin-health", bg: "bg-signal-500/10", fill: "rgb(var(--c-fin-health-fill))" },
+  fair: { text: "text-warning", bg: "bg-amber-500/10", fill: "rgb(var(--c-warning-fill))" },
+  poor: { text: "text-danger", bg: "bg-rose-500/10", fill: "rgb(var(--c-danger-fill))" },
 };
 
 const factorIcons: Record<string, React.ReactNode> = {
@@ -169,12 +170,11 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
 }
 
 function ScoreGauge({ score }: { score: number }) {
-  const { resolved } = useTheme();
-  const isDark = resolved === "dark";
-  const from = score >= 60 ? (isDark ? "#58B585" : "#3E9A6D") : score >= 40 ? (isDark ? "#D9A04C" : "#C68A2E") : (isDark ? "#D6645A" : "#B5433A");
-  const to = from;
-  const gradientId = "health-gauge-grad";
-  const glowId = "health-gauge-glow";
+  const token = score >= 60 ? "fin-health-fill" : score >= 40 ? "warning-fill" : "danger-fill";
+  const from = `rgb(var(--c-${token}))`;
+  const to = score >= 60 ? "rgb(var(--c-brand-bright-cyan))" : from;
+  const gradientId = useId();
+  const glowId = `${gradientId}-glow`;
   const trackPath = describeArc(ARC_CX, ARC_CY, ARC_R, -180, 0);
   const scoreDash = (score / 100) * HALF_CIRC;
   const scoreGap = HALF_CIRC - scoreDash;
@@ -183,7 +183,7 @@ function ScoreGauge({ score }: { score: number }) {
     <div className="relative flex items-center justify-center">
       <motion.div
         className="absolute top-0 h-[90px] w-[160px] rounded-full blur-3xl"
-        style={{ background: `radial-gradient(ellipse, ${from}26 0%, transparent 70%)` }}
+        style={{ background: `radial-gradient(ellipse, rgb(var(--c-${token}) / .25) 0%, transparent 70%)` }}
         animate={{ opacity: [0.3, 0.55, 0.3] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -202,7 +202,7 @@ function ScoreGauge({ score }: { score: number }) {
             </feMerge>
           </filter>
         </defs>
-        <path d={trackPath} fill="none" stroke="var(--color-muted, hsl(var(--muted)))" strokeWidth={STROKE} strokeLinecap="round" opacity={0.2} />
+        <path d={trackPath} fill="none" stroke="rgb(var(--c-line))" strokeWidth={STROKE} strokeLinecap="round" opacity={0.75} />
         <motion.path
           d={trackPath}
           fill="none"
@@ -265,7 +265,7 @@ function FactorDetail({ factor, onClose }: { factor: HealthFactor; onClose: () =
 
       <div className="flex items-center gap-3 rounded-lg border border-line bg-muted/30 p-3">
         <svg width="54" height="54" viewBox="0 0 54 54" className="shrink-0">
-          <circle cx="27" cy="27" r={RING_R} fill="none" stroke="var(--color-muted, hsl(var(--muted)))" strokeWidth="5" opacity={0.3} />
+          <circle cx="27" cy="27" r={RING_R} fill="none" stroke="rgb(var(--c-line))" strokeWidth="5" opacity={0.3} />
           <motion.circle
             cx="27"
             cy="27"
@@ -296,7 +296,7 @@ export function HealthScoreCard({ stats }: { stats: OverviewStats }) {
   const [selectedFactor, setSelectedFactor] = useState<HealthFactor | null>(null);
 
   return (
-    <Card>
+    <Card data-visual="health">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base font-semibold">
           <HeartPulseIcon className="size-4 text-primary" />

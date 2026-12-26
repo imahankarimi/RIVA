@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import { ChatMessage } from "@/components/chat/ChatMessage";
-import { ArrowUpRight, MessagesSquare } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { books as b, costs, invoices, usd } from "./northstar";
 import s from "./AskRiva.module.css";
 
@@ -48,10 +49,10 @@ export function AskRiva({fa}:{fa:boolean}){
   const peak=Math.max(...current.measures.map(row=>row[1]));
   const response=current.answer.replace(/\$[\d,]+/g,amount=>`**\u2066${amount}\u2069**`);
   return <div data-chat="" className={s.ask}>
-    <section className={s.conversation} aria-label="RIVA AI Assistant">
+    <section className={s.conversation} aria-label="RIVA AI">
       <div className={s.heading}>
-        <MessagesSquare size={18} aria-hidden/>
-        <strong>{l("RIVA AI Assistant","دستیار هوش مصنوعی ریوا")}</strong>
+        <RivaAiIcon size={20} />
+        <strong>RIVA AI</strong>
         <span>{l("Sample chat · Apr 2026","گفت‌وگوی نمونه · آوریل ۲۰۲۶")}</span>
       </div>
       <div className={s.question} data-question="">

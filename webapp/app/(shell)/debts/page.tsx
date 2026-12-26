@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { motion } from "framer-motion";
 import { CreditCard } from "lucide-react";
 import { WebappHeader } from "@/components/webapp/WebappHeader";
@@ -46,7 +48,7 @@ export default function DebtsPage() {
       <motion.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
         className="space-y-4"
       >
         <Alert variant="warning">{t("demo.debtsNotice")}</Alert>

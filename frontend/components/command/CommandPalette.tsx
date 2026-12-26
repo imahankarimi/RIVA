@@ -13,7 +13,6 @@ import {
   PiggyBank,
   Search,
   Settings,
-  Sparkles,
   Target,
   TrendingDown,
   TrendingUp,
@@ -21,6 +20,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { cn } from "@/lib/utils";
@@ -33,7 +33,7 @@ type CommandItem = {
 
 const commands: CommandItem[] = [
   { href: "/overview", labelKey: "nav.overview", icon: LayoutGrid },
-  { href: "/assistant", labelKey: "nav.assistant", icon: Sparkles },
+  { href: "/assistant", labelKey: "nav.assistant", icon: RivaAiIcon },
   { href: "/transactions", labelKey: "nav.transactions", icon: ArrowLeftRight },
   { href: "/accounts", labelKey: "nav.accounts", icon: BookOpen },
   { href: "/reports", labelKey: "nav.reports", icon: BarChart3 },

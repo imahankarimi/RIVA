@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Home, Wallet, Sparkle, LayoutGrid, BarChart3, X } from "lucide-react";
+import { Home, Wallet, LayoutGrid, BarChart3, X } from "lucide-react";
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import { useI18n } from "@/lib/i18n";
 import { TabBar, Glass, Button } from "@/components/glisse";
 import { triggerHaptic } from "@/lib/mobile-ux";
@@ -36,7 +37,7 @@ const TAB_ITEMS = [
   {
     value: "assistant",
     label: "webapp.nav.assistant",
-    icon: Sparkle,
+    icon: RivaAiIcon,
     href: "/assistant",
   },
   {
@@ -188,6 +189,8 @@ export function MobileTabBar() {
                     <div className="overflow-hidden rounded-[18px] border border-line/70 bg-surface/70 dark:border-line/40 dark:bg-surface/50">
                       {section.items.map((item) => {
                         const Icon = item.icon;
+                        const isRivaAi = item.href === "/assistant";
+                        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                         return (
                           <Link
@@ -197,15 +200,17 @@ export function MobileTabBar() {
                               triggerHaptic("selection");
                               setMoreOpen(false);
                             }}
+                            aria-current={active ? "page" : undefined}
                             className={cn(
                               "flex min-h-[52px] items-center gap-3 border-b border-line/50 px-4 py-3 text-[14px] font-medium text-ink",
                               "transition-colors duration-150 last:border-b-0",
                               "hover:bg-surface-muted/60 active:bg-surface-muted/90",
-                              "dark:border-line/30 dark:text-warm-white dark:hover:bg-surface-muted/40 dark:active:bg-surface-muted/60"
+                              "dark:border-line/30 dark:text-warm-white dark:hover:bg-surface-muted/40 dark:active:bg-surface-muted/60",
+                              isRivaAi && "riva-ai-nav"
                             )}
                           >
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted/70 text-ink-faint dark:bg-surface-muted/50">
-                              <Icon size={17} strokeWidth={2.2} />
+                              <Icon size={isRivaAi ? 20 : 17} strokeWidth={2.2} />
                             </span>
 
                             <span className="flex-1">{t(item.labelKey)}</span>

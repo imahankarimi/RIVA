@@ -1,7 +1,7 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { Lock, Sparkles } from "lucide-react";
+import { Lock, ScanLine } from "lucide-react";
 import { Button } from "@/components/glisse";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -89,7 +89,7 @@ export function PreviewStat({
 }: {
   label: string;
   icon: LucideIcon;
-  tone?: "default" | "positive" | "negative";
+  tone?: "default" | "positive" | "negative" | "cash";
 }) {
   const { t } = useI18n();
   const toneClass =
@@ -97,10 +97,10 @@ export function PreviewStat({
       ? "bg-fin-positive-surface text-fin-positive ring-fin-positive/20"
       : tone === "negative"
         ? "bg-fin-negative-surface text-fin-negative ring-fin-negative/20"
-        : "bg-signal-100 text-signal-700 ring-signal-300/25";
+        : tone === "cash" ? "bg-fin-cash-surface text-fin-cash ring-fin-cash/30" : "bg-info-surface text-info ring-info/25";
 
   return (
-    <div className="relative overflow-hidden rounded-[18px] bg-surface p-4 shadow-subtle ring-1 ring-line/60 sm:p-5">
+    <div data-financial-tone={tone} className="relative overflow-hidden rounded-[18px] bg-surface p-4 shadow-subtle ring-1 ring-line/60 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
           {label}
@@ -129,11 +129,13 @@ const BAR_HEIGHTS = [42, 64, 50, 76, 58, 84] as const;
 export function PreviewChartCard({
   title,
   kind = "bars",
+  tone = "movement",
   className,
   cta = false,
 }: {
   title: string;
   kind?: "bars" | "donut" | "line";
+  tone?: "movement" | "health" | "cash" | "expense";
   className?: string;
   cta?: boolean;
 }) {
@@ -141,6 +143,7 @@ export function PreviewChartCard({
 
   return (
     <div
+      data-visual={tone}
       className={cn(
         "relative flex min-h-[240px] flex-col overflow-hidden rounded-[20px] bg-surface p-5 shadow-subtle ring-1 ring-line/60",
         className
@@ -161,7 +164,7 @@ export function PreviewChartCard({
             </div>
             {kind === "donut" ? (
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="block h-28 w-28 rounded-full border-[14px] border-surfaceMuted" />
+                <span className="block h-28 w-28 rounded-full border-[14px] border-surfaceMuted" style={{borderColor: tone === "expense" ? "rgb(var(--c-fin-expense-fill) / .25)" : "rgb(var(--c-fin-health-fill) / .25)"}} />
               </div>
             ) : kind === "line" ? (
               <svg
@@ -176,7 +179,7 @@ export function PreviewChartCard({
                   stroke="currentColor"
                   strokeWidth="3"
                   strokeLinecap="round"
-                  className="text-signal-300"
+                  className="text-electric-teal"
                 />
               </svg>
             ) : (
@@ -184,7 +187,7 @@ export function PreviewChartCard({
                 {BAR_HEIGHTS.map((height, i) => (
                   <span
                     key={i}
-                    className="flex-1 rounded-t-md bg-surfaceMuted"
+                    className={cn("flex-1 rounded-t-md", i % 2 ? "bg-fin-expense-fill/35" : "bg-fin-revenue-fill/35")}
                     style={{ height: `${height}%` }}
                   />
                 ))}
@@ -216,6 +219,7 @@ export function PreviewTextCard({
 
   return (
     <div
+      data-visual="ai"
       className={cn(
         "relative flex min-h-[200px] flex-col overflow-hidden rounded-[20px] bg-surface p-5 shadow-subtle ring-1 ring-line/60",
         className
@@ -357,7 +361,7 @@ export function GuestBanner() {
   return (
     <div className="mb-5 flex items-center gap-2.5 rounded-[16px] border border-line/70 bg-surface px-3.5 py-2.5 shadow-subtle">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-signal-50 text-signal-600 ring-1 ring-signal-100">
-        <Sparkles size={14} strokeWidth={2.2} aria-hidden />
+        <ScanLine size={14} strokeWidth={2.2} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[12.5px] font-semibold text-ink">{t("preview.bannerTitle")}</p>

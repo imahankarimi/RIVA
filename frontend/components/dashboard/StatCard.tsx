@@ -6,6 +6,9 @@ import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { cn } from "@/lib/utils";
 
 const toneStyles = {
+  revenue: { tile: "bg-fin-revenue-surface text-fin-revenue", bar: "from-fin-revenue-fill" },
+  expense: { tile: "bg-fin-expense-surface text-fin-expense", bar: "from-fin-expense-fill" },
+  cash: { tile: "bg-fin-cash-surface text-fin-cash", bar: "from-fin-cash-fill" },
   default: { tile: "bg-signal-100 text-signal-700", bar: "from-signal-500/40" },
   positive: { tile: "bg-moss-100 text-moss-700", bar: "from-moss-500" },
   negative: { tile: "bg-rose-100 text-rose-700", bar: "from-rose-500" },
@@ -29,7 +32,7 @@ export function StatCard({
   /** Formats the animated number for display (currency/locale-aware). */
   format: (rounded: number) => string;
   icon: LucideIcon;
-  tone?: "default" | "positive" | "negative";
+  tone?: keyof typeof toneStyles;
   /** Optional month-over-month percentage change, e.g. 12.4 or -8.1. */
   trendPct?: number;
   /** Short label under the trend, e.g. "vs last month". */
@@ -43,12 +46,12 @@ export function StatCard({
   const t = toneStyles[tone];
 
   return (
-    <AnimatedCard delay={delay} className="relative overflow-hidden p-4 sm:p-5">
+    <AnimatedCard data-financial-tone={tone} delay={delay} className="relative overflow-hidden p-4 sm:p-5">
       {/* Subtle tonal accent at the top edge — ties the KPI to its semantic tone. */}
       <span
         aria-hidden
         className={cn(
-          "absolute inset-x-0 top-0 h-px bg-gradient-to-r to-transparent",
+          "absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r to-transparent",
           t.bar
         )}
       />
@@ -75,6 +78,9 @@ export function StatCard({
           "mt-2.5 block font-mono font-figures text-[23px] font-semibold tracking-tight sm:text-[25px]",
           tone === "positive" && "text-moss-700",
           tone === "negative" && "text-rose-700",
+          tone === "revenue" && "text-fin-revenue",
+          tone === "expense" && "text-fin-expense",
+          tone === "cash" && "text-fin-cash",
           tone === "default" && "text-ink"
         )}
       />

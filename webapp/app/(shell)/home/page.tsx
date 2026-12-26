@@ -1,7 +1,11 @@
 "use client";
 
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
+
+import { DURATION, EASE_REVEAL, STAGGER_SECONDS } from "@/lib/motion/tokens";
+
 import { AnimatePresence, motion } from "framer-motion";
-import { Wallet, TrendingUp, TrendingDown, ArrowLeftRight, Sparkle, ChevronRight, RefreshCw, Plus } from "lucide-react";
+import { Wallet, TrendingUp, TrendingDown, ArrowLeftRight, ChevronRight, RefreshCw, Plus } from "lucide-react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { useBusiness, useAuth } from "@/app/providers";
@@ -25,8 +29,6 @@ import { WebappNotice } from "@/components/webapp/WebappNotice";
 import { usePullToRefresh } from "@/lib/mobile-ux";
 import { useAddIncome } from "@/components/transactions/AddIncomeContext";
 import { cn } from "@/lib/utils";
-
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 function DashboardLoading() {
   const blocks: [string, number][] = [
@@ -187,7 +189,7 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
             >
               <StatCard
                 label={t("overview.balance")}
@@ -200,14 +202,14 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: 0.04, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.04, ease: EASE_REVEAL }}
             >
               <StatCard
                 label={t("overview.revenue")}
                 value={stats.revenue}
                 format={(v) => formatMoney(v)}
                 icon={TrendingUp}
-                tone="positive"
+                tone="revenue"
                 trendPct={momTrend(reports.data.months, "revenue")}
                 trendLabel={t("overview.vsLastMonth")}
               />
@@ -216,14 +218,14 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: 0.08, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.08, ease: EASE_REVEAL }}
             >
               <StatCard
                 label={t("overview.expenses")}
                 value={stats.expenses}
                 format={(v) => formatMoney(v)}
                 icon={TrendingDown}
-                tone="negative"
+                tone="expense"
                 trendPct={momTrend(reports.data.months, "expenses")}
                 trendLabel={t("overview.vsLastMonth")}
                 invertTrendColor
@@ -233,14 +235,14 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: 0.12, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.12, ease: EASE_REVEAL }}
             >
               <StatCard
                 label={t("overview.cashFlow")}
                 value={stats.cashFlow}
                 format={(v) => formatMoney(v)}
                 icon={ArrowLeftRight}
-                tone={stats.cashFlow >= 0 ? "positive" : "negative"}
+                tone="cash"
                 trendPct={momTrend(reports.data.months, "cashFlow")}
                 trendLabel={t("overview.vsLastMonth")}
               />
@@ -251,9 +253,9 @@ export default function HomePage() {
           <div className="grid grid-cols-12 gap-4 sm:gap-5">
             {/* Row 1 — Financial Overview and Health Score */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={reports.isEmpty ? { opacity: 0, y: 12 } : false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.16, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.16, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-6"
             >
               {reports.isEmpty ? (
@@ -268,7 +270,7 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.2, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.2, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-6"
             >
               <HealthScoreCard stats={stats} />
@@ -278,7 +280,7 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.24, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.24, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-4"
             >
               <AccountCards accounts={accounts} currency={business.currency} />
@@ -287,7 +289,7 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.28, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.28, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-4"
             >
               {reports.isEmpty ? (
@@ -302,7 +304,7 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.32, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.32, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-4"
             >
               <Card className="flex h-full flex-col p-0">
@@ -330,7 +332,7 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.36, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.36, ease: EASE_REVEAL }}
               className="col-span-12"
             >
               {/* Recent transactions — enhanced card design */}
@@ -379,7 +381,7 @@ export default function HomePage() {
                               exit={{ opacity: 0, y: -3 }}
                               initial={{ opacity: 0, y: 6 }}
                               animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: Math.min(i, 3) * 0.025, duration: 0.24, ease: EASE_OUT }}
+                              transition={{ delay: Math.min(i, 3) * STAGGER_SECONDS, duration: DURATION.moderate, ease: EASE_REVEAL }}
                               className="group cursor-pointer px-4 py-4 transition-colors active:bg-surfaceMuted/40 sm:px-5 sm:hover:bg-surfaceMuted/30"
                             >
                               <div className="flex items-center gap-3.5">
@@ -440,7 +442,7 @@ export default function HomePage() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.4, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.4, ease: EASE_REVEAL }}
               className="col-span-12"
             >
               <Link
@@ -458,7 +460,7 @@ export default function HomePage() {
                   {/* Eyebrow with enhanced spacing */}
                   <div className="flex items-center gap-2.5 text-[10.5px] font-semibold uppercase tracking-[0.11em] text-warm-white/75">
                     <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-warm-white/15 backdrop-blur-sm">
-                      <Sparkle size={14} strokeWidth={2.5} className="text-steel-blue" />
+                      <RivaAiIcon size={14} strokeWidth={2.5} className="text-bright-cyan" />
                     </div>
                     <span>RIVA AI</span>
                   </div>

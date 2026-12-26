@@ -6,6 +6,9 @@ import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { cn } from "@/lib/utils";
 
 const toneStyles = {
+  revenue: { tile: "bg-fin-revenue-surface text-fin-revenue", bar: "from-fin-revenue-fill" },
+  expense: { tile: "bg-fin-expense-surface text-fin-expense", bar: "from-fin-expense-fill" },
+  cash: { tile: "bg-fin-cash-surface text-fin-cash", bar: "from-fin-cash-fill" },
   default: { tile: "bg-signal-100 text-signal-700", bar: "from-signal-500/40" },
   positive: { tile: "bg-moss-100 text-moss-700", bar: "from-moss-500" },
   negative: { tile: "bg-rose-100 text-rose-700", bar: "from-rose-500" },
@@ -29,7 +32,7 @@ export function StatCard({
   /** Formats the animated number for display (currency/locale-aware). */
   format: (rounded: number) => string;
   icon: LucideIcon;
-  tone?: "default" | "positive" | "negative";
+  tone?: keyof typeof toneStyles;
   /** Optional month-over-month percentage change, e.g. 12.4 or -8.1. */
   trendPct?: number;
   /** Short label under the trend, e.g. "vs last month". */
@@ -44,6 +47,7 @@ export function StatCard({
 
   return (
     <AnimatedCard
+      data-financial-tone={tone}
       delay={delay}
       className="group relative overflow-hidden rounded-[18px] bg-surface p-4 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_4px_12px_rgba(16,28,44,0.08)] sm:p-5"
     >
@@ -69,11 +73,11 @@ export function StatCard({
         className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-400 group-hover:opacity-100"
         style={{
           background: `radial-gradient(400px circle at 50% 50%, ${
-            tone === "positive"
-              ? "rgba(62,154,109,0.06)"
-              : tone === "negative"
-              ? "rgba(181,67,58,0.06)"
-              : "rgba(113,135,155,0.04)"
+            (tone === "positive" || tone === "cash")
+              ? "rgb(var(--c-fin-cash-fill) / 0.06)"
+              : (tone === "negative" || tone === "expense")
+              ? "rgb(var(--c-fin-expense-fill) / 0.06)"
+              : tone === "revenue" ? "rgb(var(--c-fin-revenue-fill) / 0.06)" : "rgb(var(--c-brand-steel-blue) / 0.04)"
           }, transparent 40%)`,
         }}
       />
@@ -107,9 +111,12 @@ export function StatCard({
           format={format}
           className={cn(
             "relative block font-mono font-figures text-[20px] font-bold tabular-nums tracking-tight transition-colors duration-300 sm:text-[22px]",
-            tone === "positive" && "text-moss-700 dark:text-moss-500",
-            tone === "negative" && "text-rose-700 dark:text-rose-500",
-            tone === "default" && "text-ink"
+            tone === "positive" && "text-fin-positive",
+            tone === "negative" && "text-fin-negative",
+            tone === "revenue" && "text-fin-revenue",
+          tone === "expense" && "text-fin-expense",
+          tone === "cash" && "text-fin-cash",
+          tone === "default" && "text-ink"
           )}
         />
 

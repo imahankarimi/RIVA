@@ -1,8 +1,10 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import { ChatMessage } from "@/components/chat/ChatMessage";
 import { ChatInput } from "@/components/chat/ChatInput";
 import { ChatSuggestions } from "@/components/chat/ChatSuggestions";
@@ -11,14 +13,13 @@ import { useChat } from "@/lib/hooks/useChat";
 import { useI18n } from "@/lib/i18n";
 import type { ChatMessage as ChatMessageType } from "@/lib/types";
 
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 const emptyStateStagger = {
   hidden: {},
   show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
 };
 const emptyStateItem = {
   hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE_OUT } },
+  show: { opacity: 1, y: 0, transition: { duration: DURATION.entrance, ease: EASE_REVEAL } },
 };
 
 export function AssistantChatView({
@@ -51,7 +52,11 @@ export function AssistantChatView({
   }, [messages, aiState]);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
+      <header className="flex shrink-0 items-center gap-2.5 border-b border-line px-4 py-3 sm:px-6">
+        <RivaAiIcon size={24} />
+        <h1 className="font-display text-[17px] font-semibold text-ink">{t("assistant.title")}</h1>
+      </header>
       {/* Messages container - ChatGPT style center column */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto bg-paper">
         {messages.length === 0 ? (
@@ -66,18 +71,13 @@ export function AssistantChatView({
               {/* Brand mark */}
               <motion.div
                 variants={emptyStateItem}
-                className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-signal-500 to-signal-600 text-onSignal shadow-lg"
+                className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-midnight-navy text-bright-cyan shadow-subtle"
               >
-                <div className="absolute -inset-2 rounded-[20px] bg-signal-500/10 blur-xl" />
-                <Sparkles size={28} strokeWidth={2} className="relative" />
+                <RivaAiIcon size={32} className="relative" />
               </motion.div>
 
               {/* Title and description */}
               <motion.div variants={emptyStateItem} className="flex flex-col items-center gap-3">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-faint shadow-sm">
-                  <Sparkles size={12} className="text-signal-500" />
-                  {t("common.productName")}
-                </div>
                 <h2 className="font-display text-[26px] font-bold leading-tight text-ink sm:text-[30px]">
                   {t("assistant.subtitle")}
                 </h2>

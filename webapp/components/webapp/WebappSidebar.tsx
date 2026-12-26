@@ -54,40 +54,46 @@ function NavLink({
   const active =
     pathname === item.href || pathname?.startsWith(`${item.href}/`);
   const Icon = item.icon;
+  const isRivaAi = item.href === "/assistant";
   const showSoon = "soon" in item && item.soon;
 
   return (
     <Link
       href={item.href}
       onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      aria-label={collapsed ? t(item.labelKey) : undefined}
+      title={collapsed ? t(item.labelKey) : undefined}
       className={cn(
-        "glass-lens group relative flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium",
-        "transition-colors duration-150",
+        "group relative flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium",
+        !isRivaAi && "transition-colors duration-150",
         collapsed && "justify-center px-0",
         !collapsed && showSoon && "justify-between",
-        active
-          ? "text-deep-ink dark:text-warm-white"
-          : "text-deep-ink/60 hover:bg-white/50 hover:text-deep-ink dark:text-warm-white/60 dark:hover:bg-white/10 dark:hover:text-warm-white"
+        isRivaAi ? "riva-ai-nav" : "glass-lens",
+        !isRivaAi && (active
+          ? "text-sidebar-accent-foreground"
+          : "text-ink-soft hover:bg-primary-soft hover:text-ink")
       )}
     >
-      {active && (
+      {active && !isRivaAi && (
         <motion.span
           layoutId="webapp-sidebar-active-pill"
           transition={SPRING_SOFT}
-          className="absolute inset-0 rounded-lg bg-white/70 shadow-sm dark:bg-white/15"
+          className="absolute inset-0 rounded-lg bg-sidebar-accent shadow-sm ring-1 ring-inset ring-electric-teal/25"
         />
       )}
 
       {!collapsed && (
         <span className="relative flex items-center gap-2.5 whitespace-pre">
           <Icon
-            size={16}
+            size={isRivaAi ? 20 : 16}
             strokeWidth={2}
             className={cn(
               "relative shrink-0 transition-colors duration-150",
+              isRivaAi && "riva-ai-nav-icon",
               active
-                ? "text-signal-600"
-                : "text-deep-ink/50 group-hover:text-deep-ink dark:text-warm-white/50 dark:group-hover:text-warm-white"
+                ? "text-sidebar-accent-foreground"
+                : "text-ink-faint group-hover:text-ink"
             )}
           />
           <span className="text-[13px] font-medium">{t(item.labelKey)}</span>
@@ -96,13 +102,14 @@ function NavLink({
 
       {collapsed && (
         <Icon
-          size={16}
+          size={isRivaAi ? 20 : 16}
           strokeWidth={2}
           className={cn(
             "relative shrink-0 transition-colors duration-150",
+              isRivaAi && "riva-ai-nav-icon",
             active
-              ? "text-signal-600"
-              : "text-deep-ink/50 group-hover:text-deep-ink dark:text-warm-white/50 dark:group-hover:text-warm-white"
+              ? "text-sidebar-accent-foreground"
+              : "text-ink-faint group-hover:text-ink"
           )}
         />
       )}

@@ -184,7 +184,7 @@ export function ChatInput({
             rows={1}
             value={value}
             disabled={disabled}
-            placeholder={t("assistant.askRiva") || "Ask RIVA"}
+            placeholder={t("assistant.askRiva") || "Ask RIVA AI"}
             onChange={(e) => {
               setValue(e.target.value);
               autoGrow();

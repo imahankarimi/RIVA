@@ -11,7 +11,7 @@ import { useI18n } from "@/lib/i18n";
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode } from "react";
 import { CapabilitySequence } from "./CapabilitySequence";
 import { PaymentLanding } from "./PaymentLanding";
 import { useJourney } from "./useJourney";

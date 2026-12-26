@@ -1,0 +1,414 @@
+[
+  {
+    "name": "desktop",
+    "section": "top",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": null,
+    "scrollY": 0,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "riva-ai",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 1206,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "reach",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 11286,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "connected",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 15246,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "architecture",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 22041,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "advisor",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 36195,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "payment",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 41307,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "visibility",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 43324,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "platform",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 44655,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "film",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 46016,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "section": "technology",
+    "document": 1440,
+    "viewport": 1440,
+    "canvas": "hero",
+    "scrollY": 47180,
+    "errors": []
+  },
+  {
+    "name": "desktop",
+    "video": {
+      "readyState": 4,
+      "duration": 66.066016,
+      "paused": false
+    }
+  },
+  {
+    "name": "mobile",
+    "section": "top",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 0,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "riva-ai",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 1126,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "reach",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 9060,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "connected",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 12225,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "architecture",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 17753,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "advisor",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 26180,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "payment",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 30303,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "visibility",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 32328,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "platform",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 33248,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "film",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 34629,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "section": "technology",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "hero",
+    "scrollY": 35171,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "video": {
+      "readyState": 4,
+      "duration": 66.066016,
+      "paused": false
+    }
+  },
+  {
+    "name": "reduced",
+    "section": "top",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 0,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "riva-ai",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 772,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "reach",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 5298,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "connected",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 6142,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "architecture",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 13433,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "advisor",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 16134,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "payment",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 19098,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "visibility",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 21123,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "platform",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 22043,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "film",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 23425,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "section": "technology",
+    "document": 390,
+    "viewport": 390,
+    "canvas": "scene",
+    "scrollY": 23967,
+    "errors": []
+  },
+  {
+    "name": "reduced",
+    "video": {
+      "readyState": 4,
+      "duration": 66.066016,
+      "paused": false
+    }
+  },
+  {
+    "route": "home",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "cash",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "income",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "expenses",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "accounts",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "reports",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "assistant",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "budgets",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "goals",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "debts",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "subscriptions",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "calendar",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  },
+  {
+    "route": "settings",
+    "document": 390,
+    "viewport": 390,
+    "title": "RIVA Web",
+    "errors": []
+  }
+]

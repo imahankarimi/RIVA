@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { EASE_OUT } from "@/lib/motion/tokens";
+import { EASE_OUT, DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 const SPRING_PRESS = { type: "spring", stiffness: 500, damping: 30, mass: 0.6 } as const;
 
@@ -69,7 +69,7 @@ export function StatefulButton({
             initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: DURATION.moderate, ease: EASE_REVEAL }}
             className="flex items-center gap-2"
           >
             <Check size={16} strokeWidth={2.5} />
@@ -81,7 +81,7 @@ export function StatefulButton({
             initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
-            transition={{ duration: 0.18, ease: EASE_OUT }}
+            transition={{ duration: DURATION.base, ease: EASE_OUT }}
             className="flex items-center gap-2"
           >
             {state === "loading" ? (

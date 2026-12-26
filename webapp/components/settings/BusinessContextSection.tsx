@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Sparkle } from "lucide-react";
+import { ScanLine } from "lucide-react";
 import { Button } from "@/components/glisse";
 import { Card } from "@/components/ui/Card";
 import { Textarea } from "@/components/ui/Textarea";
@@ -55,7 +55,7 @@ export function BusinessContextSection() {
           transition={{ type: "spring", stiffness: 260, damping: 18 }}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-signal-500 text-onSignal"
         >
-          <Sparkle size={18} strokeWidth={2.2} />
+          <ScanLine size={18} strokeWidth={2.2} />
         </motion.div>
         <div className="min-w-0">
           <h3 className="font-display text-[15.5px] font-bold text-ink">{t("businessContext.title")}</h3>

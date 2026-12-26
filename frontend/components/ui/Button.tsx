@@ -21,12 +21,12 @@ interface ButtonProps extends Omit<HTMLMotionProps<"button">, "ref"> {
 
 const variants: Record<Variant, string> = {
   // RIVA-native variants
-  primary: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary shadow-subtle",
-  secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-line",
+  primary: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active shadow-subtle",
+  secondary: "bg-secondary-action text-secondary-action-fg hover:bg-secondary-action/90 border border-secondary-action",
   ghost: "bg-transparent text-ink-soft hover:bg-surfaceMuted hover:text-ink",
   danger: "bg-rose-500 text-onSignal hover:bg-rose-700",
   // Shadcn-style variants (same visual language, RIVA colors)
-  default: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary shadow-subtle",
+  default: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active shadow-subtle",
   outline:
     "border border-line bg-background/60 text-ink-soft hover:bg-surfaceMuted hover:text-ink aria-expanded:bg-surfaceMuted aria-expanded:text-ink",
   destructive: "bg-destructive/10 text-destructive hover:bg-destructive/20",

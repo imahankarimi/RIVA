@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
+
 import { useReducedMotion } from "framer-motion";
-import { DURATION } from "@/lib/motion/tokens";
+import { CHART_DURATION_MS } from "@/lib/motion/tokens";
 
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useI18n } from "@/lib/i18n";
@@ -14,6 +16,7 @@ import type { BackendCurrency } from "@/lib/currency";
 export function CashFlowChart({ months, currency }: { months: MonthPoint[]; currency: BackendCurrency }) {
   const { t, locale } = useI18n();
   const reduced = useReducedMotion();
+  const gradientId = useId();
   const CC = useChartColors();
 
   const data = months.map((m) => ({
@@ -26,9 +29,9 @@ export function CashFlowChart({ months, currency }: { months: MonthPoint[]; curr
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <defs>
-            <linearGradient id="cashFlowFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={CC.primary} stopOpacity={0.28} />
-              <stop offset="100%" stopColor={CC.primary} stopOpacity={0} />
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={CC.primary} stopOpacity={0.52} />
+              <stop offset="100%" stopColor={CC.primary} stopOpacity={0.03} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke={CC.grid} vertical={false} />
@@ -52,9 +55,9 @@ export function CashFlowChart({ months, currency }: { months: MonthPoint[]; curr
             name={t("reports.cashFlow")}
             stroke={CC.primary}
             strokeWidth={2}
-            fill="url(#cashFlowFill)"
+            fill={`url(#${gradientId})`}
             isAnimationActive={!reduced}
-            animationDuration={DURATION.slow * 1000}
+            animationDuration={CHART_DURATION_MS}
             animationEasing="ease-out"
           />
         </AreaChart>

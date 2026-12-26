@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 export function Modal({
   open,
@@ -20,6 +20,7 @@ export function Modal({
   maxWidthClassName?: string;
 }) {
   const { t } = useI18n();
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (!open) return;
@@ -38,7 +39,7 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: DURATION.base }}
+            transition={{ duration: reduced ? 0 : DURATION.base }}
             onClick={onClose}
             className="absolute inset-0 bg-ink/30 backdrop-blur-md dark:bg-ink/40"
             aria-hidden
@@ -49,8 +50,8 @@ export function Modal({
             aria-label={title}
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: DURATION.moderate, ease: EASE_OUT }}
+            exit={{ opacity: 0, scale: 0.97, y: 8, transition: { duration: reduced ? 0 : DURATION.base, ease: EASE_REVEAL } }}
+            transition={{ duration: reduced ? 0 : DURATION.slow, ease: EASE_REVEAL }}
             className={`relative z-10 flex max-h-[85vh] w-full ${maxWidthClassName} flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-raised`}
           >
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">

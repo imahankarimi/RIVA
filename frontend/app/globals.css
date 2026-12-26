@@ -18,7 +18,9 @@
    Full specification: docs/DESIGN_SYSTEM.md
    ========================================================================== */
 @import "../../design-system/tokens.css";
+@import "../../design-system/riva-ai.css";
 @import "../../design-system/landing.css";
+@import "../../design-system/vibrant.css";
 @import "../../design-system/loading.css";
 @import "./vazirmatn.css";
 
@@ -183,14 +185,14 @@ html[data-locale="en"] .font-display {
   background:
     radial-gradient(
       140px circle at var(--lens-x) var(--lens-y),
-      rgba(16, 28, 44, 0.14) 0%,
-      rgba(16, 28, 44, 0.09) 24%,
+      rgba(7, 21, 38, 0.14) 0%,
+      rgba(7, 21, 38, 0.09) 24%,
       rgba(113, 135, 155, 0.06) 44%,
       transparent 68%
     ),
     linear-gradient(
       145deg,
-      rgba(16, 28, 44, 0.10) 0%,
+      rgba(7, 21, 38, 0.10) 0%,
       rgba(113, 135, 155, 0.05) 46%,
       transparent 100%
     );
@@ -208,9 +210,9 @@ html[data-locale="en"] .font-display {
   /* Light mode: enhanced border and reflection for visibility */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 rgba(16, 28, 44, 0.08),
+    inset 0 -1px 0 rgba(7, 21, 38, 0.08),
     inset 0 0 0 1px rgba(113, 135, 155, 0.16),
-    0 2px 8px rgba(16, 28, 44, 0.04);
+    0 2px 8px rgba(7, 21, 38, 0.04);
   opacity: 0;
   transition: opacity 140ms var(--ease-riva);
   z-index: 0;
@@ -371,7 +373,7 @@ html[data-locale="en"] .font-display {
   width: 60%;
   height: 60%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(16, 28, 44, 0.6) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(7, 21, 38, 0.6) 0%, transparent 70%);
   filter: blur(80px);
   animation: float 20s ease-in-out infinite;
 }
@@ -432,7 +434,7 @@ html[data-locale="en"] .font-display {
   padding: 2rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 28px;
-  background: rgba(12, 16, 24, 0.48);
+  background: rgba(16, 28, 44, 0.48);
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -442,7 +444,7 @@ html[data-locale="en"] .font-display {
 }
 
 .dark .liquid-glass-stage {
-  background: rgba(16, 20, 30, 0.52);
+  background: rgba(16, 28, 44, 0.52);
   border-color: rgba(255, 255, 255, 0.12);
 }
 
@@ -456,7 +458,7 @@ html[data-locale="en"] .font-display {
   border-radius: 999px;
   background: linear-gradient(145deg, rgb(var(--c-signal-500)) 0%, rgb(var(--c-signal-600)) 48%, rgb(var(--c-signal-400)) 100%);
   box-shadow:
-    0 10px 24px rgba(16, 28, 44, 0.4),
+    0 10px 24px rgba(7, 21, 38, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
@@ -532,9 +534,9 @@ html[data-locale="en"] .font-display {
 
 .liquid-glass-input:focus {
   outline: none;
-  border-color: rgba(16, 28, 44, 0.8);
+  border-color: rgb(var(--c-brand-bright-cyan) / 0.8);
   box-shadow:
-    0 0 0 4px rgba(16, 28, 44, 0.16),
+    0 0 0 4px rgb(var(--c-brand-bright-cyan) / 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.1);
 }
@@ -543,8 +545,8 @@ html[data-locale="en"] .font-display {
 .liquid-glass-error {
   padding: 0.875rem 1rem;
   border-radius: 12px;
-  background: rgba(181, 67, 58, 0.15);
-  border: 1px solid rgba(181, 67, 58, 0.3);
+  background: rgb(var(--c-danger-fill) / .15);
+  border: 1px solid rgb(var(--c-danger-fill) / .3);
   color: rgb(var(--c-rose-100));
   font-size: 0.875rem;
   line-height: 1.5;
@@ -553,8 +555,8 @@ html[data-locale="en"] .font-display {
 .liquid-glass-success-message {
   padding: 0.875rem 1rem;
   border-radius: 12px;
-  background: rgba(62, 154, 109, 0.15);
-  border: 1px solid rgba(62, 154, 109, 0.3);
+  background: rgba(46, 158, 154, 0.15);
+  border: 1px solid rgba(46, 158, 154, 0.3);
   color: rgb(var(--c-moss-100));
   font-size: 0.875rem;
   line-height: 1.5;
@@ -593,7 +595,7 @@ html[data-locale="en"] .font-display {
   font-size: 0.9375rem;
   font-weight: 600;
   box-shadow:
-    0 10px 24px rgba(16, 28, 44, 0.35),
+    0 10px 24px rgba(7, 21, 38, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition:
     transform var(--dur-base) var(--ease-riva),
@@ -607,7 +609,7 @@ html[data-locale="en"] .font-display {
   transform: translateY(-1px) scale(1.02);
   filter: brightness(1.05);
   box-shadow:
-    0 14px 30px rgba(16, 28, 44, 0.42),
+    0 14px 30px rgba(7, 21, 38, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
@@ -672,7 +674,7 @@ html[data-locale="en"] .font-display {
   -webkit-backdrop-filter: blur(12px) saturate(120%);
   border: 1px solid rgba(255, 255, 255, 0.35);
   box-shadow:
-    0 8px 32px -8px rgba(16, 28, 44, 0.12),
+    0 8px 32px -8px rgba(7, 21, 38, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
@@ -691,7 +693,7 @@ html[data-locale="en"] .font-display {
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow:
-    0 12px 40px -12px rgba(16, 28, 44, 0.16),
+    0 12px 40px -12px rgba(7, 21, 38, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
@@ -711,7 +713,7 @@ html[data-locale="en"] .font-display {
   -webkit-backdrop-filter: blur(10px) saturate(115%);
   border: 1px solid rgba(255, 255, 255, 0.32);
   box-shadow:
-    0 6px 24px -6px rgba(16, 28, 44, 0.1),
+    0 6px 24px -6px rgba(7, 21, 38, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transition:
     transform var(--dur-base) var(--ease-riva),
@@ -723,7 +725,7 @@ html[data-locale="en"] .font-display {
   transform: translateY(-2px);
   border-color: rgba(255, 255, 255, 0.42);
   box-shadow:
-    0 10px 32px -8px rgba(16, 28, 44, 0.14),
+    0 10px 32px -8px rgba(7, 21, 38, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
@@ -749,12 +751,12 @@ html[data-locale="en"] .font-display {
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow:
-    0 24px 60px -16px rgba(16, 28, 44, 0.24),
+    0 24px 60px -16px rgba(7, 21, 38, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .dark .glass-modal {
-  background: rgba(16, 20, 30, 0.75);
+  background: rgba(16, 28, 44, 0.75);
   border-color: rgba(255, 255, 255, 0.15);
   box-shadow:
     0 24px 60px -16px rgba(0, 0, 0, 0.5),

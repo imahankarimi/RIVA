@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { motion } from "framer-motion";
 import { Topbar } from "@/components/layout/Topbar";
 import { AccountsGrid } from "@/components/accounts/AccountsGrid";
@@ -39,7 +41,7 @@ export default function AccountsPage() {
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
           className="space-y-4"
         >
           {usingDemoData && status !== "loading" && (

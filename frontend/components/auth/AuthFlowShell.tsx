@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Sparkle } from "lucide-react";
+import { ScanLine } from "lucide-react";
 
 /** Centered shell for the public auth-flow pages (verify-email, reset-password).
  *  Mirrors AuthScreen's visual language (paper background, raised card) so the
@@ -13,8 +13,8 @@ export function AuthFlowShell({ title, children }: { title: string; children: Re
       <div className="pointer-events-none absolute -start-28 top-0 h-72 w-72 rounded-full bg-signal-100/70 blur-3xl" />
       <div className="relative w-full max-w-md rounded-2xl bg-card p-6 shadow-raised ring-1 ring-line animate-pop-in sm:p-8">
         <div className="mb-6 flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-signal-500 text-white">
-            <Sparkle size={16} />
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-signal-500 text-onSignal">
+            <ScanLine size={16} />
           </span>
           <span className="font-display font-bold text-ink">RIVA AI</span>
         </div>

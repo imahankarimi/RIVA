@@ -1,6 +1,6 @@
 "use client";
 
-import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { DURATION, EASE_REVEAL, STAGGER_SECONDS } from "@/lib/motion/tokens";
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -171,7 +171,7 @@ export function AccountsGrid({
                 whileHover={internal ? { y: -2 } : undefined}
                 initial={internal ? { opacity: 0.65, y: 5 } : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={internal ? { duration: DURATION.base, ease: EASE_OUT, delay: Math.min(i, 3) * 0.025 } : { duration: 0.3, delay: i * 0.05 }}
+                transition={internal ? { duration: DURATION.moderate, ease: EASE_REVEAL, delay: Math.min(i, 3) * STAGGER_SECONDS } : { duration: 0.3, delay: i * 0.05 }}
                 className="group relative cursor-pointer overflow-hidden rounded-xl bg-card p-4 ring-1 ring-line transition-shadow hover:shadow-card"
               >
                 <div className={cn("absolute inset-y-0 start-0 w-1", meta.accent)} />

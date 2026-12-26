@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import { hoverScaleSmall } from "@/lib/motion/tokens";
+import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
+import { hoverLift, hoverScaleSmall } from "@/lib/motion/tokens";
 
 interface HoverScaleProps extends HTMLMotionProps<"div"> {
   /** Slightly stronger lift for large surfaces like dashboard cards. */
@@ -14,21 +14,14 @@ interface HoverScaleProps extends HTMLMotionProps<"div"> {
  * intentionally small (1.01–1.02) — see lib/motion/tokens.ts.
  */
 export function HoverScale({ lift, children, ...props }: HoverScaleProps) {
+  const reduced = useReducedMotion();
   return (
     <motion.div
       initial="rest"
-      whileHover="hover"
-      whileTap="tap"
+      whileHover={reduced ? undefined : "hover"}
+      whileTap={reduced ? undefined : "tap"}
       animate="rest"
-      variants={
-        lift
-          ? {
-              rest: { scale: 1, y: 0 },
-              hover: { scale: 1.015, y: -2, transition: { type: "spring", stiffness: 300, damping: 26 } },
-              tap: { scale: 0.99 },
-            }
-          : hoverScaleSmall
-      }
+      variants={lift ? hoverLift : hoverScaleSmall}
       {...props}
     >
       {children}

@@ -1333,7 +1333,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Derived from this business's RIVA assistant data."
+            "value": "Derived from this business's RIVA AI data."
           }
         },
         "fa": {
@@ -1792,13 +1792,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask RIVA"
+            "value": "Ask RIVA AI"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "از ریوا بپرس"
+            "value": "از RIVA AI بپرس"
           }
         }
       }
@@ -2342,7 +2342,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "لجرای در حال فکر کردنه…"
+            "value": "RIVA AI در حال فکر کردنه…"
           }
         }
       }
@@ -2353,13 +2353,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Assistant"
+            "value": "RIVA AI"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "دستیار هوشمند"
+            "value": "RIVA AI"
           }
         }
       }
@@ -3866,13 +3866,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No business context yet — add a short description so the AI assistant understands your business better."
+            "value": "No business context yet — add a short description so RIVA AI understands your business better."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "هنوز توضیحی ثبت نشده — یک توضیح کوتاه اضافه کن تا دستیار هوشمند کسب‌وکارت رو بهتر بشناسه."
+            "value": "هنوز توضیحی ثبت نشده — یک توضیح کوتاه اضافه کن تا RIVA AI کسب‌وکارت رو بهتر بشناسه."
           }
         }
       }
@@ -3934,13 +3934,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A short description the AI assistant keeps in mind — it helps it classify things like purchases and revenue more sensibly. It never creates or changes a transaction by itself."
+            "value": "A short description RIVA AI keeps in mind — it helps it classify things like purchases and revenue more sensibly. It never creates or changes a transaction by itself."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "یک توضیح کوتاه که دستیار هوشمند همیشه در نظر می‌گیره — کمک می‌کنه خرید و درآمد رو بهتر تشخیص بده. این توضیح هرگز خودش یک تراکنش نمی‌سازه یا تغییر نمی‌ده."
+            "value": "یک توضیح کوتاه که RIVA AI همیشه در نظر می‌گیره — کمک می‌کنه خرید و درآمد رو بهتر تشخیص بده. این توضیح هرگز خودش یک تراکنش نمی‌سازه یا تغییر نمی‌ده."
           }
         }
       }
@@ -5787,13 +5787,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Assistant"
+            "value": "RIVA AI"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "دستیار هوشمند"
+            "value": "RIVA AI"
           }
         }
       }
@@ -6025,13 +6025,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask the assistant"
+            "value": "Ask RIVA AI"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "از دستیار بپرس"
+            "value": "از RIVA AI بپرس"
           }
         }
       }
@@ -6824,13 +6824,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Once you sign in, RIVA answers from your real books — balances, trends, and what to do next."
+            "value": "Once you sign in, RIVA AI answers from your real books — balances, trends, and what to do next."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "پس از ورود، ریوا از دفتر واقعی شما پاسخ می‌دهد — موجودی، روندها و قدم بعدی."
+            "value": "پس از ورود، RIVA AI از دفتر واقعی شما پاسخ می‌دهد — موجودی، روندها و قدم بعدی."
           }
         }
       }
@@ -6892,7 +6892,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask RIVA about your business"
+            "value": "Ask RIVA AI about your business"
           }
         },
         "fa": {
@@ -7215,13 +7215,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in to talk to RIVA"
+            "value": "Sign in to talk to RIVA AI"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای گفتگو با ریوا وارد شوید"
+            "value": "برای گفتگو با RIVA AI وارد شوید"
           }
         }
       }
@@ -8360,7 +8360,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "گفتگوهای دستیار هوشمند"
+            "value": "گفتگوهای RIVA AI"
           }
         }
       }
@@ -8915,13 +8915,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transactions recorded by you or the AI assistant will show up here."
+            "value": "Transactions recorded by you or RIVA AI will show up here."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "تراکنش‌هایی که خودت یا دستیار هوش مصنوعی ثبت می‌کنید اینجا نمایش داده می‌شوند."
+            "value": "تراکنش‌هایی که خودت یا RIVA AI ثبت می‌کنید اینجا نمایش داده می‌شوند."
           }
         }
       }
@@ -9408,13 +9408,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assistant"
+            "value": "RIVA AI"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "دستیار"
+            "value": "RIVA AI"
           }
         }
       }

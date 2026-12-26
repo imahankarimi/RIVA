@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   User, Shield, Palette, Globe, HardDrive, ChevronRight, Lock, Plus,
-  Trash2, Pencil, LogOut, Sun, Moon, Monitor, Check, Loader2, Sparkle, Eye, EyeOff,
+  Trash2, Pencil, LogOut, Sun, Moon, Monitor, Check, Loader2, ScanLine, Eye, EyeOff,
 } from "lucide-react";
 import { Topbar } from "@/components/layout/Topbar";
 import { Button } from "@/components/ui/Button";
@@ -30,14 +30,14 @@ import { useTransactions } from "@/lib/hooks/useTransactions";
 import { CURRENCY_META, defaultCurrencyFor, type BackendCurrency } from "@/lib/currency";
 import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
-import { DURATION, EASE_OUT, staggerContainer, staggerItem } from "@/lib/motion/tokens";
+import { DURATION, EASE_OUT, staggerContainer, staggerItem, EASE_REVEAL } from "@/lib/motion/tokens";
 
 type TabId = "profile" | "business" | "ai" | "appearance" | "language" | "data";
 
 const TABS: Array<{ id: TabId; labelKey: string; icon: typeof User }> = [
   { id: "profile", labelKey: "settings.profile", icon: User },
   { id: "business", labelKey: "settings.business", icon: Shield },
-  { id: "ai", labelKey: "settings.aiPreferences", icon: Sparkle },
+  { id: "ai", labelKey: "settings.aiPreferences", icon: ScanLine },
   { id: "appearance", labelKey: "settings.appearance", icon: Palette },
   { id: "language", labelKey: "settings.language", icon: Globe },
   { id: "data", labelKey: "settings.data", icon: HardDrive },
@@ -151,7 +151,7 @@ function ProfileTab() {
             <div className="flex gap-2 pt-1"><Button onClick={handleSave} disabled={saving || !firstName.trim() || !lastName.trim()}>{saving && <Loader2 size={14} className="animate-spin" />}{t("profile.save")}</Button><Button variant="ghost" onClick={() => setEditing(false)}>{t("common.cancel")}</Button></div>
           </motion.div>
         ) : (
-          <motion.div key="view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: DURATION.fast }}>
+          <motion.div key="view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: DURATION.base, ease: EASE_REVEAL }}>
           <Button variant="outline" onClick={() => { setFirstName(user?.firstName ?? ""); setLastName(user?.lastName ?? ""); setEditing(true); }}><Pencil size={14} />{t("common.edit")}</Button>
           </motion.div>
         )}
@@ -414,7 +414,7 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<TabId>("profile");
 
   const tabs: Array<{ id: TabId; labelKey: string; icon: typeof User }> = TABS;
-  const tabIcons: Record<TabId, typeof User> = { profile: User, business: Shield, ai: Sparkle, appearance: Palette, language: Globe, data: HardDrive };
+  const tabIcons: Record<TabId, typeof User> = { profile: User, business: Shield, ai: ScanLine, appearance: Palette, language: Globe, data: HardDrive };
   const tabContent: Record<TabId, React.ReactNode> = {
     profile: <ProfileTab />,
     business: <BusinessTab />,

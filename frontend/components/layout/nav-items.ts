@@ -1,5 +1,5 @@
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import {
-  Sparkles,
   LayoutGrid,
   ArrowLeftRight,
   BookOpen,
@@ -13,12 +13,12 @@ import {
   RefreshCw,
   Calendar,
   LifeBuoy,
-  BrainCircuit,
+  Activity,
 } from "lucide-react";
 
 export const primaryNavItems = [
   { href: "/overview", labelKey: "nav.overview", icon: LayoutGrid },
-  { href: "/assistant", labelKey: "nav.assistant", icon: Sparkles },
+  { href: "/assistant", labelKey: "nav.assistant", icon: RivaAiIcon },
   { href: "/transactions", labelKey: "nav.transactions", icon: ArrowLeftRight },
   { href: "/accounts", labelKey: "nav.accounts", icon: BookOpen },
 ] as const;
@@ -43,7 +43,7 @@ export const supportNavItems = [
 ] as const;
 
 export const advisorNavItems = [
-  { href: "/advisor", labelKey: "nav.advisor", icon: BrainCircuit, soon: true },
+  { href: "/advisor", labelKey: "nav.advisor", icon: Activity, soon: true },
 ] as const;
 
 /**
@@ -69,7 +69,7 @@ export const secondaryNavItems = [
  * Design-system rules (docs/DESIGN_SYSTEM.md → Navigation):
  *   - Exactly five items. A sixth does not fit the width of a small phone at
  *     readable label size.
- *   - The RIVA Assistant MUST be the centre item and is flagged `hero: true`,
+ *   - The RIVA AI MUST be the centre item and is flagged `hero: true`,
  *     which renders it as the raised, inverted focal tab.
  *   - This is the shortcut row only. Everything else — RIVA Advisor, Reports,
  *     Income, Expenses, Budgets, Goals, Debts, Subscriptions, Calendar, Help —
@@ -79,7 +79,7 @@ export const secondaryNavItems = [
 export const MOBILE_NAV = [
   { href: "/overview", labelKey: "nav.overview", icon: LayoutGrid, hero: false },
   { href: "/transactions", labelKey: "nav.transactions", icon: ArrowLeftRight, hero: false },
-  { href: "/assistant", labelKey: "nav.assistant", icon: Sparkles, hero: true },
+  { href: "/assistant", labelKey: "nav.assistant", icon: RivaAiIcon, hero: true },
   { href: "/accounts", labelKey: "nav.accounts", icon: BookOpen, hero: false },
   { href: "/settings", labelKey: "nav.settings", icon: Settings, hero: false },
 ] as const;

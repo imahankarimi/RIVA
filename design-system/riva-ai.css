@@ -1,0 +1,67 @@
+/* The conversational product mark uses the fixed RIVA palette in both themes. */
+.riva-ai-icon {
+  flex-shrink: 0;
+  transition: filter var(--dur-base) var(--ease-standard);
+}
+
+.riva-ai-nav {
+  position: relative;
+  border: 1px solid transparent;
+  color: rgb(var(--c-ink-soft));
+  transition: background-color var(--dur-base) var(--ease-standard),
+    color var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard);
+}
+
+.riva-ai-nav-icon {
+  margin-inline: -2px;
+}
+
+.riva-ai-nav:hover,
+.riva-ai-nav:focus-visible {
+  background-color: rgb(var(--c-brand-electric-blue) / 0.08);
+  color: rgb(var(--c-ink));
+}
+
+.riva-ai-nav[aria-current="page"],
+.riva-ai-mobile-hero {
+  background-color: rgb(var(--c-brand-midnight-navy) / 0.94);
+  color: rgb(var(--c-brand-warm-ivory));
+  box-shadow: 0 2px 9px rgb(var(--c-brand-electric-blue) / 0.12);
+}
+
+.riva-ai-nav[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, rgb(var(--c-brand-electric-blue) / 0.75),
+    rgb(var(--c-brand-bright-cyan) / 0.5) 55%, rgb(var(--c-brand-vibrant-orange) / 0.55));
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.riva-ai-nav[aria-current="page"]:hover,
+.riva-ai-mobile-hero:hover {
+  background-color: rgb(var(--c-brand-deep-navy));
+  color: rgb(var(--c-brand-warm-ivory));
+}
+
+.riva-ai-nav:hover .riva-ai-icon,
+.riva-ai-nav:focus-visible .riva-ai-icon,
+.riva-ai-nav[aria-current="page"] .riva-ai-icon,
+.riva-ai-icon:hover,
+.riva-tabbar .lg-tab:hover .riva-ai-icon,
+.riva-tabbar .lg-tab[data-selected] .riva-ai-icon {
+  filter: brightness(1.09) drop-shadow(0 0 3px rgb(var(--c-brand-bright-cyan) / 0.24));
+}
+
+.riva-ai-nav:focus-visible {
+  outline: 2px solid rgb(var(--c-ring));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riva-ai-icon, .riva-ai-nav { transition: none; }
+}
