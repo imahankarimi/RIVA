@@ -1,3 +1,4 @@
+import { createCore } from "./coreGL";
 import { connectedMotion } from "./connectedMotion";
 import gsap from "gsap";
 import type { buildReach } from "./reachGL";
@@ -15,7 +16,9 @@ export function instrument(root:HTMLElement){
   const canvas=root.querySelector<HTMLCanvasElement>("canvas[data-instrument]")!;
   const anchor=element("[data-anchor]");
   const story=element("#riva-ai");
-  const compact=matchMedia("(prefers-reduced-motion: reduce), (max-height:519px)");
+  const compact=matchMedia("(prefers-reduced-motion: reduce), (max-height:519px), (min-width:960px) and (max-height:650px)");
+  const coreCanvas=story.querySelector<HTMLCanvasElement>("[data-core]")!;
+  let sideCore:ReturnType<typeof createCore>=null;
   let unsupported=false;
   let score:ReturnType<typeof intelligenceMotion>|undefined;
   const reach=element("#reach");
@@ -68,6 +71,12 @@ export function instrument(root:HTMLElement){
     const a=anchor.getBoundingClientRect();
     story.toggleAttribute("data-static",compact.matches||unsupported||story.hasAttribute("data-core-lost"));
     if(score && (score.width!==story.clientWidth||score.height!==story.firstElementChild!.clientHeight)){score.revert();score=undefined;}
+    const split=mobile && compact.matches && !reduce.matches && w>h && !unsupported && !story.hasAttribute("data-core-lost");
+    story.toggleAttribute("data-split",split);
+    if(!split && sideCore){
+      sideCore.destroy();
+      sideCore=null;
+    }
     const scene=story.getBoundingClientRect();
     const animated=getComputedStyle(story.firstElementChild!).position==="sticky";
     const visible=scene.top<h && scene.bottom>0;
@@ -84,6 +93,16 @@ export function instrument(root:HTMLElement){
     const time=duration*Math.min(1,Math.max(0,-scene.top/Math.max(h,scene.height-story.firstElementChild!.clientHeight)));
     const beat=cameraTime(time);
     if(visible) score?.time(time);
+    // In landscape, follow the ledger in a sticky side view while the
+    // records and interactive answers scroll at their natural height.
+    if(split && visible){
+      sideCore ??= createCore(coreCanvas);
+      if(sideCore) sideCore.draw(4.4*smooth(-scene.top/Math.max(1,scene.height-h)),rtl);
+      else {
+        unsupported=true;
+        story.removeAttribute("data-split");
+      }
+    }
     const area=reach.getBoundingClientRect();
     const screen=stage.getBoundingClientRect();
     if(gl && model && !loading && area.top<3*h && area.bottom>-h && !reduce.matches){
@@ -255,9 +274,9 @@ export function instrument(root:HTMLElement){
     }
     let previous=performance.now();
     paint(previous);
-    if(amplitude>0 && !document.hidden && (!mobile || (opacity>.3 && !active))){
+    if(amplitude>0 && opacity>.3 && !document.hidden && !active){
       const breathe=(now:number)=>{
-        if(disposed||reduce.matches||!model)return;
+        if(disposed||document.hidden||reduce.matches||!model)return;
         if(now-previous>=1000/30-1){
           paint(now);
           previous=now;
@@ -316,6 +335,7 @@ export function instrument(root:HTMLElement){
     window.removeEventListener("pageshow",afterLoad);
     cancelAnimationFrame(revealFrame);
     delete canvas.dataset.ready;
+    sideCore?.destroy();
     devices?.destroy();
     business?.timeline.revert();
     titles.revert();

@@ -54,7 +54,7 @@ export function SavingsGoals({ goals, currency }: { goals: DemoSavingsGoal[]; cu
                       / {formatCurrency(g.targetAmount, currency, locale)}
                     </span>
                   </div>
-                  <Progress value={percent} className="h-2" />
+                  <Progress value={percent} className="h-2 [&>[data-slot=progress-indicator]]:bg-fin-savings-fill" />
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                     <span>{formatCurrency(g.monthlyContribution, currency, locale)}/mo</span>
                     <span>{t("budgets.targetBy")} {g.deadline.replace("-", "/")}</span>

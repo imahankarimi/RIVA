@@ -6,11 +6,12 @@
 .figure dt {font-size:clamp(12px,1.3vw,19px)}
 .figure dd {font-size:clamp(17px,4vw,62px);letter-spacing:-.06em;line-height:1.35;text-align:start}
 .figure dl div:last-child {color:rgb(var(--c-fin-positive))}
+.figure dl div:first-child {color:rgb(var(--c-fin-revenue))}
 .figure dl div:nth-child(2) {color:rgb(var(--c-fin-expense))}
 .plot {position:relative;padding-bottom:48px}
 .plot svg {width:100%;height:clamp(200px,32vw,420px);fill:none}
 .profit {stroke:rgb(var(--c-fin-positive-fill))}
-.expenses {stroke:rgb(var(--c-fin-expense))}
+.expenses {stroke:rgb(var(--c-fin-expense-fill))}
 .months {position:absolute;inset:0 -1.43%;display:flex}
 .months button {flex:1;display:grid;align-content:end;padding-bottom:12px;color:rgb(var(--c-ink-soft));font:14px var(--landing-figures)}
 .months button[aria-pressed=true] {color:rgb(var(--c-ink));box-shadow:0 2px currentColor;font-weight:700}

@@ -1,5 +1,6 @@
 "use client";
 
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import {
   BarChart3,
   BatteryFull,
@@ -17,7 +18,6 @@ import {
   Plus,
   Send,
   Signal,
-  Sparkle,
   TrendingDown,
   TrendingUp,
   Wallet,
@@ -79,7 +79,7 @@ const TABS: ReadonlyArray<{
 }> = [
   { id: "home", label: "Home", icon: Home },
   { id: "cash", label: "Cash", icon: Wallet },
-  { id: "assistant", label: "RIVA", icon: Sparkle, hero: true },
+  { id: "assistant", label: "RIVA AI", icon: RivaAiIcon, hero: true },
   { id: "reports", label: "Insights", icon: BarChart3 },
   { id: "more", label: "More", icon: LayoutGrid },
 ];
@@ -151,8 +151,9 @@ function KpiTile({
   icon: typeof Wallet;
   positive?: boolean;
 }) {
+  const tone = label === "Revenue" ? "revenue" : label === "Expenses" ? "expense" : label === "Cash flow" || label === "Cash Flow" ? "cash" : "default";
   return (
-    <div className="rounded-xl border border-warm-white/10 bg-deep-navy p-2.5">
+    <div data-financial-tone={tone} className="riva-fixed-preview rounded-xl border border-warm-white/10 bg-deep-navy p-2.5">
       <div className="flex items-center justify-between gap-1">
         <p className="text-[7.5px] font-medium uppercase tracking-[0.1em] text-warm-white/40">
           {label}
@@ -197,7 +198,7 @@ function MiniGauge({ score }: { score: number }) {
       <path
         d="M 6 26 A 20 20 0 0 1 46 26"
         fill="none"
-        stroke="rgb(var(--c-moss-500))"
+        stroke="rgb(var(--c-fin-health-fill))"
         strokeWidth="5"
         strokeLinecap="round"
         strokeDasharray={`${dash} ${length}`}
@@ -315,7 +316,7 @@ export function HomeScreen() {
 
       <div className="mx-4 mt-2 flex items-center gap-2.5 rounded-xl border border-warm-white/10 bg-gradient-to-br from-warm-white/10 to-warm-white/[0.03] p-2.5">
         <span className="flex size-7 items-center justify-center rounded-lg bg-warm-white/10 text-steel-blue">
-          <Sparkle size={12} aria-hidden />
+          <RivaAiIcon size={12} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[7.5px] font-semibold uppercase tracking-[0.12em] text-warm-white/40">
@@ -344,7 +345,7 @@ export function AssistantScreen() {
       <div className="flex items-center justify-between px-4 pt-1.5">
         <div className="flex items-center gap-2">
           <span className="flex size-7 items-center justify-center rounded-lg bg-warm-white/10 text-steel-blue">
-            <Sparkle size={13} aria-hidden />
+            <RivaAiIcon size={13} aria-hidden />
           </span>
           <div>
             <p className="text-[10.5px] font-semibold text-warm-white">RIVA AI</p>
@@ -427,11 +428,11 @@ export function AssistantScreen() {
    -------------------------------------------------------------------------- */
 
 const REPORT_LEGEND = [
-  { label: "Operations", value: "38%", color: "rgb(var(--c-chart-1))" },
-  { label: "Payroll", value: "26%", color: "rgb(var(--c-chart-2))" },
-  { label: "Software", value: "18%", color: "rgb(var(--c-chart-3))" },
+  { label: "Operations", value: "38%", color: "rgb(var(--c-fin-expense-fill))" },
+  { label: "Payroll", value: "26%", color: "rgb(var(--c-brand-vibrant-orange))" },
+  { label: "Software", value: "18%", color: "rgb(var(--c-brand-electric-blue))" },
   { label: "Utilities", value: "12%", color: "rgb(var(--c-chart-4))" },
-  { label: "Other", value: "6%", color: "rgb(var(--c-chart-5))" },
+  { label: "Other", value: "6%", color: "rgb(var(--c-brand-warm-copper))" },
 ] as const;
 
 export function ReportsScreen() {
@@ -645,14 +646,14 @@ export function DashboardPreview() {
                 <path
                   d="M0 96 C 30 90, 50 76, 78 82 S 130 62, 160 70 S 212 48, 242 56 S 294 36, 324 44 S 380 22, 420 28"
                   fill="none"
-                  stroke="rgb(var(--c-moss-500))"
+                  stroke="rgb(var(--c-fin-revenue-fill))"
                   strokeWidth="2"
                   strokeLinecap="round"
                 />
                 <path
                   d="M0 108 C 34 104, 56 98, 84 100 S 136 90, 166 94 S 218 84, 248 88 S 300 78, 330 82 S 386 72, 420 76"
                   fill="none"
-                  stroke="rgb(var(--c-signal-400))"
+                  stroke="rgb(var(--c-fin-expense-fill))"
                   strokeWidth="1.5"
                   strokeDasharray="4 4"
                   strokeLinecap="round"

@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { motion, AnimatePresence } from "framer-motion";
 import { Sun, Moon, User, Building2, Settings, LogOut } from "lucide-react";
 import Link from "next/link";
@@ -91,7 +93,7 @@ export function TopbarActions() {
                 initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
                 animate={{ opacity: 1, rotate: 0, scale: 1 }}
                 exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-                transition={{ duration: 0.12, ease: "easeOut" }}
+                transition={{ duration: DURATION.base, ease: EASE_REVEAL }}
                 className="flex"
               >
                 {resolved === "dark" ? <Sun size={20} strokeWidth={2} /> : <Moon size={20} strokeWidth={2} />}
@@ -132,7 +134,7 @@ export function TopbarActions() {
               initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
               animate={{ opacity: 1, rotate: 0, scale: 1 }}
               exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-              transition={{ duration: 0.12, ease: "easeOut" }}
+              transition={{ duration: DURATION.base, ease: EASE_REVEAL }}
               className="flex"
             >
               {resolved === "dark" ? <Sun size={20} strokeWidth={2} /> : <Moon size={20} strokeWidth={2} />}

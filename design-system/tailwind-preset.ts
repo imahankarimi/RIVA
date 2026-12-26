@@ -74,16 +74,28 @@ export const rivaPreset = {
         // --- Status ramp ----------------------------------------------------
         // The only place rose / amber / moss are allowed to appear.
         amber: {
+          200: "rgb(var(--c-warning-surface) / <alpha-value>)",
+          400: "rgb(var(--c-warning) / <alpha-value>)",
+          600: "rgb(var(--c-warning) / <alpha-value>)",
+          900: "rgb(var(--c-warning) / <alpha-value>)",
           100: "rgb(var(--c-amber-100) / <alpha-value>)",
           500: "rgb(var(--c-amber-500) / <alpha-value>)",
           700: "rgb(var(--c-amber-700) / <alpha-value>)",
         },
         rose: {
+          200: "rgb(var(--c-danger-surface) / <alpha-value>)",
+          400: "rgb(var(--c-danger) / <alpha-value>)",
+          600: "rgb(var(--c-danger) / <alpha-value>)",
+          900: "rgb(var(--c-danger) / <alpha-value>)",
           100: "rgb(var(--c-rose-100) / <alpha-value>)",
           500: "rgb(var(--c-rose-500) / <alpha-value>)",
           700: "rgb(var(--c-rose-700) / <alpha-value>)",
         },
         moss: {
+          200: "rgb(var(--c-success-surface) / <alpha-value>)",
+          400: "rgb(var(--c-success) / <alpha-value>)",
+          600: "rgb(var(--c-success) / <alpha-value>)",
+          900: "rgb(var(--c-success) / <alpha-value>)",
           100: "rgb(var(--c-moss-100) / <alpha-value>)",
           500: "rgb(var(--c-moss-500) / <alpha-value>)",
           700: "rgb(var(--c-moss-700) / <alpha-value>)",
@@ -166,6 +178,18 @@ export const rivaPreset = {
         // on any surface that reports money, so a rising expense can be
         // coloured independently of its sign (see StatCard invertTrendColor).
         fin: {
+          "health-surface": "rgb(var(--c-fin-health-surface) / <alpha-value>)",
+          "health-fill": "rgb(var(--c-fin-health-fill) / <alpha-value>)",
+          "health": "rgb(var(--c-fin-health) / <alpha-value>)",
+          "savings-surface": "rgb(var(--c-fin-savings-surface) / <alpha-value>)",
+          "savings-fill": "rgb(var(--c-fin-savings-fill) / <alpha-value>)",
+          "savings": "rgb(var(--c-fin-savings) / <alpha-value>)",
+          "cash-surface": "rgb(var(--c-fin-cash-surface) / <alpha-value>)",
+          "cash-fill": "rgb(var(--c-fin-cash-fill) / <alpha-value>)",
+          "expense-surface": "rgb(var(--c-fin-expense-surface) / <alpha-value>)",
+          "expense-fill": "rgb(var(--c-fin-expense-fill) / <alpha-value>)",
+          "revenue-surface": "rgb(var(--c-fin-revenue-surface) / <alpha-value>)",
+          "revenue-fill": "rgb(var(--c-fin-revenue-fill) / <alpha-value>)",
           positive: "rgb(var(--c-fin-positive) / <alpha-value>)",
           "positive-fill": "rgb(var(--c-fin-positive-fill) / <alpha-value>)",
           "positive-surface": "rgb(var(--c-fin-positive-surface) / <alpha-value>)",
@@ -187,6 +211,11 @@ export const rivaPreset = {
         // gradient: Advisor chrome is the brand navy and it borrows the status
         // ramp only to rank how much something matters.
         advisor: {
+          "critical-fill": "rgb(var(--c-advisor-critical-fill) / <alpha-value>)",
+          "risk-fill": "rgb(var(--c-advisor-risk-fill) / <alpha-value>)",
+          "forecast-fill": "rgb(var(--c-advisor-forecast-fill) / <alpha-value>)",
+          "recommendation-fill": "rgb(var(--c-advisor-recommendation-fill) / <alpha-value>)",
+          "insight-fill": "rgb(var(--c-advisor-insight-fill) / <alpha-value>)",
           insight: "rgb(var(--c-advisor-insight) / <alpha-value>)",
           "insight-surface": "rgb(var(--c-advisor-insight-surface) / <alpha-value>)",
           "insight-fg": "rgb(var(--c-advisor-insight-fg) / <alpha-value>)",
@@ -259,10 +288,24 @@ export const rivaPreset = {
         // under `.dark`: a glass surface is a translucent branded panel whose
         // own text inverts for legibility, so the material stays constant.
         // Kept separate so the core design tokens stay pure.
-        "warm-white": "#F7F7F3",
-        "deep-navy": "#101C2C",
-        "deep-ink": "#10131A",
-        "steel-blue": "#71879B",
+        "midnight-navy": "rgb(var(--c-brand-midnight-navy) / <alpha-value>)",
+        "deep-navy": "rgb(var(--c-brand-deep-navy) / <alpha-value>)",
+        "electric-teal": "rgb(var(--c-brand-electric-teal) / <alpha-value>)",
+        "bright-cyan": "rgb(var(--c-brand-bright-cyan) / <alpha-value>)",
+        "electric-blue": "rgb(var(--c-brand-electric-blue) / <alpha-value>)",
+        "vibrant-orange": "rgb(var(--c-brand-vibrant-orange) / <alpha-value>)",
+        "warm-copper": "rgb(var(--c-brand-warm-copper) / <alpha-value>)",
+        "vibrant-emerald": "rgb(var(--c-brand-vibrant-emerald) / <alpha-value>)",
+        "vibrant-coral": "rgb(var(--c-brand-vibrant-coral) / <alpha-value>)",
+        "luminous-gold": "rgb(var(--c-brand-luminous-gold) / <alpha-value>)",
+        "warm-ivory": "rgb(var(--c-brand-warm-ivory) / <alpha-value>)",
+        "soft-white": "rgb(var(--c-brand-soft-white) / <alpha-value>)",
+        "steel-blue": "rgb(var(--c-brand-steel-blue) / <alpha-value>)",
+        "slate-blue": "rgb(var(--c-brand-slate-blue) / <alpha-value>)",
+        "deep-ink": "rgb(var(--c-brand-deep-ink) / <alpha-value>)",
+        "warm-white": "rgb(var(--c-warm-white) / <alpha-value>)",
+        "secondary-action": "rgb(var(--c-secondary-action) / <alpha-value>)",
+        "secondary-action-fg": "rgb(var(--c-secondary-action-fg) / <alpha-value>)",
       },
 
       fontFamily: {
@@ -305,13 +348,16 @@ export const rivaPreset = {
       transitionTimingFunction: {
         riva: "cubic-bezier(0.16, 1, 0.3, 1)",
         standard: "cubic-bezier(0.4, 0, 0.2, 1)",
+        reveal: "var(--ease-reveal)",
       },
 
       transitionDuration: {
-        fast: "120ms",
-        base: "180ms",
-        moderate: "240ms",
-        slow: "320ms",
+        fast: "var(--dur-fast)",
+        base: "var(--dur-base)",
+        moderate: "var(--dur-moderate)",
+        slow: "var(--dur-slow)",
+        entrance: "var(--dur-entrance)",
+        reveal: "var(--dur-reveal)",
       },
 
       spacing: {
@@ -354,7 +400,7 @@ export const rivaPreset = {
       },
 
       animation: {
-        "fade-up": "fade-up var(--dur-moderate) cubic-bezier(0.16,1,0.3,1) both",
+        "fade-up": "fade-up var(--dur-entrance) var(--ease-reveal) both",
         "pop-in": "pop-in var(--dur-base) cubic-bezier(0.16,1,0.3,1) both",
         "pulse-dot": "pulse-dot 1.2s ease-in-out infinite",
         shimmer: "shimmer 1.6s infinite",

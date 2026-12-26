@@ -60,33 +60,28 @@ is expressed through **restraint and correctness**, not decoration.
 
 ### 1.3 Brand palette
 
-Five hues. Everything in the system derives from or sits beside these.
+The official RIVA Vibrant Intelligence palette is fixed across both themes. The
+CSS foundation uses RGB triplets to support opacity and SVG paint.
 
-| Token | Name | Value | Role |
-|---|---|---|---|
-| `--c-paper` | **Warm White** | `#F7F7F3` | The page. Never pure `#FFFFFF`. |
-| `--c-signal-500` | **Deep Navy** | `#101C2C` | The primary action, and RIVA's voice. |
-| `--c-ink` | **Deep Ink** | `#10131A` | Text. A warm near-black, never `#000000`. |
-| `--c-signal-400` | **Steel Blue** | `#71879B` | Steel: charts, de-emphasised chrome. |
-| — | **Slate Blue** | `#607D94` | The cool secondary for muted chrome. |
+| Foundation token suffix | Name | Value |
+|---|---|---|
+| `midnight-navy` | Midnight Navy | `#071526` |
+| `deep-navy` | Deep Navy | `#101C2C` |
+| `electric-teal` | Electric Teal | `#2E9E9A` |
+| `bright-cyan` | Bright Cyan | `#36C6D9` |
+| `electric-blue` | Electric Blue | `#3F7BFF` |
+| `vibrant-orange` | Vibrant Orange | `#F0783E` |
+| `warm-copper` | Warm Copper | `#D4845A` |
+| `vibrant-emerald` | Vibrant Emerald | `#27C281` |
+| `vibrant-coral` | Vibrant Coral Red | `#F05B64` |
+| `luminous-gold` | Luminous Gold | `#E5C07B` |
+| `warm-ivory` | Warm Ivory | `#F7F7F3` |
+| `soft-white` | Soft White | `#FFFFFF` |
+| `steel-blue` | Steel Blue | `#71879B` |
+| `slate-blue` | Slate Blue | `#607D94` |
+| `deep-ink` | Deep Ink | `#10131A` |
 
-**Why Warm White and not white.** A pure-white page under pure-white cards has
-no surface to sit on, so the interface has to invent borders and shadows to
-carry structure. Warm White gives cards somewhere to lift from. It also reads as
-*paper*, which is exactly the metaphor for an accounting product.
-
-**Why Deep Ink rather than black.** Pure black on warm white vibrates. A warm
-near-black at 4.5:1+ is easier to read for long sessions — which is what an
-accounting product is: long sessions.
-
-**Why status colours sit outside the brand.** Rose, amber and moss are
-*deliberately* not brand hues. If a red number were derived from the brand, the
-eye would read it as "a RIVA colour" instead of "a problem". Status colour must
-be unambiguous.
-
-**Never introduce a hue.** No purple, no cyan, no emerald. If something needs a
-colour that does not exist, it almost certainly needs a *weight* or *opacity*
-change, not a new hue.
+Use the `--c-brand-*` foundation for fixed colors and semantic tokens for UI roles. Derived text and surface tones improve contrast using the same palette.
 
 ### 1.4 Logo
 
@@ -175,71 +170,18 @@ mechanical rule in the system:
 
 ### 2.2 Layer 1 — Foundation
 
-The raw ramps. Used by existing code and for building gradients; **new UI should
-prefer Layer 2.**
+The fixed palette is declared in `design-system/tokens.css`. The foundation
+aliases `paper`, `surface`, `ink`, `line` and `signal` remain available in
+Tailwind. They resolve through theme-aware CSS variables.
 
-**Surfaces** (light → dark)
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--c-paper` | `#F7F7F3` | `#10131A` | Page background |
-| `--c-surface` | `#FFFFFF` | `#101C2C` | Cards, bars, sheets |
-| `--c-surface-muted` | `#F4F4F0` | `#182433` | Inset wells, table headers |
-| `--c-surface-raised` | `#FFFFFF` | `#1F2B3A` | Popovers, menus, dialogs |
-
-**Ink** — light values are slate/steel cooled toward the brand, then darkened
-until each clears WCAG AA on `--c-paper` (5.29:1 and 3.81:1). Raw `#607D94` /
-`#71879B` measure 4.02:1 and 3.47:1 and **fail** for body and secondary label
-text, which is why they are not used directly.
-
-| Token | Light | Dark | Contrast on paper |
-|---|---|---|---|
-| `--c-ink` | `#10131A` | `#F7F7F3` | 16.9:1 |
-| `--c-ink-soft` | `#4F6A7E` | `#A9BCCC` | 5.29:1 |
-| `--c-ink-faint` | `#6B8093` | `#8195A6` | 3.81:1 (labels ≥12px only) |
-
-**Hairlines** — steel mixed into the surface so structure whispers. Steel at full
-strength is a 3.47:1 border, far too loud for the ~74 `border-line` surfaces in
-the app.
-
-| Token | Light | Dark |
-|---|---|---|
-| `--c-line` | `#D9DFE4` | `#293646` |
-| `--c-line-soft` | `#E7EBEE` | `#1F2B3A` |
-
-**Signal (Deep Navy ramp)**
-
-| Token | Light | Dark | Role |
-|---|---|---|---|
-| `--c-signal-50` | `#EEF1F4` | `#1B2839` | Selected rows, active nav |
-| `--c-signal-100` | `#DCE3E9` | `#263A4A` | Hover fills, focus rings |
-| `--c-signal-300` | `#A9B8C6` | `#5F7889` | Disabled borders |
-| `--c-signal-400` | `#7E93A7` | `#7E97AD` | Steel Blue — secondary marks |
-| `--c-signal-500` | **`#101C2C`** | **`#F7F7F3`** | **Primary fill** |
-| `--c-signal-600` | `#1B2B3E` | `#E4E6E1` | Primary hover |
-| `--c-signal-700` | `#263B51` | `#CFD4D0` | Primary active |
-| `--c-signal-900` | `#0A121C` | `#F7F7F3` | Deepest fill |
-
-`--c-on-signal` supplies the foreground on a signal fill: white in light, Deep
-Ink in dark. **Use `text-onSignal`, never `text-white`** on a signal fill —
-signal-500 is navy in light but warm white in dark, so a hardcoded white
-foreground vanishes in dark mode.
-
-**Status ramp** — the only place rose, amber and moss may appear.
-
-| Token | Light | Dark | Meaning |
-|---|---|---|---|
-| `--c-moss-500` | `#3E9A6D` | `#58B585` | Positive, healthy, on track |
-| `--c-amber-500` | `#C68A2E` | `#D9A04C` | Needs attention |
-| `--c-rose-500` | `#B5433A` | `#C55048` | Failure, loss, destructive |
-| `…-100` | tinted surface | dark tint | Backgrounds for status pills |
-
-**Chart palette** — five series, chosen from RIVA semantics so they sit naturally
-on both surfaces: `chart-1` navy, `chart-2` moss, `chart-3` steel, `chart-4`
-amber, `chart-5` rose. `recharts` writes raw SVG attributes and cannot resolve CSS
-variables, so `components/reports/chartColors.ts` mirrors these as hex in light
-and dark. **That file is the one place a hex is expected — keep it in sync with
-`tokens.css`.**
+- Light surfaces use Warm Ivory and Soft White, with Deep Ink text.
+- Dark surfaces use Midnight Navy and Deep Navy, with Soft White text.
+- Steel Blue underlies secondary text and subtle borders. Text variants are
+  adjusted for contrast in each theme.
+- Electric Teal is the primary action, and Electric Blue is the secondary action.
+- Legacy status ramps resolve to emerald, gold and coral with text-safe variants.
+- SVG charts consume the shared `design-system/chartColors.ts` paint values. Income uses Vibrant Emerald (#27C281), expenses and critical states use Vibrant Coral Red (#F05B64), cash flow and health use Electric Teal, savings use Luminous Gold, and AI insights use Bright Cyan.
+- `vibrant.css` provides selective financial and AI surfaces with semantic gradients, shared by both applications. Chart gradients preserve exact semantic stops and use unique instance IDs.
 
 ### 2.3 Layer 2 — Semantic tokens
 
@@ -284,9 +226,7 @@ and for non-text (dividers, disabled glyphs). It is **not** legal for body copy.
 | `bg-primary-soft` | `--c-primary-soft` (selected nav, active tab) |
 | `ring-ring` | `--c-ring` (focus outline) |
 
-**Accent** — `bg-accent` / `text-accent-foreground`. RIVA has exactly **one**
-accent and it is the brand navy. "Accent" means emphasis on a neutral surface, a
-second brand colour.
+**Accent** — `bg-accent` / `text-accent-foreground`. Accent surfaces use restrained teal tints for selected controls.
 
 **Status** — each has a text-safe value, a `-fill` for solid backgrounds and
 chart series, a `-surface` for pill backgrounds, and a `-fg` for text on a fill.
@@ -308,7 +248,7 @@ chart series, a `-surface` for pill backgrounds, and a `-fg` for text on a fill.
 | `text-fin-neutral` | Simply a number, no change |
 | `text-fin-revenue` | Revenue series / line |
 | `text-fin-expense` | Expense series / line |
-| `text-fin-cash` | Cash and equivalents (stays brand-neutral) |
+| `text-fin-cash` | Cash and equivalents (teal) |
 | `text-fin-debt` | Debt (caution, not danger, until late) |
 
 **Advisor semantics** — see §8.
@@ -323,46 +263,19 @@ chart series, a `-surface` for pill backgrounds, and a `-fg` for text on a fill.
 
 ### 2.4 Dark mode
 
-Dark mode is **its own design, not an inversion.** The page becomes near-black
-Ink and cards step *up* into Deep Navy, so elevation moves in the same direction
-it does in light mode.
-
-Contrast audit against its own background:
-
-| Pair | Ratio | Verdict |
-|---|---|---|
-| `--c-ink` on `--c-paper` (light) | 16.9:1 | AAA |
-| `--c-ink-soft` on `--c-paper` (light) | 5.29:1 | AA body ✓ |
-| `--c-ink-faint` on `--c-paper` (light) | 3.81:1 | AA large / ≥19px only |
-| `--c-ink` on `--c-paper` (dark) | 17.1:1 | AAA |
-| `--c-ink-soft` on `--c-paper` (dark) | 9.4:1 | AAA |
-| `--c-ink-faint` on `--c-paper` (dark) | 5.6:1 | AA body ✓ |
-| `--c-on-signal` on `--c-signal-500` (both) | ~17:1 | AAA |
-
-**Dark-mode rules**
-
-- Class-based, not media-query-based: `.dark` is toggled on `<html>` by
-  `lib/theme/ThemeProvider` and set before first paint by
-  `THEME_BOOTSTRAP_SCRIPT` to avoid a flash. **Do not add a `prefers-color-scheme`
-  listener.**
-- Shadows get deeper and cooler in dark mode (`--shadow-*` has a `.dark`
-  override). With no paper to separate from, the shadow alone has to do the work.
-- Steel at full strength is *lighter* than the dark card surface, so every
-  bordered card would read as a glowing outline. `--c-line` is therefore steel
-  mixed into navy, not steel.
-- `ink-soft` must stay **brighter** than `ink-faint`. Getting that backwards
-  inverts the entire emphasis ramp — this has happened before.
-- Do not use pure `#000000` or pure `#FFFFFF` in dark mode. The surfaces are
-  deliberately off-black and off-white.
+The `.dark` class switches surfaces, text and borders while maintaining the
+same semantic accents. Both applications use their existing ThemeProvider and
+bootstrap script. The primary action uses Electric Teal with Midnight Navy text
+in both themes.
 
 ### 2.5 Rules
 
-1. Never hardcode a hex or RGB triplet for a brand or semantic colour.
-2. Never write `dark:` for a token-backed colour.
-3. `text-white` on a signal fill is a bug; use `text-onSignal`.
-4. Status colour is never decorative. A green border means "good", not "nice".
-5. One accent. If a screen needs a second accent hue, the hierarchy is wrong.
-6. Verify a new colour in both themes before shipping it.
+1. Use the shared tokens for colors, borders, fills, shadows and actions.
+2. Use text-safe tokens for copy and exact brand fill tokens for visual marks.
+3. Preserve semantic mapping across themes.
+4. Supplement status colors with labels, signs, icons and chart patterns.
+5. Verify contrast and interaction states in both themes.
+
 ---
 
 ## 3. Typography
@@ -647,21 +560,29 @@ Motion in RIVA is **short, physical and purposeful**. The governing rule:
 
 > If an animation does not communicate something, delete it.
 
-This is an accounting app, not a marketing site. Anything past ~320ms reads as
-sluggish on a phone.
+Use quick feedback for direct manipulation and longer, controlled reveals for
+content and financial charts. Animate visible data without delaying input.
 
 ### 5.1 Tokens
 
-Canonical values live in `lib/motion/tokens.ts` (TypeScript, for Framer Motion)
-and mirror the CSS custom properties in `tokens.css` (for CSS transitions).
+Canonical values live in `design-system/motion.ts` (re-exported by each app’s
+`lib/motion/tokens.ts`) and mirror the CSS custom properties in `tokens.css`.
 
 | Token | Value | Use |
 |---|---|---|
-| `DURATION.fast` | 120ms | Colour/opacity changes, hover |
-| `DURATION.base` | 180ms | Dropdowns, tooltips, tabs |
-| `DURATION.moderate` | 240ms | Page headers, card entrances |
-| `DURATION.slow` | 320ms | Sheets, large panels — the ceiling |
+| `DURATION.fast` | 150ms | Press, focus and small state changes |
+| `DURATION.base` | 240ms | Dropdowns, tooltips, tabs |
+| `DURATION.moderate` | 360ms | Rows, disclosure and content changes |
+| `DURATION.slow` | 460ms | Dialogs and large panels |
+| `DURATION.entrance` | 420ms | Page and card entrances |
+| `DURATION.reveal` | 700ms | Viewport-triggered sections |
+| `DURATION.chart` | 800ms | Line and area traces |
+| `DURATION.barChart` | 600ms | Bar growth |
+| `DURATION.donutChart` | 680ms | Donut and sector reveals |
+| `DURATION.chartPoint` | 200ms | Individual data point appearances |
+| `STAGGER_SECONDS` | 50ms | Bounded list entrance offsets |
 | `EASE_OUT` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances — fast out, gentle settle |
+| `EASE_REVEAL` | `cubic-bezier(0.22, 0.61, 0.36, 1)` | Content and chart reveals |
 | `EASE_STANDARD` | `cubic-bezier(0.4, 0, 0.2, 1)` | Two-way transitions |
 | `SPRING_SNAPPY` | stiffness 500, damping 32 | Buttons, tap feedback |
 | `SPRING_SOFT` | stiffness 300, damping 26 | Panels, sidebar width, sheets |
@@ -674,17 +595,17 @@ locally; that is drift, not a pattern.)
 
 | Interaction | Treatment |
 |---|---|
-| Page/section entrance | `fadeUp` — fade + 6–10px rise, 240ms, `EASE_OUT` |
+| Page/section entrance | `fadeUp` — fade + 6–10px rise, 420ms, `EASE_REVEAL` |
 | List entrance | `staggerContainer(0.05)` + `staggerItem` |
 | Card hover | `hoverLift` — scale 1.015, y −2px |
 | Button press | `whileTap={{ scale: 0.97 }}`, `SPRING_SNAPPY` |
-| Dropdown / popover | opacity + `y: -6px` + `scale: 0.98` → rest, 180ms |
+| Dropdown / popover | opacity + `y: -6px` + `scale: 0.98` → rest, 240ms |
 | Sheet / bottom sheet | Spring `y`, or `stiffness 300, damping 30` |
 | Sidebar collapse | `SPRING_SOFT` on width |
 | Active nav pill | Shared `layoutId` — a sliding pill, not a colour swap |
 | Thinking indicator | 3 dots, `animate-pulse-dot`, 0/150/300ms offsets |
 | Number change | `AnimatedNumber` — counts to the new value |
-| Theme toggle icon | Rotate ±90° + scale 0.6, 120ms |
+| Theme toggle icon | Rotate ±90° + scale 0.6, 360ms |
 
 ### 5.3 Rules
 
@@ -1058,11 +979,11 @@ higher-severity finding must never look calmer than a lower one.
 
 | Level | Token | Colour | Meaning | Example |
 |---|---|---|---|---|
-| `insight` | `--c-advisor-insight` | Brand navy | Informational | "Sales are concentrated in 2 clients" |
-| `recommendation` | `--c-advisor-recommendation` | Moss | Do this | "Renegotiate the supplier contract" |
-| `forecast` | `--c-advisor-forecast` | Steel | Projected | "Cash covers 6 weeks at the current burn" |
-| `risk` | `--c-advisor-risk` | Amber | Needs attention | "Expenses up 31% while revenue is flat" |
-| `critical` | `--c-advisor-critical` | Rose | Act now | "Runway under 3 weeks" |
+| `insight` | `--c-advisor-insight` | Bright Cyan | Informational | "Sales are concentrated in 2 clients" |
+| `recommendation` | `--c-advisor-recommendation` | Electric Teal | Do this | "Renegotiate the supplier contract" |
+| `forecast` | `--c-advisor-forecast` | Slate Blue | Projected | "Cash covers 6 weeks at the current burn" |
+| `risk` | `--c-advisor-risk` | Luminous Gold | Needs attention | "Expenses up 31% while revenue is flat" |
+| `critical` | `--c-advisor-critical` | Vibrant Coral Red | Act now | "Runway under 3 weeks" |
 
 Forecast is deliberately the **coolest** of the five, and forecast series are
 additionally drawn with a **dashed stroke** in charts. A projection must never
@@ -1108,8 +1029,8 @@ Rules:
 
 ### 8.5 Prohibited
 
-- Purple, cyan, or any "AI gradient". Ever.
-- Sparkle icons on every element (one sparkle marks the Assistant; that is enough).
+- Generic purple AI gradients. Use restrained Bright Cyan and Electric Teal lighting against Midnight Navy.
+- Sparkle motifs; use the existing scan-line icon and product marks for AI experiences.
 - Avatar-with-a-robot-face.
 - Typing character-by-character animations.
 - Confidence expressed as a percentage with no basis.

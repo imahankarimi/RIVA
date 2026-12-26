@@ -14,7 +14,7 @@
   border:1px solid var(--line);
   border-radius:22px;
   padding:0 var(--gap) var(--gap);
-  box-shadow:0 24px 72px #0004,0 1px 0 #ffffff17 inset;
+  box-shadow:0 24px 72px rgb(var(--c-brand-midnight-navy) / 0.2667),0 1px 0 rgb(var(--c-brand-soft-white) / 0.0902) inset;
 }
 .heading {display:flex;align-items:center;gap:9px;padding-block:var(--gap);border-bottom:1px solid var(--line);font-size:clamp(14px,1.12vw,20px)}
 .heading span {margin-inline-start:auto;color:var(--muted);font:500 clamp(10px,.87vw,14px)/1.4 var(--mono)}

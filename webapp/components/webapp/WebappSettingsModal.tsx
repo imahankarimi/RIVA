@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  X, User, Shield, Palette, Globe, HardDrive, Sparkle, LogOut, Pencil, Check, Loader2, Lock,
+  X, User, Shield, Palette, Globe, HardDrive, ScanLine, LogOut, Pencil, Check, Loader2, Lock,
 } from "lucide-react";
 import { useI18n, localeMeta, type Locale } from "@/lib/i18n";
 import { useBusiness, useAuth } from "@/app/providers";
@@ -30,7 +30,7 @@ type TabId = "profile" | "business" | "ai" | "appearance" | "language" | "data";
 const TABS: Array<{ id: TabId; labelKey: string; icon: typeof User }> = [
   { id: "profile", labelKey: "settings.profile", icon: User },
   { id: "business", labelKey: "settings.business", icon: Shield },
-  { id: "ai", labelKey: "settings.aiPreferences", icon: Sparkle },
+  { id: "ai", labelKey: "settings.aiPreferences", icon: ScanLine },
   { id: "appearance", labelKey: "settings.appearance", icon: Palette },
   { id: "language", labelKey: "settings.language", icon: Globe },
   { id: "data", labelKey: "settings.data", icon: HardDrive },
@@ -361,7 +361,7 @@ export function WebappSettingsModal({
   const tabIcons: Record<TabId, typeof User> = {
     profile: User,
     business: Shield,
-    ai: Sparkle,
+    ai: ScanLine,
     appearance: Palette,
     language: Globe,
     data: HardDrive,

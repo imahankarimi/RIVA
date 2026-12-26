@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Brain, Sparkles, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Brain, ScanLine, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -40,9 +40,9 @@ export function AiInsights({
   const { t } = useI18n();
 
   return (
-    <Card className="overflow-hidden">
+    <Card data-visual="ai" className="overflow-hidden">
       <div className="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-        <Sparkles className="size-4 text-primary" />
+        <ScanLine className="size-4 text-advisor-insight" />
         <h3 className="font-display text-[14.5px] font-bold text-ink">
           {t("analytics.aiInsights")}
         </h3>
@@ -69,9 +69,9 @@ export function AiInsights({
               >
                 <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                   {i % 2 === 0 ? (
-                    <Brain className="size-4 text-primary" />
+                    <Brain className="size-4 text-advisor-insight" />
                   ) : (
-                    <Sparkles className="size-4 text-primary" />
+                    <ScanLine className="size-4 text-advisor-insight" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-1.5">

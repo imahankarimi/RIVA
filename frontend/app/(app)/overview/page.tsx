@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { ArrowLeftRight, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -88,7 +90,7 @@ export default function OverviewPage() {
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
             className="flex flex-wrap items-end justify-between gap-4"
           >
             <div className="min-w-0">
@@ -155,7 +157,7 @@ export default function OverviewPage() {
                     value={stats.revenue}
                     format={(v) => formatCurrency(v, business.currency, locale)}
                     icon={TrendingUp}
-                    tone="positive"
+                    tone="revenue"
                     trendPct={momTrend(reports.data.months, "revenue")}
                     trendLabel={t("overview.vsLastMonth")}
                   />
@@ -167,7 +169,7 @@ export default function OverviewPage() {
                     value={stats.expenses}
                     format={(v) => formatCurrency(v, business.currency, locale)}
                     icon={TrendingDown}
-                    tone="negative"
+                    tone="expense"
                     trendPct={momTrend(reports.data.months, "expenses")}
                     trendLabel={t("overview.vsLastMonth")}
                     invertTrendColor
@@ -180,7 +182,7 @@ export default function OverviewPage() {
                     value={stats.cashFlow}
                     format={(v) => formatCurrency(v, business.currency, locale)}
                     icon={ArrowLeftRight}
-                    tone={stats.cashFlow >= 0 ? "positive" : "negative"}
+                    tone="cash"
                     trendPct={momTrend(reports.data.months, "cashFlow")}
                     trendLabel={t("overview.vsLastMonth")}
                   />

@@ -8,8 +8,8 @@
 .track {
   position: relative;
   z-index: 3;
-  background: #10131a;
-  color: rgb(var(--c-ink));
+  background: rgb(var(--c-brand-midnight-navy));
+  color: rgb(var(--c-brand-soft-white));
 }
 .stage {
   position: sticky;
@@ -17,8 +17,8 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #10131a;
-  color: color-mix(in srgb, white, rgb(var(--c-ink)) clamp(0%, (var(--fill, 0) - .8) * 500%, 100%));
+  background: rgb(var(--c-brand-midnight-navy));
+  color: color-mix(in srgb, rgb(var(--c-brand-soft-white)), rgb(var(--c-brand-bright-cyan)) clamp(0%, (var(--fill, 0) - .8) * 500%, 100%));
 }
 .frame {height: 100%; position: relative}
 .track .stage .frame h2 {

@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+
+import { useMemo, useRef, useState } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
-import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { DURATION, DONUT_CHART_DURATION_MS, EASE_REVEAL } from "@/lib/motion/tokens";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -79,6 +80,9 @@ export function CategoryDonut({
 }) {
   const { t, locale } = useI18n();
   const reduced = useReducedMotion();
+  const plotRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(plotRef, { once: true, amount: 0.25 });
+  const showPlot = !internal || reduced || inView;
   const CC = useChartColors();
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -144,35 +148,40 @@ export function CategoryDonut({
         <AnimatePresence mode="wait">
           <motion.div
             key={selected ?? "all"}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={internal ? { duration: reduced ? 0 : DURATION.fast, ease: EASE_OUT } : { duration: 0.2 }}
+            ref={plotRef}
+            initial={reduced ? false : { opacity: 0, scale: 0.97 }}
+            animate={showPlot ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.97 }}
+            exit={{ opacity: 0, scale: 0.97, transition: { duration: reduced ? 0 : DURATION.base } }}
+            transition={{ duration: reduced ? 0 : internal ? DURATION.entrance : 0.2, ease: EASE_REVEAL }}
             className="mx-auto aspect-square h-[280px] w-full"
           >
             <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Pie
-                data={pieData}
-                {...(internal && { isAnimationActive: !reduced, animationBegin: 0, animationDuration: DURATION.slow * 1000 })}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                innerRadius={75}
-                outerRadius={110}
-                strokeWidth={2}
-                stroke="var(--color-card)"
-                paddingAngle={2}
-                onClick={(entry, index) => {
-                  if (!selected) setSelected(String(entry.name));
-                }}
-                className={selected ? "" : "cursor-pointer"}
-              >
-                {pieData.map((entry) => (
-                  <Cell key={entry.name} fill={entry.fill} />
-                ))}
-              </Pie>
+              {/* Mount the series at first visibility, so Recharts starts its sweep on screen. */}
+              {showPlot && (
+                <Pie
+                  data={pieData}
+                  isAnimationActive={!reduced}
+                  {...(internal && { animationBegin: 0, animationDuration: DONUT_CHART_DURATION_MS })}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={75}
+                  outerRadius={110}
+                  strokeWidth={2}
+                  stroke="var(--color-card)"
+                  paddingAngle={2}
+                  onClick={(entry, index) => {
+                    if (!selected) setSelected(String(entry.name));
+                  }}
+                  className={selected ? "" : "cursor-pointer"}
+                >
+                  {pieData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.fill} />
+                  ))}
+                </Pie>
+              )}
               <Tooltip
                 content={<CustomTooltip currency={currency} locale={locale} />}
               />
@@ -200,7 +209,12 @@ export function CategoryDonut({
         </AnimatePresence>
 
         {/* Legend / drill-down list */}
-        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px]">
+        <motion.div
+          initial={internal && !reduced ? { opacity: 0 } : false}
+          animate={{ opacity: showPlot ? 1 : 0 }}
+          transition={{ duration: reduced ? 0 : DURATION.moderate, ease: EASE_REVEAL }}
+          className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px]"
+        >
           {(activeCategory ? slices : categories).map((row, i) => {
             const fill = CC.category[i % CC.category.length];
             const value = "value" in row ? row.value : row.amount;
@@ -217,7 +231,7 @@ export function CategoryDonut({
               </div>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </Card>
   );

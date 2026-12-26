@@ -21,7 +21,7 @@ export function TransactionRow({ tx, table = false }: { tx: Transaction; table?:
         <div className="flex min-w-0 items-center gap-3">
           <span className={cn(
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-            positive ? "bg-moss-100 text-moss-700" : "bg-surfaceMuted text-ink-soft"
+            positive ? "bg-fin-revenue-surface text-fin-revenue" : "bg-fin-expense-surface text-fin-expense"
           )}>
             <Icon size={15} strokeWidth={2} />
           </span>
@@ -32,7 +32,7 @@ export function TransactionRow({ tx, table = false }: { tx: Transaction; table?:
         <span
           className={cn(
             "[overflow-wrap:anywhere] font-mono tracking-[-0.01em] text-[14px] font-semibold tabular-nums",
-            positive ? "text-fin-positive" : "text-fin-negative"
+            positive ? "text-fin-revenue" : "text-fin-expense"
           )}
         >
           {formatCurrency(tx.amount, tx.currency, locale, { signed: true })}
@@ -48,7 +48,7 @@ export function TransactionRow({ tx, table = false }: { tx: Transaction; table?:
         table ? "[@container(min-width:780px)]:hidden" : "sm:hidden")}>
         <span className={cn(
           "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-          positive ? "bg-moss-100 text-moss-700" : "bg-surfaceMuted text-ink-soft"
+          positive ? "bg-fin-revenue-surface text-fin-revenue" : "bg-fin-expense-surface text-fin-expense"
         )}>
           <Icon size={16} strokeWidth={2} />
         </span>
@@ -62,7 +62,7 @@ export function TransactionRow({ tx, table = false }: { tx: Transaction; table?:
           <div className="min-w-0 text-end">
             <p className={cn(
               "[overflow-wrap:anywhere] font-mono tracking-[-0.01em] text-[14px] font-semibold tabular-nums",
-              positive ? "text-fin-positive" : "text-fin-negative"
+              positive ? "text-fin-revenue" : "text-fin-expense"
             )}>
               {formatCurrency(tx.amount, tx.currency, locale, { signed: true })}
             </p>

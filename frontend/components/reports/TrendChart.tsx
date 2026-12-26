@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -23,7 +25,7 @@ export function TrendChart({ labels, series, formatValue }: { labels: string[]; 
       <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1">{series.map((item) => <span key={item.name} className="flex items-center gap-1.5 text-[11.5px] text-ink-faint"><i className="h-2 w-2 rounded-full" style={{ background: item.color }} />{item.name}</span>)}</div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-48 w-full overflow-visible" role="img" aria-label={series.map((item) => item.name).join(", ")}>
         {[20, 45, 70, 90].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke={CC.grid} strokeWidth="0.5" vectorEffect="non-scaling-stroke" />)}
-        {series.map((item) => <motion.path key={item.name} d={path(item.values)} fill="none" stroke={item.color} strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: reduceMotion ? 0 : 0.7, ease: "easeOut" }} />)}
+        {series.map((item) => <motion.path key={item.name} d={path(item.values)} fill="none" stroke={item.color} strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: reduceMotion ? 0 : DURATION.chart, ease: EASE_REVEAL }} />)}
         {labels.map((label, index) => <rect key={index} x={(index / labels.length) * 100} y="0" width={100 / labels.length} height="100" fill="transparent" onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)} tabIndex={0} aria-label={label} className="cursor-crosshair" />)}
         {active !== null && <><line x1={(active / Math.max(labels.length - 1, 1)) * 100} x2={(active / Math.max(labels.length - 1, 1)) * 100} y1="0" y2="90" stroke={CC.axis} strokeWidth="0.6" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />{series.map((item) => { const point = coordinates(item.values)[active]; return point ? <circle key={item.name} cx={point.x} cy={point.y} r="1.7" fill="rgb(var(--c-surface))" stroke={item.color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" /> : null; })}</>}
       </svg>

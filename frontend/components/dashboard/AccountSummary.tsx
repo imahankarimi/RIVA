@@ -28,8 +28,8 @@ const TYPE_TONE: Record<Account["type"], string> = {
   asset: "bg-signal-100 text-signal-600",
   liability: "bg-rose-100 text-rose-600",
   equity: "bg-signal-50 text-signal-500",
-  revenue: "bg-moss-100 text-moss-600",
-  expense: "bg-amber-100 text-amber-600",
+  revenue: "bg-fin-revenue-surface text-fin-revenue",
+  expense: "bg-fin-expense-surface text-fin-expense",
 };
 
 /** Top accounts by absolute balance, each with a proportional bar against the largest one shown. */

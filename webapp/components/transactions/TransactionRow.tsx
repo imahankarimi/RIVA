@@ -21,7 +21,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
             className={cn(
               "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-inset transition-transform hover:scale-105",
               positive
-                ? "bg-moss-100 text-moss-700 ring-moss-200/40"
+                ? "bg-fin-revenue-surface text-fin-revenue ring-fin-revenue-fill/40"
                 : "bg-signal-50 text-signal-600 ring-signal-100/40"
             )}
           >
@@ -38,7 +38,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         <span
           className={cn(
             "font-mono tracking-[-0.01em] text-[13.5px] font-semibold tabular-nums",
-            positive ? "text-fin-positive" : "text-fin-negative"
+            positive ? "text-fin-revenue" : "text-fin-expense"
           )}
         >
           {formatCurrency(tx.amount, tx.currency, locale, { signed: true })}
@@ -56,7 +56,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
           className={cn(
             "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-inset transition-all group-active:scale-95",
             positive
-              ? "bg-moss-100 text-moss-700 ring-moss-200/40"
+              ? "bg-fin-revenue-surface text-fin-revenue ring-fin-revenue-fill/40"
               : "bg-signal-50 text-signal-600 ring-signal-100/40"
           )}
         >
@@ -83,7 +83,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
           <p
             className={cn(
               "font-mono tracking-[-0.01em] text-[14.5px] font-semibold tabular-nums",
-              positive ? "text-fin-positive" : "text-fin-negative"
+              positive ? "text-fin-revenue" : "text-fin-expense"
             )}
           >
             {formatCurrency(tx.amount, tx.currency, locale, { signed: true })}

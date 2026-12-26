@@ -18,12 +18,16 @@
    Full specification: docs/DESIGN_SYSTEM.md
    ========================================================================== */
 @import "../../design-system/tokens.css";
+@import "../../design-system/riva-ai.css";
 @import "../../design-system/landing.css";
+@import "../../design-system/vibrant.css";
 @import "../../design-system/loading.css";
 @import "./vazirmatn.css";
 
 /* Glisse — Apple Liquid Glass implementation */
 @import "glisse/styles.css";
+
+
 
 @tailwind base;
 @tailwind components;
@@ -348,7 +352,7 @@ textarea {
   width: 60%;
   height: 60%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(16, 28, 44, 0.6) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(7, 21, 38, 0.6) 0%, transparent 70%);
   filter: blur(80px);
   animation: float 20s ease-in-out infinite;
 }
@@ -409,7 +413,7 @@ textarea {
   padding: 2rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 28px;
-  background: rgba(12, 16, 24, 0.48);
+  background: rgba(16, 28, 44, 0.48);
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -419,7 +423,7 @@ textarea {
 }
 
 .dark .liquid-glass-stage {
-  background: rgba(16, 20, 30, 0.52);
+  background: rgba(16, 28, 44, 0.52);
   border-color: rgba(255, 255, 255, 0.12);
 }
 
@@ -495,9 +499,9 @@ textarea {
 
 .liquid-glass-input:focus {
   outline: none;
-  border-color: rgba(16, 28, 44, 0.8);
+  border-color: rgb(var(--c-brand-bright-cyan) / 0.8);
   box-shadow:
-    0 0 0 4px rgba(16, 28, 44, 0.16),
+    0 0 0 4px rgb(var(--c-brand-bright-cyan) / 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.1);
 }
@@ -506,9 +510,9 @@ textarea {
 .liquid-glass-error {
   padding: 0.875rem 1rem;
   border-radius: 12px;
-  background: rgba(181, 67, 58, 0.22);
-  border: 1px solid rgba(245, 225, 222, 0.25);
-  color: rgb(var(--c-on-signal));
+  background: rgb(var(--c-danger-fill) / 0.22);
+  border: 1px solid rgba(229, 192, 123, 0.25);
+  color: rgb(var(--c-brand-soft-white));
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.5;
@@ -518,9 +522,9 @@ textarea {
 .liquid-glass-success-message {
   padding: 0.875rem 1rem;
   border-radius: 12px;
-  background: rgba(62, 154, 109, 0.22);
-  border: 1px solid rgba(222, 238, 226, 0.25);
-  color: rgb(var(--c-on-signal));
+  background: rgb(var(--c-success-fill) / 0.22);
+  border: 1px solid rgba(54, 198, 217, 0.25);
+  color: rgb(var(--c-brand-soft-white));
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.5;
@@ -543,7 +547,7 @@ textarea {
   font-size: 0.9375rem;
   font-weight: 600;
   box-shadow:
-    0 10px 24px rgba(16, 28, 44, 0.35),
+    0 10px 24px rgba(7, 21, 38, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition:
     transform var(--dur-base) var(--ease-riva),
@@ -557,7 +561,7 @@ textarea {
   transform: translateY(-1px) scale(1.02);
   filter: brightness(1.05);
   box-shadow:
-    0 14px 30px rgba(16, 28, 44, 0.42),
+    0 14px 30px rgba(7, 21, 38, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
@@ -805,7 +809,7 @@ textarea {
   --lg-fill: rgb(var(--c-signal-500));
   --lg-foreground: rgb(var(--c-ink) / 0.9);
   --lg-muted: rgb(var(--c-ink-soft) / 0.8);
-  --lg-tab-selected: rgb(var(--c-signal-500));
+  --lg-tab-selected: rgb(var(--c-primary-soft-fg));
   --lg-tab-selection: rgb(var(--c-signal-500) / 0.1);
   --lg-tab-well: transparent;
   --lg-edge: rgb(var(--c-line) / 0.85);
@@ -824,8 +828,8 @@ textarea {
   --lg-fill: rgb(var(--c-primary));
   --lg-foreground: rgb(var(--c-ink) / 0.92);
   --lg-muted: rgb(var(--c-ink-soft) / 0.82);
-  --lg-tab-selected: rgb(var(--c-ink));
-  --lg-tab-selection: transparent;
+  --lg-tab-selected: rgb(var(--c-brand-bright-cyan));
+  --lg-tab-selection: rgb(var(--c-brand-electric-teal) / 0.18);
   --lg-tab-well: rgb(0 0 0 / 0.25);
   --lg-edge: rgb(var(--c-line) / 0.9);
   --lg-shadow: rgb(0 0 0 / 0.5);
@@ -846,4 +850,15 @@ textarea {
 
 .dark .riva-more-sheet {
   box-shadow: 0 -8px 48px -8px rgb(0 0 0 / 0.5);
+}
+
+/* Brand colors for the package controls, retaining their original geometry. */
+:root, [data-theme="light"], [data-theme="dark"] {
+  --lg-fill: rgb(var(--c-primary));
+  --lg-on: rgb(var(--c-success-fill));
+  --lg-destructive: rgb(var(--c-danger));
+  --lg-ring: rgb(var(--c-ring));
+}
+.lg-button[data-variant="filled"]:not([data-destructive]) {
+  color: rgb(var(--c-primary-fg));
 }

@@ -41,28 +41,34 @@ function NavLink({
     pathname === item.href || pathname?.startsWith(`${item.href}/`);
 
   const Icon = item.icon;
+  const isRivaAi = item.href === "/assistant";
   const showSoon = "soon" in item && item.soon;
 
   return (
     <Link
       href={item.href}
       onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      aria-label={collapsed ? t(item.labelKey) : undefined}
+      title={collapsed ? t(item.labelKey) : undefined}
       className={cn(
-        "glass-lens group relative flex h-9 items-center gap-2.5 rounded-md px-3 text-[13px] font-medium",
-        "transition-all duration-180",
+        "group relative flex h-9 items-center gap-2.5 rounded-md px-3 text-[13px] font-medium",
+        !isRivaAi && "transition-all duration-180",
         collapsed && "justify-center px-0",
         !collapsed && showSoon && "justify-between",
-        active
+        isRivaAi ? "riva-ai-nav" : "glass-lens",
+        !isRivaAi && (active
           ? "border border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground shadow-subtle"
-          : "border border-transparent text-ink-soft hover:border-line/50 hover:text-ink"
+          : "border border-transparent text-ink-soft hover:border-line/50 hover:text-ink")
       )}
     >
       <span className="relative z-10 flex items-center gap-2.5">
         <Icon
-          size={16}
+          size={isRivaAi ? 20 : 16}
           strokeWidth={2}
           className={cn(
             "shrink-0 transition-colors duration-180",
+            isRivaAi && "riva-ai-nav-icon",
             active
               ? "text-sidebar-accent-foreground"
               : "text-ink-faint group-hover:text-ink"

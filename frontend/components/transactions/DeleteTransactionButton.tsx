@@ -104,7 +104,7 @@ export function DeleteTransactionButton({ transactionId, description }: DeleteTr
                 <button
                   onClick={handleDelete}
                   disabled={deleting}
-                  className="h-9 rounded-md bg-rose-600 px-4 text-[13px] font-medium text-white shadow-subtle transition-all duration-150 hover:bg-rose-700 disabled:opacity-50"
+                  className="h-9 rounded-md bg-danger-fill px-4 text-[13px] font-medium text-danger-foreground shadow-subtle transition-all duration-150 hover:bg-rose-700 disabled:opacity-50"
                 >
                   {deleting ? t("transactions.deleting") : t("transactions.delete")}
                 </button>

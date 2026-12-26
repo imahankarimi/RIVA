@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
@@ -34,7 +36,7 @@ export function Reveal({
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-48px" }}
-      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay }}
+      transition={{ duration: DURATION.reveal, ease: EASE_REVEAL, delay }}
     >
       {children}
     </motion.div>

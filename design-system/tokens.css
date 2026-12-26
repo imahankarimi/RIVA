@@ -12,92 +12,107 @@
    Consumer-facing rules: AGENT.md
    ========================================================================== */
 
-/* ----------------------------------------------------------------------------
-   1. BRAND FOUNDATION
-   ----------------------------------------------------------------------------
-   Five hues. Everything else in this file is derived from or sits beside them.
-
-     Warm White  #F7F7F3   the page. Never pure #FFF — it must feel like paper.
-     Deep Navy   #101C2C   the primary action, and RIVA's voice.
-     Deep Ink    #10131A   text. A warm near-black, never #000.
-     Steel Blue  #71879B   steel, charts, hairlines.
-     Slate Blue  #607D94   the cool secondary used for de-emphasised chrome.
-   ------------------------------------------------------------------------- */
+/* Vibrant Intelligence palette. */
 
 :root {
+  --c-brand-midnight-navy: 7 21 38; /* #071526 */
+  --c-brand-deep-navy: 16 28 44; /* #101C2C */
+  --c-brand-electric-teal: 46 158 154; /* #2E9E9A */
+  --c-brand-bright-cyan: 54 198 217; /* #36C6D9 */
+  --c-brand-electric-blue: 63 123 255; /* #3F7BFF */
+  --c-brand-vibrant-orange: 240 120 62;
+  --c-brand-warm-copper: 212 132 90;
+  --c-brand-vibrant-emerald: 39 194 129;
+  --c-brand-vibrant-coral: 240 91 100;
+  --c-brand-luminous-gold: 229 192 123; /* #E5C07B */
+  --c-brand-warm-ivory: 247 247 243; /* #F7F7F3 */
+  --c-brand-soft-white: 255 255 255; /* #FFFFFF */
+  --c-brand-steel-blue: 113 135 155; /* #71879B */
+  --c-brand-slate-blue: 96 125 148; /* #607D94 */
+  --c-brand-deep-ink: 16 19 26; /* #10131A */
+
+  --c-warm-white: var(--c-brand-warm-ivory);
+  --c-secondary-action-fg: var(--c-brand-midnight-navy);
+  --c-secondary-action: var(--c-brand-electric-blue);
+  --c-advisor-critical-fill: var(--c-brand-vibrant-coral);
+  --c-advisor-risk-fill: var(--c-brand-luminous-gold);
+  --c-advisor-forecast-fill: var(--c-brand-slate-blue);
+  --c-advisor-recommendation-fill: var(--c-brand-electric-teal);
+  --c-advisor-insight-fill: var(--c-brand-bright-cyan);
+  --c-fin-health-surface: 222 246 243;
+  --c-fin-health-fill: var(--c-brand-electric-teal);
+  --c-fin-health: 32 95 96;
+  --c-fin-savings-surface: 251 246 237;
+  --c-fin-savings-fill: var(--c-brand-luminous-gold);
+  --c-fin-savings: 133 114 79;
+  --c-fin-cash-surface: 222 246 243;
+  --c-fin-cash-fill: var(--c-brand-electric-teal);
+  --c-fin-expense-surface: 255 235 235;
+  --c-fin-expense-fill: var(--c-brand-vibrant-coral);
+  --c-fin-revenue-surface: 224 250 237;
+  --c-fin-revenue-fill: var(--c-brand-vibrant-emerald);
   color-scheme: light;
 
   /* --- Surfaces ---------------------------------------------------------
      Light mode is designed around warm-white paper with pure-white cards
      lifting off it, so elevation reads without needing heavy shadows. */
-  --c-loader-navy: 16 28 44;
-  --c-loader-white: 255 255 255;
-  --c-loader-steel: 126 147 167;
-  --c-paper: 247 247 243; /* Warm White — page background        */
-  --c-surface: 255 255 255; /* cards, bars                        */
-  --c-surface-muted: 244 244 240; /* inset wells, table headers      */
-  --c-surface-raised: 255 255 255; /* popovers, menus, sheets         */
+  --c-loader-navy: var(--c-brand-midnight-navy);
+  --c-loader-white: var(--c-brand-soft-white);
+  --c-loader-steel: var(--c-brand-steel-blue);
+  --c-paper: var(--c-brand-warm-ivory);
+  --c-surface: var(--c-brand-soft-white);
+  --c-surface-muted: 244 245 247;
+  --c-surface-raised: var(--c-brand-soft-white);
 
-  /* --- Ink --------------------------------------------------------------
-     ink-soft and ink-faint are slate/steel cooled toward the brand, then
-     darkened until each clears WCAG AA on --c-paper (5.29:1 and 3.81:1).
-     Raw #607D94 / #71879B measure 4.02:1 and 3.47:1 and fail for body and
-     secondary label text. */
-  --c-ink: 16 19 26; /* Deep Ink  — primary text              */
-  --c-ink-soft: 79 106 126; /* secondary / body            */
-  --c-ink-faint: 107 128 147; /* labels, axis, metadata      */
+  /* Vibrant Intelligence palette. */
+  --c-ink: var(--c-brand-deep-ink);
+  --c-ink-soft: 78 93 109;
+  --c-ink-faint: 84 100 116;
 
   /* --- Hairlines --------------------------------------------------------
      Steel at full strength (#71879B) is a 3.47:1 border, far too loud for
      the ~74 `border-line` surfaces in the app. These are steel mixed into
      warm white so structure whispers. */
-  --c-line: 217 223 228;
-  --c-line-soft: 231 235 238;
+  --c-line: 222 227 232;
+  --c-line-soft: 237 239 242;
 
-  /* --- Signal: the Deep Navy ramp ---------------------------------------
-     500 is the brand navy used as a solid fill behind --c-on-signal text. */
-  --c-signal-50: 238 241 244;
-  --c-signal-100: 220 227 233;
-  --c-signal-300: 169 184 198;
-  --c-signal-400: 126 147 167; /* Steel Blue                       */
-  --c-signal-500: 16 28 44; /* Deep Navy  — primary fill      */
-  --c-signal-600: 27 43 62;
-  --c-signal-700: 38 59 81;
-  --c-signal-900: 10 18 28;
+  /* Vibrant Intelligence palette. */
+  --c-signal-50: 234 245 245;
+  --c-signal-100: 219 239 238;
+  --c-signal-300: 140 202 199;
+  --c-signal-400: var(--c-brand-steel-blue);
+  --c-signal-500: var(--c-brand-electric-teal);
+  --c-signal-600: 48 167 168;
+  --c-signal-700: 42 143 142;
+  --c-signal-900: var(--c-brand-midnight-navy);
 
   /* Foreground for text/icons sitting on a signal-500/600/700 fill.
      Tracks the theme so buttons and avatars stay legible in both. */
-  --c-on-signal: 255 255 255;
+  --c-on-signal: var(--c-brand-midnight-navy);
 
-  /* --- Status ramp -------------------------------------------------------
-     Intentionally independent of the brand palette: a red number must never
-     read as "a RIVA colour", it must read as a problem. These are the only
-     place rose / amber / moss are allowed to appear. */
-  --c-amber-100: 247 235 211;
-  --c-amber-500: 198 138 46;
-  --c-amber-700: 150 106 34;
+  /* Vibrant Intelligence palette. */
+  --c-amber-100: 251 245 234;
+  --c-amber-500: var(--c-brand-luminous-gold);
+  --c-amber-700: 126 108 75;
 
-  --c-rose-100: 245 225 222;
-  --c-rose-500: 181 67 58;
-  --c-rose-700: 143 51 44;
+  --c-rose-100: 255 235 235;
+  --c-rose-500: var(--c-brand-vibrant-coral);
+  --c-rose-700: 166 35 58;
 
-  --c-moss-100: 222 238 226;
-  --c-moss-500: 62 154 109;
-  --c-moss-700: 46 119 82;
+  --c-moss-100: 224 250 237;
+  --c-moss-500: var(--c-brand-vibrant-emerald);
+  --c-moss-700: 12 112 74;
 
   /* --- Chart palette -----------------------------------------------------
-     5 colours chosen from RIVA semantic tones so they work naturally
-     against both light and dark surfaces. `recharts` renders raw SVG
-     attributes and cannot resolve CSS custom properties, so
-     `components/reports/chartColors.ts` mirrors these as hex. Keep in sync. */
-  --c-chart-1: 16 28 44; /* signal-500 Deep Navy */
-  --c-chart-2: 62 154 109; /* moss-500            */
-  --c-chart-3: 126 147 167; /* signal-400 Slate   */
-  --c-chart-4: 198 138 46; /* amber-500           */
-  --c-chart-5: 181 67 58; /* rose-500            */
+     Five semantic series shared by both themes and SVG visualizations. */
+  --c-chart-1: var(--c-brand-vibrant-emerald);
+  --c-chart-2: var(--c-brand-electric-teal);
+  --c-chart-3: var(--c-brand-slate-blue);
+  --c-chart-4: var(--c-brand-luminous-gold);
+  --c-chart-5: var(--c-brand-vibrant-coral);
 
   --c-scrollbar: 201 209 214;
-  --c-receipt-punch: 247 247 243; /* receipt tear punch = page colour */
+  --c-receipt-punch: var(--c-brand-warm-ivory);
 
   /* ==========================================================================
      2. SEMANTIC LAYER
@@ -108,77 +123,73 @@
      Contract for this layer:
        1. Every token is an RGB triplet so Tailwind can apply alpha.
        2. Every :root token has a `.dark` counterpart with the SAME name.
-       3. Values stay literal (no var() inside rgb()) so one lookup always
-          tells you the real rendered value.
+       3. Use immutable brand aliases for solid fills and derived tones for contrast.
        4. This layer never redefines the foundation tokens above.
      ====================================================================== */
 
   /* --- Surfaces, by elevation ------------------------------------------
      0 sunken < 1 paper < 2 surface < 3 muted < 4 raised < 5 overlay */
-  --c-bg: 247 247 243;
-  --c-surface-1: 255 255 255;
-  --c-surface-2: 244 244 240;
-  --c-surface-3: 255 255 255;
-  --c-surface-sunken: 242 242 237;
-  --c-overlay-scrim: 16 19 26;
+  --c-bg: var(--c-brand-warm-ivory);
+  --c-surface-1: var(--c-brand-soft-white);
+  --c-surface-2: 244 245 247;
+  --c-surface-3: var(--c-brand-soft-white);
+  --c-surface-sunken: 239 240 238;
+  --c-overlay-scrim: var(--c-brand-midnight-navy);
 
   /* --- Text ------------------------------------------------------------ */
-  --c-text: 16 19 26;
-  --c-text-soft: 79 106 126;
-  --c-text-faint: 107 128 147;
-  --c-text-inverse: 255 255 255;
+  --c-text: var(--c-brand-deep-ink);
+  --c-text-soft: 78 93 109;
+  --c-text-faint: 84 100 116;
+  --c-text-inverse: var(--c-brand-soft-white);
 
   /* --- Border / separator ---------------------------------------------- */
-  --c-border: 217 223 228;
-  --c-border-subtle: 231 235 238;
-  --c-border-strong: 169 184 198;
+  --c-border: 222 227 232;
+  --c-border-subtle: 237 239 242;
+  --c-border-strong: 158 173 187;
 
   /* --- Primary action --------------------------------------------------- */
-  --c-primary: 16 28 44; /* deep navy fill          */
-  --c-primary-hover: 27 43 62;
-  --c-primary-active: 38 59 81;
-  --c-primary-fg: 255 255 255; /* text/icon on a primary fill */
-  --c-primary-soft: 238 241 244; /* selected row / active nav   */
-  --c-primary-soft-fg: 27 43 62;
-  --c-ring: 16 28 44; /* focus-visible outline      */
+  --c-primary: var(--c-brand-electric-teal);
+  --c-primary-hover: 48 167 168;
+  --c-primary-active: 42 143 142;
+  --c-primary-fg: var(--c-brand-midnight-navy);
+  --c-primary-soft: 218 244 240;
+  --c-primary-soft-fg: 36 109 109;
+  --c-ring: var(--c-brand-electric-blue);
 
-  /* --- Accent -----------------------------------------------------------
-     RIVA has exactly ONE accent and it is the brand navy. "Accent" means
-     emphasis on a neutral surface (a selected chip, an active rail), never a
-     second brand colour. */
-  --c-accent: 238 241 244;
-  --c-accent-fg: 16 28 44;
+  /* Vibrant Intelligence palette. */
+  --c-accent: 218 244 240;
+  --c-accent-fg: 36 109 109;
 
   /* --- Sidebar navigation -----------------------------------------------
      Sidebar active/selected state uses a solid surface treatment inspired by
      the liquid-glass reference: elevated, crisp background with visible border.
      This creates clear visual hierarchy without dots or heavy decoration. */
-  --c-sidebar: 255 255 255; /* sidebar surface itself           */
-  --c-sidebar-foreground: 16 19 26; /* default nav text                 */
-  --c-sidebar-accent: 255 255 255; /* active nav item background       */
-  --c-sidebar-accent-foreground: 16 28 44; /* active nav text (deep navy)      */
-  --c-sidebar-border: 217 223 228; /* subtle structural line           */
+  --c-sidebar: var(--c-brand-soft-white);
+  --c-sidebar-foreground: var(--c-brand-deep-ink);
+  --c-sidebar-accent: 218 244 240;
+  --c-sidebar-accent-foreground: 36 109 109;
+  --c-sidebar-border: 222 227 232;
 
   /* --- Status ----------------------------------------------------------- */
-  --c-success: 46 119 82; /* moss-700  — text/icon safe            */
-  --c-success-fill: 62 154 109; /* moss-500  — fills, chart series    */
-  --c-success-surface: 222 238 226;
-  --c-success-fg: 255 255 255;
+  --c-success: 12 112 74;
+  --c-success-fill: var(--c-brand-vibrant-emerald);
+  --c-success-surface: 224 250 237;
+  --c-success-fg: var(--c-brand-midnight-navy);
 
-  --c-warning: 150 106 34; /* amber-700                             */
-  --c-warning-fill: 198 138 46; /* amber-500                             */
-  --c-warning-surface: 247 235 211;
-  --c-warning-fg: 255 255 255;
+  --c-warning: 126 108 75;
+  --c-warning-fill: var(--c-brand-luminous-gold);
+  --c-warning-surface: 251 245 234;
+  --c-warning-fg: var(--c-brand-midnight-navy);
 
-  --c-danger: 143 51 44; /* rose-700                              */
-  --c-danger-fill: 181 67 58; /* rose-500                              */
-  --c-danger-surface: 245 225 222;
-  --c-danger-fg: 255 255 255;
+  --c-danger: 166 35 58;
+  --c-danger-fill: var(--c-brand-vibrant-coral);
+  --c-danger-surface: 255 235 235;
+  --c-danger-fg: var(--c-brand-midnight-navy);
 
-  --c-info: 79 106 126; /* slate, cooled from ink-soft            */
-  --c-info-fill: 113 135 155; /* Steel Blue                            */
-  --c-info-surface: 238 241 244;
-  --c-info-fg: 255 255 255;
+  --c-info: 39 82 176;
+  --c-info-fill: var(--c-brand-electric-blue);
+  --c-info-surface: 231 239 255;
+  --c-info-fg: var(--c-brand-midnight-navy);
 
   /* --- Financial semantics ---------------------------------------------
      Financial colour is meaning, not decoration.
@@ -187,57 +198,42 @@
        fin-negative  the business lost     (loss, cash out, overdue)
        fin-caution   attention needed      (budget pressure, low runway)
        fin-neutral   simply a number       (no change / not applicable)
-       fin-cash      cash and equivalents  (stays brand-neutral: navy/white)
+       fin-cash      cash flow and equivalents (teal)
 
      Sign alone must never decide colour. A rising expense is bad news, which
      is exactly why `StatCard` exposes `invertTrendColor`. Use these tokens —
      never moss/rose directly — in any surface that reports money. */
-  --c-fin-positive: 46 119 82;
-  --c-fin-positive-fill: 62 154 109;
-  --c-fin-positive-surface: 222 238 226;
-  --c-fin-negative: 143 51 44;
-  --c-fin-negative-fill: 181 67 58;
-  --c-fin-negative-surface: 245 225 222;
-  --c-fin-caution: 150 106 34;
-  --c-fin-caution-fill: 198 138 46;
-  --c-fin-caution-surface: 247 235 211;
-  --c-fin-neutral: 79 106 126;
-  --c-fin-revenue: 46 119 82; /* semantic alias: revenue series/line */
-  --c-fin-expense: 143 51 44; /* semantic alias: expense series/line */
-  --c-fin-cash: 16 28 44;
-  --c-fin-debt: 150 106 34; /* debt is caution, not danger, until late */
+  --c-fin-positive: 12 112 74;
+  --c-fin-positive-fill: var(--c-brand-vibrant-emerald);
+  --c-fin-positive-surface: 224 250 237;
+  --c-fin-negative: 166 35 58;
+  --c-fin-negative-fill: var(--c-brand-vibrant-coral);
+  --c-fin-negative-surface: 255 235 235;
+  --c-fin-caution: 133 114 79;
+  --c-fin-caution-fill: var(--c-brand-luminous-gold);
+  --c-fin-caution-surface: 251 246 237;
+  --c-fin-neutral: 78 93 109;
+  --c-fin-revenue: 12 112 74;
+  --c-fin-expense: 166 35 58;
+  --c-fin-cash: 32 95 96;
+  --c-fin-debt: 133 114 79;
 
-  /* --- RIVA Advisor / AI ------------------------------------------------
-     RIVA Advisor is not a gradient-wearing chatbot; it is the product's own
-     voice. Its chrome is therefore the brand navy (signal), and it borrows
-     the status ramp only to RANK severity:
+  /* Vibrant Intelligence palette. */
+  --c-advisor-insight: 34 105 118;
+  --c-advisor-insight-surface: 224 248 251;
+  --c-advisor-insight-fg: var(--c-brand-midnight-navy);
 
-       insight         RIVA stating something, informational
-       recommendation  RIVA asking you to do something, positive
-       forecast        projected / uncertain — deliberately the most neutral
-       risk            needs attention
-       critical        act now
+  --c-advisor-recommendation: 30 86 87;
+  --c-advisor-recommendation-surface: 228 242 242;
 
-     A forecast must never look as certain as a fact, so `--c-advisor-forecast`
-     is the coolest of the five AND forecast series are additionally drawn with
-     a dashed stroke in charts. Never give Advisor a purple, cyan or "AI
-     gradient" hue — that is the single fastest way to make RIVA look like a
-     generic AI product. */
-  --c-advisor-insight: 16 28 44;
-  --c-advisor-insight-surface: 238 241 244;
-  --c-advisor-insight-fg: 255 255 255;
+  --c-advisor-forecast: 54 70 85;
+  --c-advisor-forecast-surface: 234 238 241;
 
-  --c-advisor-recommendation: 46 119 82;
-  --c-advisor-recommendation-surface: 222 238 226;
+  --c-advisor-risk: 118 102 73;
+  --c-advisor-risk-surface: 252 247 238;
 
-  --c-advisor-forecast: 126 147 167;
-  --c-advisor-forecast-surface: 238 241 244;
-
-  --c-advisor-risk: 150 106 34;
-  --c-advisor-risk-surface: 247 235 211;
-
-  --c-advisor-critical: 143 51 44;
-  --c-advisor-critical-surface: 245 225 222;
+  --c-advisor-critical: 166 35 58;
+  --c-advisor-critical-surface: 255 235 235;
 
   /* ==========================================================================
      3. NON-COLOUR TOKENS
@@ -311,9 +307,9 @@
   /* --- Liquid Glass background gradients ---------------------------------
      Dark atmospheric gradients for the auth screen background. These create
      depth behind the glass panel. */
-  --liquid-bg-dark-1: 10 14 26;    /* #0a0e1a */
-  --liquid-bg-dark-2: 26 31 46;    /* #1a1f2e */
-  --liquid-bg-dark-3: 15 20 25;    /* #0f1419 */
+  --liquid-bg-dark-1: var(--c-brand-midnight-navy);    /* #0a0e1a */
+  --liquid-bg-dark-2: var(--c-brand-deep-navy);    /* #1a1f2e */
+  --liquid-bg-dark-3: var(--c-brand-midnight-navy);    /* #0f1419 */
 
   /* --- Radius ------------------------------------------------------------
      Restrained on purpose. Financial UI reads as trustworthy when its
@@ -345,17 +341,24 @@
   --touch-min: 44px; /* iOS HIG minimum tap target      */
 
   /* --- Motion -------------------------------------------------------------
-     Short and physical. This is an accounting app, not a marketing site;
-     anything past 320ms reads as sluggish on a phone. Mirrored in TypeScript
-     at `lib/motion/tokens.ts` (DURATION / EASE_OUT) — keep the two in sync. */
-  --dur-fast: 120ms;
-  --dur-base: 180ms;
-  --dur-moderate: 240ms;
-  --dur-slow: 320ms;
+     Quick feedback, controlled entrances and perceptible data reveals.
+     Mirrored in design-system/motion.ts — keep the two in sync. */
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-moderate: 360ms;
+  --dur-slow: 460ms;
+  --dur-entrance: 420ms;
+  --dur-reveal: 700ms;
+  --dur-chart: 800ms;
+  --dur-bar-chart: 600ms;
+  --dur-donut-chart: 680ms;
+  --dur-chart-point: 200ms;
+  --dur-stagger: 50ms;
   /* Identity animation runs only while actual loading is pending. */
   --dur-logo-trace: 780ms;
   --dur-logo-sweep: 2800ms;
   --ease-riva: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-reveal: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* --- Layout -------------------------------------------------------------- */
@@ -374,144 +377,163 @@
    the same direction it does in light mode. Every foundation token and every
    semantic token above MUST have a counterpart here with the same name. */
 .dark {
-  --c-loader-navy: 16 28 44;
-  --c-loader-white: 255 255 255;
-  --c-loader-steel: 126 147 167;
+
+  --c-warm-white: var(--c-brand-warm-ivory);
+  --c-secondary-action-fg: var(--c-brand-midnight-navy);
+  --c-secondary-action: var(--c-brand-electric-blue);
+  --c-advisor-critical-fill: var(--c-brand-vibrant-coral);
+  --c-advisor-risk-fill: var(--c-brand-luminous-gold);
+  --c-advisor-forecast-fill: var(--c-brand-slate-blue);
+  --c-advisor-recommendation-fill: var(--c-brand-electric-teal);
+  --c-advisor-insight-fill: var(--c-brand-bright-cyan);
+  --c-fin-health-surface: 14 53 62;
+  --c-fin-health-fill: var(--c-brand-electric-teal);
+  --c-fin-health: 130 197 194;
+  --c-fin-savings-surface: 46 51 55;
+  --c-fin-savings-fill: var(--c-brand-luminous-gold);
+  --c-fin-savings: 239 217 176;
+  --c-fin-cash-surface: 14 53 62;
+  --c-fin-cash-fill: var(--c-brand-electric-teal);
+  --c-fin-expense-surface: 66 39 52;
+  --c-fin-expense-fill: var(--c-brand-vibrant-coral);
+  --c-fin-revenue-surface: 15 60 49;
+  --c-fin-revenue-fill: var(--c-brand-vibrant-emerald);
+  --c-loader-navy: var(--c-brand-midnight-navy);
+  --c-loader-white: var(--c-brand-soft-white);
+  --c-loader-steel: var(--c-brand-steel-blue);
   color-scheme: dark;
 
-  --c-paper: 16 19 26; /* Deep Ink — page */
-  --c-surface: 16 28 44; /* Deep Navy — cards step UP */
-  --c-surface-muted: 24 36 51;
-  --c-surface-raised: 31 43 58;
+  --c-paper: var(--c-brand-midnight-navy);
+  --c-surface: var(--c-brand-deep-navy);
+  --c-surface-muted: 24 37 53;
+  --c-surface-raised: 30 43 60;
 
   /* Warm White / Steel typography. `soft` must stay brighter than `faint`;
      getting that backwards inverts the entire emphasis ramp. */
-  --c-ink: 247 247 243;
-  --c-ink-soft: 169 188 204;
-  --c-ink-faint: 129 149 166;
+  --c-ink: var(--c-brand-soft-white);
+  --c-ink-soft: 164 178 191;
+  --c-ink-faint: 144 161 177;
 
   /* Sidebar navigation in dark mode */
-  --c-sidebar: 16 28 44;
-  --c-sidebar-foreground: 247 247 243;
-  --c-sidebar-accent: 247 247 243;
-  --c-sidebar-accent-foreground: 16 19 26;
-  --c-sidebar-border: 41 54 70;
+  --c-sidebar: var(--c-brand-deep-navy);
+  --c-sidebar-foreground: var(--c-brand-soft-white);
+  --c-sidebar-accent: 18 56 70;
+  --c-sidebar-accent-foreground: 77 173 169;
+  --c-sidebar-border: 38 53 70;
 
   /* Steel mixed into navy. Full steel is *lighter* than the card surface
      here, so every bordered card would read as a glowing outline. */
-  --c-line: 41 54 70;
-  --c-line-soft: 31 43 58;
+  --c-line: 38 53 70;
+  --c-line-soft: 29 42 58;
 
-  /* Warm White becomes the primary dark-mode action. --c-on-signal flips to
-     Deep Ink so `bg-signal-500` + on-signal text keeps ~17:1 instead of the
-     1.07:1 that white-on-warm-white produces. */
-  --c-signal-50: 27 40 57;
-  --c-signal-100: 38 54 74;
-  --c-signal-300: 95 120 137;
-  --c-signal-400: 126 151 173;
-  --c-signal-500: 247 247 243;
-  --c-signal-600: 228 230 225;
-  --c-signal-700: 207 212 208;
-  --c-signal-900: 247 247 243;
+  /* Vibrant Intelligence palette. */
+  --c-signal-50: 19 41 55;
+  --c-signal-100: 21 50 63;
+  --c-signal-300: 32 100 104;
+  --c-signal-400: var(--c-brand-steel-blue);
+  --c-signal-500: var(--c-brand-electric-teal);
+  --c-signal-600: 48 167 168;
+  --c-signal-700: 42 143 142;
+  --c-signal-900: var(--c-brand-midnight-navy);
 
-  --c-on-signal: 16 19 26;
+  --c-on-signal: var(--c-brand-midnight-navy);
 
-  --c-amber-100: 58 47 24;
-  --c-amber-500: 217 160 76;
-  --c-amber-700: 235 191 122;
+  --c-amber-100: 50 54 57;
+  --c-amber-500: var(--c-brand-luminous-gold);
+  --c-amber-700: 241 221 184;
 
-  --c-rose-100: 56 30 28;
-  --c-rose-500: 214 100 90;
-  --c-rose-700: 232 140 131;
+  --c-rose-100: 66 39 52;
+  --c-rose-500: var(--c-brand-vibrant-coral);
+  --c-rose-700: 255 138 146;
 
-  --c-moss-100: 24 45 33;
-  --c-moss-500: 88 181 133;
-  --c-moss-700: 133 202 165;
+  --c-moss-100: 15 60 49;
+  --c-moss-500: var(--c-brand-vibrant-emerald);
+  --c-moss-700: 92 228 165;
 
-  /* Same mapping as light, one step brighter for dark backgrounds. */
-  --c-chart-1: 247 247 243;
-  --c-chart-2: 88 181 133;
-  --c-chart-3: 126 151 173;
-  --c-chart-4: 217 160 76;
-  --c-chart-5: 214 100 90;
+  /* Vibrant Intelligence palette. */
+  --c-chart-1: var(--c-brand-vibrant-emerald);
+  --c-chart-2: var(--c-brand-electric-teal);
+  --c-chart-3: var(--c-brand-slate-blue);
+  --c-chart-4: var(--c-brand-luminous-gold);
+  --c-chart-5: var(--c-brand-vibrant-coral);
 
   --c-scrollbar: 54 70 89;
-  --c-receipt-punch: 16 19 26;
+  --c-receipt-punch: var(--c-brand-midnight-navy);
 
   /* --- Semantic layer, dark --------------------------------------------- */
-  --c-bg: 16 19 26;
-  --c-surface-1: 16 28 44;
-  --c-surface-2: 24 36 51;
-  --c-surface-3: 31 43 58;
-  --c-surface-sunken: 12 14 19;
-  --c-overlay-scrim: 0 0 0;
+  --c-bg: var(--c-brand-midnight-navy);
+  --c-surface-1: var(--c-brand-deep-navy);
+  --c-surface-2: 24 37 53;
+  --c-surface-3: 30 43 60;
+  --c-surface-sunken: 13 28 45;
+  --c-overlay-scrim: var(--c-brand-midnight-navy);
 
-  --c-text: 247 247 243;
-  --c-text-soft: 169 188 204;
-  --c-text-faint: 129 149 166;
-  --c-text-inverse: 16 19 26;
+  --c-text: var(--c-brand-soft-white);
+  --c-text-soft: 164 178 191;
+  --c-text-faint: 144 161 177;
+  --c-text-inverse: var(--c-brand-deep-ink);
 
-  --c-border: 41 54 70;
-  --c-border-subtle: 31 43 58;
-  --c-border-strong: 95 120 137;
+  --c-border: 38 53 70;
+  --c-border-subtle: 29 42 58;
+  --c-border-strong: 82 101 119;
 
-  --c-primary: 247 247 243;
-  --c-primary-hover: 228 230 225;
-  --c-primary-active: 207 212 208;
-  --c-primary-fg: 16 19 26;
-  --c-primary-soft: 27 40 57;
-  --c-primary-soft-fg: 169 188 204;
-  --c-ring: 247 247 243;
+  --c-primary: var(--c-brand-electric-teal);
+  --c-primary-hover: 48 167 168;
+  --c-primary-active: 42 143 142;
+  --c-primary-fg: var(--c-brand-midnight-navy);
+  --c-primary-soft: 18 56 70;
+  --c-primary-soft-fg: 77 173 169;
+  --c-ring: var(--c-brand-electric-blue);
 
-  --c-accent: 27 40 57;
-  --c-accent-fg: 247 247 243;
+  --c-accent: 18 56 70;
+  --c-accent-fg: 77 173 169;
 
-  --c-success: 133 202 165;
-  --c-success-fill: 88 181 133;
-  --c-success-surface: 24 45 33;
-  --c-success-fg: 16 19 26;
+  --c-success: 92 228 165;
+  --c-success-fill: var(--c-brand-vibrant-emerald);
+  --c-success-surface: 15 60 49;
+  --c-success-fg: var(--c-brand-midnight-navy);
 
-  --c-warning: 235 191 122;
-  --c-warning-fill: 217 160 76;
-  --c-warning-surface: 58 47 24;
-  --c-warning-fg: 16 19 26;
+  --c-warning: 241 221 184;
+  --c-warning-fill: var(--c-brand-luminous-gold);
+  --c-warning-surface: 50 54 57;
+  --c-warning-fg: var(--c-brand-midnight-navy);
 
-  --c-danger: 232 140 131;
-  --c-danger-fill: 214 100 90;
-  --c-danger-surface: 56 30 28;
-  --c-danger-fg: 16 19 26;
+  --c-danger: 255 138 146;
+  --c-danger-fill: var(--c-brand-vibrant-coral);
+  --c-danger-surface: 66 39 52;
+  --c-danger-fg: var(--c-brand-midnight-navy);
 
-  --c-info: 169 188 204;
-  --c-info-fill: 126 151 173;
-  --c-info-surface: 27 40 57;
-  --c-info-fg: 16 19 26;
+  --c-info: 153 188 255;
+  --c-info-fill: var(--c-brand-electric-blue);
+  --c-info-surface: 28 50 86;
+  --c-info-fg: var(--c-brand-midnight-navy);
 
-  --c-fin-positive: 133 202 165;
-  --c-fin-positive-fill: 88 181 133;
-  --c-fin-positive-surface: 24 45 33;
-  --c-fin-negative: 232 140 131;
-  --c-fin-negative-fill: 214 100 90;
-  --c-fin-negative-surface: 56 30 28;
-  --c-fin-caution: 235 191 122;
-  --c-fin-caution-fill: 217 160 76;
-  --c-fin-caution-surface: 58 47 24;
-  --c-fin-neutral: 169 188 204;
-  --c-fin-revenue: 133 202 165;
-  --c-fin-expense: 232 140 131;
-  --c-fin-cash: 247 247 243;
-  --c-fin-debt: 235 191 122;
+  --c-fin-positive: 92 228 165;
+  --c-fin-positive-fill: var(--c-brand-vibrant-emerald);
+  --c-fin-positive-surface: 15 60 49;
+  --c-fin-negative: 255 138 146;
+  --c-fin-negative-fill: var(--c-brand-vibrant-coral);
+  --c-fin-negative-surface: 66 39 52;
+  --c-fin-caution: 239 217 176;
+  --c-fin-caution-fill: var(--c-brand-luminous-gold);
+  --c-fin-caution-surface: 46 51 55;
+  --c-fin-neutral: 164 178 191;
+  --c-fin-revenue: 92 228 165;
+  --c-fin-expense: 255 138 146;
+  --c-fin-cash: 130 197 194;
+  --c-fin-debt: 239 217 176;
 
-  --c-advisor-insight: 247 247 243;
-  --c-advisor-insight-surface: 27 40 57;
-  --c-advisor-insight-fg: 16 19 26;
-  --c-advisor-recommendation: 133 202 165;
-  --c-advisor-recommendation-surface: 24 45 33;
-  --c-advisor-forecast: 126 151 173;
-  --c-advisor-forecast-surface: 27 40 57;
-  --c-advisor-risk: 235 191 122;
-  --c-advisor-risk-surface: 58 47 24;
-  --c-advisor-critical: 232 140 131;
-  --c-advisor-critical-surface: 56 30 28;
+  --c-advisor-insight: 126 219 231;
+  --c-advisor-insight-surface: 15 51 71;
+  --c-advisor-insight-fg: var(--c-brand-midnight-navy);
+  --c-advisor-recommendation: 121 193 190;
+  --c-advisor-recommendation-surface: 20 45 58;
+  --c-advisor-forecast: 153 172 187;
+  --c-advisor-forecast-surface: 26 41 58;
+  --c-advisor-risk: 238 215 171;
+  --c-advisor-risk-surface: 44 49 54;
+  --c-advisor-critical: 255 138 146;
+  --c-advisor-critical-surface: 66 39 52;
 
   /* Shadows get deeper and cooler: with no paper to separate from, the
      shadow alone has to do the work. */
@@ -557,7 +579,7 @@
     inset 0 -10px 20px rgba(247, 247, 243, 0.02);
 
   /* Liquid Glass background gradients (same in both themes) */
-  --liquid-bg-dark-1: 10 14 26;
-  --liquid-bg-dark-2: 26 31 46;
-  --liquid-bg-dark-3: 15 20 25;
+  --liquid-bg-dark-1: var(--c-brand-midnight-navy);
+  --liquid-bg-dark-2: var(--c-brand-deep-navy);
+  --liquid-bg-dark-3: var(--c-brand-midnight-navy);
 }

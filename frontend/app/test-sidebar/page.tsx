@@ -1,5 +1,6 @@
 "use client";
 
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
@@ -8,7 +9,6 @@ import {
   Receipt,
   TrendingUp,
   FileText,
-  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SPRING_SNAPPY } from "@/lib/motion/tokens";
@@ -23,7 +23,7 @@ const testNavItems = [
   { href: "/test-sidebar/transactions", label: "Transactions", icon: Receipt },
   { href: "/test-sidebar/reports", label: "Reports", icon: FileText },
   { href: "/test-sidebar/analytics", label: "Analytics", icon: TrendingUp },
-  { href: "/test-sidebar/assistant", label: "Assistant", icon: Sparkles },
+  { href: "/test-sidebar/assistant", label: "RIVA AI", icon: RivaAiIcon },
 ];
 
 function TestNavLink({ item }: { item: typeof testNavItems[number] }) {

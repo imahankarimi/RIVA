@@ -1,8 +1,9 @@
 "use client";
 
-import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 import { motion } from "framer-motion";
-import { AlertCircle, CheckCircle2, Download, Sparkle, User } from "lucide-react";
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
+import { AlertCircle, CheckCircle2, Download, User } from "lucide-react";
 import { downloadReportExport } from "@/lib/api/chat";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/glisse";
@@ -27,7 +28,7 @@ export function ChatMessage({ latest, message, onConfirm, onCancel, onChoice, is
     <motion.div
       initial={latest ? { opacity: 0, y: 6 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: DURATION.base, ease: EASE_OUT }}
+      transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
       className="group relative flex gap-3 px-3 py-4 sm:gap-4 sm:px-4 sm:py-6"
     >
       {/* Avatar */}
@@ -37,18 +38,18 @@ export function ChatMessage({ latest, message, onConfirm, onCancel, onChoice, is
             "flex h-7 w-7 items-center justify-center rounded-full sm:h-8 sm:w-8",
             isUser
               ? "bg-primary text-primary-foreground shadow-subtle"
-              : "bg-signal-500 text-onSignal shadow-sm"
+              : "bg-midnight-navy text-bright-cyan shadow-sm"
           )}
         >
           {isUser ? (
             <User size={14} strokeWidth={2} className="sm:hidden" />
           ) : (
-            <Sparkle size={14} strokeWidth={2.5} className="sm:hidden" />
+            <RivaAiIcon size={18} className="sm:hidden" />
           )}
           {isUser ? (
             <User size={16} strokeWidth={2} className="hidden sm:block" />
           ) : (
-            <Sparkle size={16} strokeWidth={2.5} className="hidden sm:block" />
+            <RivaAiIcon size={20} className="hidden sm:block" />
           )}
         </div>
       </div>
@@ -105,7 +106,7 @@ export function ChatMessage({ latest, message, onConfirm, onCancel, onChoice, is
           )}
 
           {message.kind === "success" && (
-            <div className="flex items-start gap-2 rounded-lg border border-moss-200 bg-moss-50 px-3 py-2.5 text-[13px] leading-relaxed text-moss-800 dark:border-moss-800 dark:bg-moss-950/40 dark:text-moss-200 sm:gap-2.5 sm:px-4 sm:py-3 sm:text-[14px]">
+            <div className="flex items-start gap-2 rounded-lg border border-success/30 bg-success-surface px-3 py-2.5 text-[13px] leading-relaxed text-success sm:gap-2.5 sm:px-4 sm:py-3 sm:text-[14px]">
               <CheckCircle2 size={16} className="mt-0.5 shrink-0 sm:hidden" strokeWidth={2} />
               <CheckCircle2 size={18} className="mt-0.5 shrink-0 hidden sm:block" strokeWidth={2} />
               <span>{message.text}</span>
@@ -113,7 +114,7 @@ export function ChatMessage({ latest, message, onConfirm, onCancel, onChoice, is
           )}
 
           {message.kind === "error" && (
-            <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-[13px] leading-relaxed text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200 sm:gap-2.5 sm:px-4 sm:py-3 sm:text-[14px]">
+            <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-surface px-3 py-2.5 text-[13px] leading-relaxed text-danger sm:gap-2.5 sm:px-4 sm:py-3 sm:text-[14px]">
               <AlertCircle size={16} className="mt-0.5 shrink-0 sm:hidden" strokeWidth={2} />
               <AlertCircle size={18} className="mt-0.5 shrink-0 hidden sm:block" strokeWidth={2} />
               <span>{message.text}</span>

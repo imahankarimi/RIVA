@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { LogOut, Settings as SettingsIcon, Sparkle, X } from "lucide-react";
+import { LogOut, Settings as SettingsIcon, ScanLine, X } from "lucide-react";
 import { SidebarNavLinks } from "./SidebarNavLinks";
 import { QuickActions } from "./QuickActions";
 import { useSidebar } from "./SidebarContext";
@@ -53,7 +53,7 @@ export function MobileNavDrawer() {
             <div className="flex h-16 shrink-0 items-center justify-between px-4">
               <div className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-md bg-signal-500 text-onSignal">
-                  <Sparkle size={16} strokeWidth={2.5} />
+                  <ScanLine size={16} strokeWidth={2.5} />
                 </div>
                 <span className="font-display text-[15px] font-bold tracking-tight text-ink">
                   {t("common.productName")}

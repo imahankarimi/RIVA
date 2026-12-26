@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -20,8 +22,6 @@ import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { ImportExportModal } from "@/components/settings/ImportExportModal";
 import { useAddIncome } from "@/components/transactions/AddIncomeContext";
 import { formatCurrency } from "@/lib/currency";
-
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 export default function CashPage() {
   const { t, locale } = useI18n();
@@ -93,7 +93,7 @@ export default function CashPage() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
               className="group relative overflow-hidden rounded-[20px] bg-gradient-to-br from-surface to-surface/80 p-5 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 transition-all hover:shadow-[0_4px_12px_rgba(16,28,44,0.08)] sm:p-6"
             >
               {/* Subtle gradient overlay */}
@@ -121,7 +121,7 @@ export default function CashPage() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: 0.04, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.04, ease: EASE_REVEAL }}
               className="group relative overflow-hidden rounded-[20px] bg-gradient-to-br from-surface to-surface/80 p-5 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 transition-all hover:shadow-[0_4px_12px_rgba(16,28,44,0.08)] sm:p-6"
             >
               <div
@@ -148,7 +148,7 @@ export default function CashPage() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: 0.08, ease: EASE_OUT }}
+              transition={{ duration: DURATION.entrance, delay: 0.08, ease: EASE_REVEAL }}
               className="group relative overflow-hidden rounded-[20px] bg-gradient-to-br from-surface to-surface/80 p-5 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 transition-all hover:shadow-[0_4px_12px_rgba(16,28,44,0.08)] sm:p-6"
             >
               <div
@@ -176,7 +176,7 @@ export default function CashPage() {
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.12, ease: EASE_OUT }}
+            transition={{ duration: DURATION.entrance, delay: 0.12, ease: EASE_REVEAL }}
             className="space-y-3"
           >
             {/* Row 1: Search field — full width */}

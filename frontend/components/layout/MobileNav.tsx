@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, ArrowLeftRight, Sparkles, BookOpen, Settings } from "lucide-react";
 import { GLASS } from "@/components/layout/glass";
 import { MOBILE_NAV } from "./nav-items";
 import { useI18n } from "@/lib/i18n";
@@ -20,7 +19,7 @@ import { cn } from "@/lib/utils";
  *     This is what makes RIVA feel like a native app rather than a desktop
  *     layout squeezed onto a phone.
  *   - It clears the home indicator via `env(safe-area-inset-bottom)`.
- *   - The RIVA Assistant is the centre tab and is rendered as a raised,
+ *   - The RIVA AI is the centre tab and is rendered as a raised,
  *     inverted "hero" — the visual centre of gravity of the bar.
  *   - The wrapper is `pointer-events-none` with pointer events restored on the
  *     pill, so the transparent gutter never blocks scrolling content behind it.
@@ -60,32 +59,29 @@ export function MobileNav() {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "glass-lens group relative flex min-w-[60px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-2.5 py-2 transition-all duration-200",
+                "group relative flex min-w-[60px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-2.5 py-2",
+                !hero && "transition-all duration-200",
                 hero
-                  ? cn(
-                      "scale-[1.07] bg-deep-navy text-warm-white shadow-[0_16px_36px_-16px_rgba(16,28,44,0.8)]",
-                      "dark:bg-warm-white dark:text-deep-ink dark:shadow-[0_12px_28px_-12px_rgba(247,247,243,0.3)]",
-                      "hover:scale-[1.09] active:scale-[1.03]"
-                    )
+                  ? "riva-ai-nav riva-ai-mobile-hero scale-[1.07]"
                   : active
                     ? cn(
-                        "bg-white/80 text-deep-ink shadow-sm dark:bg-white/15 dark:text-warm-white",
+                        "glass-lens bg-white/80 text-deep-ink shadow-sm dark:bg-white/15 dark:text-warm-white",
                         "hover:bg-white/90 dark:hover:bg-white/20 active:bg-white/70 dark:active:bg-white/10"
                       )
                     : cn(
-                        "text-deep-ink/60 hover:bg-white/50 hover:text-deep-ink dark:text-warm-white/60",
+                        "glass-lens text-deep-ink/60 hover:bg-white/50 hover:text-deep-ink dark:text-warm-white/60",
                         "dark:hover:bg-white/15 dark:hover:text-warm-white active:bg-white/40 dark:active:bg-white/10"
                       )
               )}
             >
               <span className="relative flex h-5 w-5 items-center justify-center">
-                <Icon size={18} strokeWidth={hero ? 2.2 : 2} />
+                <Icon size={hero ? 20 : 18} strokeWidth={hero ? 2.2 : 2} />
               </span>
               <span
                 className={cn(
                   "relative text-[9.5px] font-semibold tracking-tight",
                   hero
-                    ? "text-warm-white dark:text-deep-ink"
+                    ? "text-inherit"
                     : active
                       ? "text-deep-ink dark:text-warm-white"
                       : "text-deep-ink/60 dark:text-warm-white/60"

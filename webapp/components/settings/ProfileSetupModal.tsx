@@ -1,18 +1,19 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Sparkle } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ScanLine } from "lucide-react";
 import { Button } from "@/components/glisse";
 import { Input } from "@/components/glisse";
 import { Label } from "@/components/ui/Label";
 import { Alert } from "@/components/ui/Alert";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/app/providers";
-import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 export function ProfileSetupModal() {
   const { t } = useI18n();
+  const reduced = useReducedMotion();
   const { needsProfileSetup, updateProfile } = useAuth();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -41,7 +42,7 @@ export function ProfileSetupModal() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: DURATION.base }}
+            transition={{ duration: reduced ? 0 : DURATION.base }}
             className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]"
             aria-hidden
           />
@@ -51,8 +52,8 @@ export function ProfileSetupModal() {
             aria-label={t("profile.setupTitle")}
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 10 }}
-            transition={{ duration: DURATION.moderate, ease: EASE_OUT }}
+            exit={{ opacity: 0, scale: 0.96, y: 10, transition: { duration: reduced ? 0 : DURATION.base, ease: EASE_REVEAL } }}
+            transition={{ duration: reduced ? 0 : DURATION.slow, ease: EASE_REVEAL }}
             className="relative z-10 w-full max-w-sm overflow-hidden rounded-xl border border-line bg-surface p-6 shadow-raised"
           >
             <motion.div
@@ -61,7 +62,7 @@ export function ProfileSetupModal() {
               transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.05 }}
               className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-signal-500 text-onSignal shadow-raised"
             >
-              <Sparkle size={22} strokeWidth={2.2} />
+              <ScanLine size={22} strokeWidth={2.2} />
             </motion.div>
 
             <h2 className="mt-4 text-center font-display text-[18px] font-bold text-ink">

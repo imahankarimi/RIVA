@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL, EASE_OUT } from "@/lib/motion/tokens";
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Check, X, ArrowRight, ArrowLeft } from "lucide-react";
@@ -30,7 +32,7 @@ export function TransactionCard({ action, status, onConfirm, onCancel, isSubmitt
     <motion.div
       initial={{ opacity: 0, y: 10, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
       className="w-full max-w-[360px] overflow-hidden rounded-xl border border-line bg-surface shadow-card"
     >
       <div className="flex items-start gap-3 p-4 pb-3">
@@ -112,7 +114,7 @@ export function TransactionCard({ action, status, onConfirm, onCancel, isSubmitt
             <motion.p
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: DURATION.moderate, ease: EASE_OUT }}
               className="mt-2 text-[12.5px] font-medium text-moss-700"
             >
               ✓ {t("assistant.successTitle")}

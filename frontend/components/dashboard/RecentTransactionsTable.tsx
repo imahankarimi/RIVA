@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { DURATION, EASE_REVEAL, STAGGER_SECONDS } from "@/lib/motion/tokens";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardAction } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -22,9 +22,9 @@ import type { Transaction } from "@/lib/types";
 
 const CATEGORY_TONES = [
   "bg-signal-100 text-signal-700",
-  "bg-moss-100 text-moss-700",
+  "bg-fin-revenue-surface text-fin-revenue",
   "bg-amber-100 text-amber-700",
-  "bg-rose-100 text-rose-700",
+  "bg-fin-expense-surface text-fin-expense",
 ];
 
 function categoryTone(category: string) {
@@ -73,7 +73,7 @@ export function RecentTransactionsTable({ transactions }: { transactions: Transa
                     key={tx.id} layout="position"
                     initial={{ opacity: 0.65, y: 4 }} animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -3, transition: { duration: DURATION.fast } }}
-                    transition={{ duration: DURATION.base, ease: EASE_OUT, delay: Math.min(i, 3) * 0.025 }}
+                    transition={{ duration: DURATION.moderate, ease: EASE_REVEAL, delay: Math.min(i, 3) * STAGGER_SECONDS }}
                     className="group grid grid-cols-[1fr_140px_110px_120px_32px] items-center gap-4 rounded-lg py-2.5 transition-colors hover:bg-muted/50"
                   >
                     <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export function RecentTransactionsTable({ transactions }: { transactions: Transa
                     <span
                       className={cn(
                         "text-right text-sm font-semibold tabular-nums",
-                        positive ? "text-fin-positive" : "text-fin-negative"
+                        positive ? "text-fin-revenue" : "text-fin-expense"
                       )}
                     >
                       {formatCurrency(tx.amount, tx.currency, locale, { signed: true })}

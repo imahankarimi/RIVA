@@ -54,7 +54,7 @@ export function GoalCard({
               {formatCurrency(current, currency, locale)}
               <span className="text-sm font-normal text-muted-foreground"> / {formatCurrency(target, currency, locale)}</span>
             </p>
-            <Progress value={percent} className="mt-2 h-2" />
+            <Progress value={percent} className="mt-2 h-2 [&>[data-slot=progress-indicator]]:bg-fin-savings-fill" />
             <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
               <span>{formatCurrency(monthly, currency, locale)}/mo</span>
               <span>{t("demo.targetBy")} {deadline}</span>

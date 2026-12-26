@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
@@ -15,7 +15,7 @@ import { useBusiness } from "@/app/providers";
 import { useAccounts } from "@/lib/hooks/useAccounts";
 import { confirmChatAction } from "@/lib/api/chat";
 import { CURRENCY_META } from "@/lib/currency";
-import { DURATION, EASE_OUT, SPRING_SNAPPY } from "@/lib/motion/tokens";
+import { DURATION, SPRING_SNAPPY, EASE_REVEAL } from "@/lib/motion/tokens";
 import type { ChatAction } from "@/lib/types";
 import { TRANSACTIONS_CHANGED_EVENT } from "./AddIncomeContext";
 
@@ -23,6 +23,7 @@ const QUICK_AMOUNTS = [1_000_000, 5_000_000, 10_000_000] as const;
 
 export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved?: () => void }) {
   const { t, locale, dir } = useI18n();
+  const reduced = useReducedMotion();
   const { business } = useBusiness();
   const { accounts } = useAccounts(business?.id ?? null);
 
@@ -197,7 +198,7 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: DURATION.base }}
+            transition={{ duration: reduced ? 0 : DURATION.base }}
             className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]"
             onClick={handleClose}
             aria-hidden
@@ -208,8 +209,8 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
             aria-label={title}
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.98 }}
-            transition={{ duration: DURATION.moderate, ease: EASE_OUT }}
+            exit={{ opacity: 0, y: 24, scale: 0.98, transition: { duration: reduced ? 0 : DURATION.base, ease: EASE_REVEAL } }}
+            transition={{ duration: reduced ? 0 : DURATION.slow, ease: EASE_REVEAL }}
             className="relative z-10 flex max-h-[92vh] w-full max-w-sm flex-col overflow-y-auto rounded-t-2xl border border-line bg-surface shadow-raised sm:rounded-2xl"
           >
             <div className="flex items-center justify-between border-b border-line-soft px-5 py-4">

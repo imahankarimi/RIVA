@@ -1,6 +1,8 @@
 "use client";
 
-import { DURATION } from "@/lib/motion/tokens";
+import { useId } from "react";
+
+import { CHART_DURATION_MS } from "@/lib/motion/tokens";
 import { useReducedMotion } from "framer-motion";
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -20,10 +22,11 @@ import type { BackendCurrency } from "@/lib/currency";
  */
 export function MonthProjection({ budgets, dailySpending, currency }: { budgets: DemoBudget[]; dailySpending: { day: number; amount: number }[]; currency: BackendCurrency }) {
   const reduced = useReducedMotion();
+  const gradientId = useId();
   const { locale, t } = useI18n();
 
   const chartConfig: ChartConfig = {
-    cumulative: { label: t("budgets.spendSoFar"), color: "var(--color-primary)" },
+    cumulative: { label: t("budgets.spendSoFar"), color: "rgb(var(--c-fin-expense-fill))" },
   };
 
   const stats = useMemo(() => {
@@ -79,9 +82,9 @@ export function MonthProjection({ budgets, dailySpending, currency }: { budgets:
         <ChartContainer config={chartConfig} className="h-[140px] w-full">
           <AreaChart data={stats.chartData} margin={{ top: 4, right: 4, bottom: 0, left: -24 }}>
             <defs>
-              <linearGradient id="fillSpend" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.2} />
-                <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="rgb(var(--c-fin-expense-fill))" stopOpacity={0.42} />
+                <stop offset="100%" stopColor="rgb(var(--c-fin-expense-fill))" stopOpacity={0.04} />
               </linearGradient>
             </defs>
             <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={10} tickMargin={4} />
@@ -93,9 +96,9 @@ export function MonthProjection({ budgets, dailySpending, currency }: { budgets:
               tickFormatter={(v: number) => formatNumber(v, locale)}
             />
             <ChartTooltip content={<ChartTooltipContent formatter={(v) => formatCurrency(Number(v), currency, locale)} />} />
-            <ReferenceLine y={stats.totalBudget} stroke="var(--chart-5)" strokeDasharray="4 4" strokeOpacity={0.5} />
-            <Area isAnimationActive={!reduced} animationDuration={DURATION.slow * 1000} dataKey="budget" type="linear" stroke="var(--chart-3)" strokeOpacity={0.25} strokeDasharray="4 4" fill="transparent" dot={false} />
-            <Area isAnimationActive={!reduced} animationDuration={DURATION.slow * 1000} dataKey="cumulative" type="monotone" stroke="var(--color-primary)" strokeWidth={2} fill="url(#fillSpend)" dot={false} />
+            <ReferenceLine y={stats.totalBudget} stroke="rgb(var(--c-fin-expense-fill))" strokeDasharray="4 4" strokeOpacity={0.5} />
+            <Area isAnimationActive={!reduced} animationDuration={CHART_DURATION_MS} dataKey="budget" type="linear" stroke="rgb(var(--c-advisor-forecast-fill))" strokeOpacity={0.25} strokeDasharray="4 4" fill="transparent" dot={false} />
+            <Area isAnimationActive={!reduced} animationDuration={CHART_DURATION_MS} dataKey="cumulative" type="monotone" stroke="rgb(var(--c-fin-expense-fill))" strokeWidth={2} fill={`url(#${gradientId})`} dot={false} />
           </AreaChart>
         </ChartContainer>
       </CardContent>

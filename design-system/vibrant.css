@@ -1,0 +1,43 @@
+/* Expressive financial surfaces share the same semantic fills as the charts. */
+[data-financial-tone="default"] { --financial-accent: var(--c-brand-electric-blue); }
+[data-financial-tone="revenue"], [data-financial-tone="positive"] { --financial-accent: var(--c-fin-revenue-fill); }
+[data-financial-tone="expense"], [data-financial-tone="negative"] { --financial-accent: var(--c-fin-expense-fill); }
+[data-financial-tone="cash"] { --financial-accent: var(--c-fin-cash-fill); }
+[data-financial-tone] {
+  background-image:
+    radial-gradient(ellipse at 98% 0%, rgb(var(--financial-accent) / .20), transparent 76%),
+    linear-gradient(135deg, rgb(var(--c-surface)), rgb(var(--financial-accent) / .065));
+  border-color: rgb(var(--financial-accent) / .35);
+  box-shadow: inset 0 1px 0 rgb(var(--financial-accent) / .22), 0 8px 26px -18px rgb(var(--financial-accent) / .45);
+}
+.dark [data-financial-tone] {
+  background-image:
+    radial-gradient(ellipse at 100% 5%, rgb(var(--financial-accent) / .24), transparent 82%),
+    linear-gradient(140deg, rgb(var(--c-surface)), rgb(var(--financial-accent) / .07));
+}
+[data-visual="cash"], [data-visual="health"] { --visual-accent: var(--c-brand-electric-teal); }
+[data-visual="movement"] { --visual-accent: var(--c-brand-electric-blue); }
+[data-visual="ai"] { --visual-accent: var(--c-brand-bright-cyan); }
+[data-visual] {
+  background-image: radial-gradient(ellipse at 100% 0%, rgb(var(--visual-accent) / .14), transparent 60%);
+  box-shadow: inset 0 1px 0 rgb(var(--visual-accent) / .16), var(--shadow-card);
+}
+.dark [data-visual] {
+  background-image: radial-gradient(ellipse at 100% 0%, rgb(var(--visual-accent) / .18), transparent 65%);
+}
+[data-visual="ai"] {
+  border-color: rgb(var(--c-brand-bright-cyan) / .35);
+}
+.riva-hero-color {
+  color: rgb(var(--c-primary-soft-fg));
+}
+.dark .riva-hero-color {
+  color: rgb(var(--c-brand-bright-cyan));
+}
+
+/* The marketing phone is a fixed dark product preview in either page theme. */
+[data-financial-tone].riva-fixed-preview {
+  background-image: radial-gradient(ellipse at 100% 0%, rgb(var(--financial-accent) / .32), transparent 78%), linear-gradient(140deg, rgb(var(--c-brand-deep-navy)), rgb(var(--financial-accent) / .10));
+}
+[data-visual="expense"] { --visual-accent: var(--c-fin-expense-fill); }
+[data-visual="savings"] { --visual-accent: var(--c-fin-savings-fill); }

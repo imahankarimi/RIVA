@@ -26,8 +26,8 @@ const TYPE_META: Record<Account["type"], { label: string; icon: typeof Wallet; c
   asset: { label: "Asset", icon: Landmark, chip: "bg-signal-500/10 text-signal-600" },
   liability: { label: "Liability", icon: CreditCard, chip: "bg-rose-500/10 text-rose-600" },
   equity: { label: "Equity", icon: PiggyBank, chip: "bg-moss-500/10 text-moss-700" },
-  revenue: { label: "Revenue", icon: TrendingUp, chip: "bg-moss-500/10 text-moss-700" },
-  expense: { label: "Expense", icon: TrendingDown, chip: "bg-amber-500/10 text-amber-700" },
+  revenue: { label: "Revenue", icon: TrendingUp, chip: "bg-fin-revenue-fill/10 text-fin-revenue" },
+  expense: { label: "Expense", icon: TrendingDown, chip: "bg-fin-expense-fill/10 text-fin-expense" },
 };
 
 function cardVisual(i: number) {

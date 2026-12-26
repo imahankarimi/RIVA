@@ -1,8 +1,9 @@
 "use client";
 
-import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 import { motion } from "framer-motion";
-import { AlertCircle, CheckCircle2, Download, Sparkle, User } from "lucide-react";
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
+import { AlertCircle, CheckCircle2, Download, User } from "lucide-react";
 import { downloadReportExport } from "@/lib/api/chat";
 import { cn } from "@/lib/utils";
 import { MarkdownRenderer } from "./MarkdownRenderer";
@@ -26,7 +27,7 @@ export function ChatMessage({ latest, message, onConfirm, onCancel, onChoice, is
     <motion.div
       initial={latest ? { opacity: 0, y: 6 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: DURATION.base, ease: EASE_OUT }}
+      transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
       className="group relative flex gap-4 px-4 py-6 sm:px-6"
     >
       {/* Avatar */}
@@ -36,13 +37,13 @@ export function ChatMessage({ latest, message, onConfirm, onCancel, onChoice, is
             "flex h-8 w-8 items-center justify-center rounded-full",
             isUser
               ? "bg-primary text-primary-foreground shadow-subtle"
-              : "bg-signal-500 text-onSignal shadow-sm"
+              : "bg-midnight-navy text-bright-cyan shadow-sm"
           )}
         >
           {isUser ? (
             <User size={16} strokeWidth={2} />
           ) : (
-            <Sparkle size={16} strokeWidth={2.5} />
+            <RivaAiIcon size={20} />
           )}
         </div>
       </div>
@@ -99,14 +100,14 @@ export function ChatMessage({ latest, message, onConfirm, onCancel, onChoice, is
           )}
 
           {message.kind === "success" && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-moss-200 bg-moss-50 px-4 py-3 text-[14px] leading-relaxed text-moss-800 dark:border-moss-800 dark:bg-moss-950/40 dark:text-moss-200">
+            <div className="flex items-start gap-2.5 rounded-lg border border-success/30 bg-success-surface px-4 py-3 text-[14px] leading-relaxed text-success">
               <CheckCircle2 size={18} className="mt-0.5 shrink-0" strokeWidth={2} />
               <span>{message.text}</span>
             </div>
           )}
 
           {message.kind === "error" && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-[14px] leading-relaxed text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
+            <div className="flex items-start gap-2.5 rounded-lg border border-danger/30 bg-danger-surface px-4 py-3 text-[14px] leading-relaxed text-danger">
               <AlertCircle size={18} className="mt-0.5 shrink-0" strokeWidth={2} />
               <span>{message.text}</span>
             </div>

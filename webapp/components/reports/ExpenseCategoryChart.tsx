@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
+
 import { useReducedMotion } from "framer-motion";
-import { DURATION } from "@/lib/motion/tokens";
+import { DONUT_CHART_DURATION_MS } from "@/lib/motion/tokens";
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { useI18n } from "@/lib/i18n";
@@ -22,6 +24,7 @@ export function ExpenseCategoryChart({
   const { locale, t } = useI18n();
   const reduced = useReducedMotion();
   const CC = useChartColors();
+  const gradientId = useId();
 
   const chartCategories = categories.map((entry) => ({
   ...entry,
@@ -38,6 +41,7 @@ export function ExpenseCategoryChart({
           layout="vertical"
           margin={{ top: 4, right: 12, left: 0, bottom: 0 }}
         >
+          <defs>{CC.category.map((color, i) => <linearGradient key={i} id={`${gradientId}-${i}`} x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stopColor={color} stopOpacity={0.45} /><stop offset="100%" stopColor={color} /></linearGradient>)}</defs>
           <CartesianGrid strokeDasharray="3 3" stroke={CC.grid} horizontal={false} />
           <XAxis
             type="number"
@@ -63,11 +67,12 @@ export function ExpenseCategoryChart({
             name={""}
             radius={[0, 4, 4, 0]}
             isAnimationActive={!reduced}
-            animationDuration={DURATION.slow * 1000}
+            animationBegin={0}
+            animationDuration={DONUT_CHART_DURATION_MS}
             animationEasing="ease-out"
           >
             {categories.map((entry, i) => (
-              <Cell key={entry.category} fill={CC.category[i % CC.category.length]} />
+              <Cell key={entry.category} fill={`url(#${gradientId}-${i % CC.category.length})`} />
             ))}
           </Bar>
         </BarChart>

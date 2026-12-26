@@ -17,17 +17,17 @@ export function ThinkingIndicator({ label }: { label?: string }) {
         <motion.span
           animate={reduced ? { opacity: 1 } : { scale: [1, 1.2, 1], opacity: [0.4, 1, 0.4] }}
           transition={{ repeat: Infinity, duration: 1.2, delay: 0 }}
-          className="h-2 w-2 rounded-full bg-signal-500"
+          className="h-2 w-2 rounded-full bg-advisor-insight-fill"
         />
         <motion.span
           animate={reduced ? { opacity: 1 } : { scale: [1, 1.2, 1], opacity: [0.4, 1, 0.4] }}
           transition={{ repeat: Infinity, duration: 1.2, delay: 0.2 }}
-          className="h-2 w-2 rounded-full bg-signal-500"
+          className="h-2 w-2 rounded-full bg-advisor-insight-fill"
         />
         <motion.span
           animate={reduced ? { opacity: 1 } : { scale: [1, 1.2, 1], opacity: [0.4, 1, 0.4] }}
           transition={{ repeat: Infinity, duration: 1.2, delay: 0.4 }}
-          className="h-2 w-2 rounded-full bg-signal-500"
+          className="h-2 w-2 rounded-full bg-advisor-insight-fill"
         />
       </div>
       <span className="text-[14px] text-ink-soft">{label ?? t("assistant.thinking")}</span>

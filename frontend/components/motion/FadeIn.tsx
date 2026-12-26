@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import { fadeUp, DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
+import { fadeUp, DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 interface FadeInProps extends Omit<HTMLMotionProps<"div">, "initial" | "animate" | "variants"> {
   delay?: number;
@@ -9,12 +9,13 @@ interface FadeInProps extends Omit<HTMLMotionProps<"div">, "initial" | "animate"
 
 /** Fades + rises content into place. Use for panels, sections, one-off blocks. */
 export function FadeIn({ delay = 0, children, ...props }: FadeInProps) {
+  const reduced = useReducedMotion();
   return (
     <motion.div
       variants={fadeUp}
-      initial="hidden"
+      initial={reduced ? false : "hidden"}
       animate="show"
-      transition={{ duration: DURATION.moderate, ease: EASE_OUT, delay }}
+      transition={{ duration: DURATION.entrance, ease: EASE_REVEAL, delay }}
       {...props}
     >
       {children}

@@ -1,5 +1,5 @@
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import {
-  Sparkles,
   LayoutGrid,
   ArrowLeftRight,
   BookOpen,
@@ -17,7 +17,7 @@ import {
 
 export const primaryNavItems = [
   { href: "/home", labelKey: "nav.overview", icon: LayoutGrid },
-  { href: "/assistant", labelKey: "nav.assistant", icon: Sparkles },
+  { href: "/assistant", labelKey: "nav.assistant", icon: RivaAiIcon },
   { href: "/cash", labelKey: "nav.transactions", icon: ArrowLeftRight },
   { href: "/accounts", labelKey: "nav.accounts", icon: BookOpen },
 ] as const;

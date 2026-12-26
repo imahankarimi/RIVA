@@ -1,11 +1,12 @@
 "use client";
 
+import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
+
 import Link from "next/link";
 import {
   ArrowLeftRight,
   ChevronRight,
   Plus,
-  Sparkle,
   TrendingDown,
   TrendingUp,
   Wallet,
@@ -56,7 +57,7 @@ export function GuestDashboardView() {
           <PreviewStat label={t("overview.balance")} icon={Wallet} />
           <PreviewStat label={t("overview.revenue")} icon={TrendingUp} tone="positive" />
           <PreviewStat label={t("overview.expenses")} icon={TrendingDown} tone="negative" />
-          <PreviewStat label={t("overview.cashFlow")} icon={ArrowLeftRight} />
+          <PreviewStat label={t("overview.cashFlow")} icon={ArrowLeftRight} tone="cash" />
         </div>
 
         <div className="grid grid-cols-12 gap-4 sm:gap-5">
@@ -68,6 +69,7 @@ export function GuestDashboardView() {
           />
           <PreviewChartCard
             title={t("overview.financialHealth")}
+            tone="health"
             kind="donut"
             className="col-span-12 sm:col-span-6"
           />
@@ -83,6 +85,7 @@ export function GuestDashboardView() {
           />
           <PreviewChartCard
             title={t("overview.expenseBreakdown")}
+            tone="expense"
             kind="donut"
             className="col-span-12 sm:col-span-4"
           />
@@ -112,16 +115,16 @@ export function GuestDashboardView() {
 
         <Link
           href="/assistant"
-          className="group relative flex min-h-[160px] flex-col items-start gap-4 overflow-hidden rounded-[24px] bg-gradient-to-br from-deep-navy to-deep-navy/95 p-6 shadow-raised transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] sm:min-h-[180px] sm:p-7"
+          className="group relative flex min-h-[160px] flex-col items-start gap-4 overflow-hidden rounded-[24px] bg-gradient-to-br from-midnight-navy to-deep-navy p-6 shadow-raised transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] sm:min-h-[180px] sm:p-7"
         >
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-steel-blue/15 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-bright-cyan/25 via-electric-teal/10 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100"
           />
           <div className="relative z-10 flex w-full flex-col gap-3.5 sm:gap-4">
             <div className="flex items-center gap-2.5 text-[10.5px] font-semibold uppercase tracking-[0.11em] text-warm-white/75">
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-warm-white/15 backdrop-blur-sm">
-                <Sparkle size={14} strokeWidth={2.5} className="text-steel-blue" />
+                <RivaAiIcon size={14} strokeWidth={2.5} className="text-bright-cyan" />
               </div>
               <span>RIVA AI</span>
             </div>

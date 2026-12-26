@@ -1,5 +1,7 @@
 "use client";
 
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare, Plus, Trash2, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -57,7 +59,7 @@ export function ChatHistoryPanel({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: DURATION.base }}
             onClick={onClose}
             className="fixed inset-0 z-40 bg-ink/20 backdrop-blur-[1px]"
             aria-hidden
@@ -121,7 +123,7 @@ export function ChatHistoryPanel({
                               initial={{ opacity: 0, y: -6 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, x: dir === "rtl" ? -20 : 20 }}
-                              transition={{ duration: 0.16 }}
+                              transition={{ duration: DURATION.moderate, ease: EASE_REVEAL }}
                               className="group relative"
                             >
                               <Button

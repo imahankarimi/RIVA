@@ -36,6 +36,7 @@ const APPS = ["frontend", "webapp"];
  * imply they theme, and would hide the fact that they cannot.
  */
 const THEME_INDEPENDENT = [
+  "--c-brand-",
   "--glass-",
   "--r-",
   "--space-",

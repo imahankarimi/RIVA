@@ -23,14 +23,17 @@
   }
 
   .riva-internal :is([data-slot="alert"], [role="tabpanel"], .riva-state, .riva-row:nth-child(-n+6)) {
-    animation: riva-reveal var(--dur-base) var(--ease-riva) backwards;
+    animation: riva-reveal var(--dur-moderate) var(--ease-reveal) backwards;
   }
-  .riva-internal .riva-row:nth-child(2) { animation-delay: var(--step, 25ms); }
-  .riva-internal .riva-row:nth-child(3) { animation-delay: calc(2 * var(--step, 25ms)); }
-  .riva-internal .riva-row:nth-child(n+4):nth-child(-n+6) { animation-delay: calc(3 * var(--step, 25ms)); }
+  .riva-internal .riva-row:nth-child(2) { animation-delay: var(--step, var(--dur-stagger)); }
+  .riva-internal .riva-row:nth-child(3) { animation-delay: calc(2 * var(--step, var(--dur-stagger))); }
+  .riva-internal .riva-row:nth-child(n+4):nth-child(-n+6) { animation-delay: calc(3 * var(--step, var(--dur-stagger))); }
 
-  .riva-internal :is(.riva-value, .riva-panel, [aria-invalid="true"], [data-slot="card"]:nth-child(-n+4)) {
-    animation: riva-update var(--dur-moderate) var(--ease-riva);
+  .riva-internal :is(.riva-value, [aria-invalid="true"]) {
+    animation: riva-update var(--dur-base) var(--ease-reveal);
+  }
+  .riva-internal :is(.riva-panel, [data-slot="card"]:nth-child(-n+4)) {
+    animation: riva-update var(--dur-entrance) var(--ease-reveal);
   }
   .riva-internal tbody tr { transition: background-color var(--dur-fast) var(--ease-standard); }
   .riva-internal :is(input, textarea, select) {
@@ -60,7 +63,7 @@
   }
   .riva-internal .riva-plan [data-slot="progress-indicator"] {
     transform-origin: left center;
-    animation: riva-fill var(--dur-slow) var(--ease-riva);
+    animation: riva-fill var(--dur-chart) var(--ease-reveal);
     transition: width var(--dur-moderate) var(--ease-riva);
   }
   .riva-internal .riva-plan:dir(rtl) [data-slot="progress-indicator"] {
@@ -80,4 +83,55 @@
     transition: scale var(--dur-base) var(--ease-riva);
   }
   .riva-internal [data-recurring]:focus-within > span:first-child { scale: 1.06; }
+}
+
+/* A loading placeholder has no meaningful motion under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .riva-internal [data-slot="skeleton"] { animation: none; }
+  .riva-internal :is(.riva-value, .riva-row, .riva-panel) { animation: none; }
+}
+
+/* The cash-flow plot is drawn at its final coordinates throughout the reveal.
+   Clip the curves and fills independently so the axes and tooltip stay intact. */
+@keyframes riva-cash-flow-draw {
+  from { clip-path: inset(-8px 100% -8px -8px) fill-box; }
+  to { clip-path: inset(-8px -8px -8px -8px) fill-box; }
+}
+
+@keyframes riva-cash-flow-point {
+  from { opacity: 0; scale: .65; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes riva-cash-flow-detail {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cash-flow-entrance] > [data-slot="card"][data-visual="cash"] {
+    animation: none;
+  }
+  [data-cash-flow-entrance="waiting"] > [data-slot="card"] {
+    opacity: .68;
+    translate: 0 4px;
+  }
+  [data-cash-flow-entrance="waiting"] :is(.recharts-cartesian-grid, .recharts-cartesian-axis,
+    .recharts-area-area, .recharts-area-curve, .cash-flow-point) {
+    opacity: 0;
+  }
+  [data-cash-flow-entrance="entering"] > [data-slot="card"][data-visual="cash"] {
+    animation: riva-reveal var(--dur-entrance) var(--ease-reveal) both;
+  }
+  [data-cash-flow-entrance="entering"] :is(.recharts-cartesian-grid, .recharts-cartesian-axis) {
+    animation: riva-cash-flow-detail var(--dur-moderate) var(--ease-reveal) both;
+  }
+  [data-cash-flow-entrance="entering"] :is(.recharts-area-area, .recharts-area-curve) {
+    animation: riva-cash-flow-draw var(--dur-chart) linear both;
+  }
+  [data-cash-flow-entrance="entering"] .cash-flow-point {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: riva-cash-flow-point var(--dur-chart-point) var(--ease-reveal) var(--point-delay) both;
+  }
 }

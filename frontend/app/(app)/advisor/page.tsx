@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import {
   BrainCircuit,
   HeartPulse,
-  Sparkles,
+  ScanLine,
   Lightbulb,
   TrendingUp,
   FileText,
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { useI18n } from "@/lib/i18n";
-import { staggerContainer, staggerItem } from "@/lib/motion/tokens";
+import { staggerContainer, staggerItem, DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 const sections = [
   {
@@ -29,7 +29,7 @@ const sections = [
   },
   {
     key: "insights",
-    icon: Sparkles,
+    icon: ScanLine,
   },
   {
     key: "recommendations",
@@ -61,12 +61,12 @@ export default function AdvisorPage() {
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
             className="flex flex-wrap items-end justify-between gap-4"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-signal-500/10 text-signal-600">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-advisor-insight-surface text-advisor-insight">
                   <BrainCircuit size={18} />
                 </div>
                 <p className="text-[12.5px] font-medium text-ink-faint">
@@ -94,10 +94,10 @@ export default function AdvisorPage() {
                 variants={staggerItem}
                 className={index === 0 ? "sm:col-span-2 lg:col-span-1" : undefined}
               >
-                <Card className="h-full">
+                <Card data-visual="ai" className="h-full">
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2 text-[15px] font-semibold">
-                      <span className="flex size-8 items-center justify-center rounded-lg bg-signal-500/10 text-signal-600">
+                      <span className="flex size-8 items-center justify-center rounded-lg bg-advisor-insight-surface text-advisor-insight">
                         <Icon size={16} />
                       </span>
                       {t(`advisor.${key}`)}

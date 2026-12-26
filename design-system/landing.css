@@ -45,12 +45,12 @@
   background:
     radial-gradient(
       ellipse 46% 48% at 72% 26%,
-      rgb(var(--c-signal-400) / 0.2) 0%,
+      rgb(var(--c-brand-bright-cyan) / 0.38) 0%,
       transparent 68%
     ),
     radial-gradient(
       ellipse 34% 36% at 24% 62%,
-      rgb(var(--c-signal-500) / 0.1) 0%,
+      rgb(var(--c-brand-electric-blue) / 0.22) 0%,
       transparent 72%
     );
 }
@@ -59,7 +59,7 @@
 .landing-soft-glow {
   background: radial-gradient(
     ellipse 52% 54% at 50% 0%,
-    rgb(var(--c-signal-400) / 0.12) 0%,
+    rgb(var(--c-brand-bright-cyan) / 0.12) 0%,
     transparent 70%
   );
 }

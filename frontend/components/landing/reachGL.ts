@@ -202,9 +202,14 @@ export function buildReach(gl:WebGLRenderingContext,refresh:()=>void){
         return p*p*(3-2*p);
       }
       const open=ease(-.09,.22),push=ease(.15,.36),swap=ease(.32,.54),join=ease(.67,.92);
-      const size=vertical?Math.min(w*.372,h*.267):Math.min(w*.245,h*.386);
-      pose(0, (vertical?.5:.668)-.09*(1-open)+.22*swap-(vertical?.276:.425)*join,
-        (vertical?.61:.46)+.31*(1-open)-.075*swap+(vertical?.045:.15)*join,
+      // Keep the laptop behind the phone within the right edge, then
+      // return both devices to their shared center for the final shot.
+      const landscape=w<960 && h<520 && !vertical;
+      const portrait=w<960 && vertical;
+      const retreat=landscape?.14:.22;
+      const size=vertical?Math.min(w*.372,h*.267):Math.min(w*.245,h*(landscape?.325:.386));
+      pose(0, (vertical?.5:.668)-.09*(1-open)+retreat*swap-(vertical?.276:retreat+.205)*join,
+        (vertical?.61:landscape?.57:.46)+.31*(1-open)-.075*swap+(vertical?.045:.15)*join,
         size*(.36+.64*open+.07*push-.57*swap+.36*join),
         1.49-1.22*open-.22*push-.74*swap+.89*join,
         .09+.16*open-.12*push+.11*swap-.04*join,
@@ -212,9 +217,9 @@ export function buildReach(gl:WebGLRenderingContext,refresh:()=>void){
         -.24+.41*swap-.41*join,ease(.045,.21)*(1-.79*swap+.79*join));
       const fly=ease(.325,.555);
       gl.uniform1f(question,ease(.575,.615));
-      if(fly>0)pose(1,(vertical?.49:.66)+.45*(1-fly)+(vertical?.245:.063)*join,
-        (vertical?.625:.535)+.93*(1-fly)+(vertical?.064:.126)*join,
-        Math.min(w*.405,h*(vertical?.265:.388))*(.48+.52*fly-(vertical?.29:.39)*join),
+      if(fly>0)pose(1,(vertical?.49:.66)+.45*(1-fly)+(portrait?.245:vertical?.283:.063)*join,
+        (portrait?.625:vertical?.653:landscape?.585:.535)+.93*(1-fly)+(vertical?.064:.126)*join,
+        Math.min(w*.405,h*(portrait?.265:vertical?.294:landscape?.33:.388))*(.48+.52*fly-(vertical?.29:.39)*join),
         -2.94+2.81*fly+.22*join,.14-.109*fly,-.37+.335*fly+.035*join,
         -.77,ease(.411,.535));
       attrs.forEach(a=>gl.disableVertexAttribArray(a));

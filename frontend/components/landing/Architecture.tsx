@@ -34,7 +34,7 @@ export function Architecture(){
    const section=root.current!,canvas=section.querySelector("canvas")!;
    const stage=section.firstElementChild as HTMLElement;
    const layers=section.querySelectorAll<HTMLElement>("[data-range]");
-   const reduce=matchMedia("(prefers-reduced-motion: reduce), (max-height: 519px)");
+   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
    let stillRendered=false;
    let scene:ReturnType<typeof architecture>,raf=0,unavailable=false;
    function sample(){
@@ -48,9 +48,13 @@ export function Architecture(){
      section.toggleAttribute("data-flat",unavailable);
      if(!scene||section.hasAttribute("data-flat"))return;
      const p=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height-stage.clientHeight)));
-     if(reduce.matches){
+     if(reduce.matches || (innerWidth>=960 && innerHeight<=570)){
        if(!stillRendered)scene.draw(.83);
        stillRendered=true;
+       return;
+     }
+     if(getComputedStyle(stage).position!=="sticky"){
+       scene.draw(.08+.78*ease(0,1,-rect.top/Math.max(1,rect.height-innerHeight)));
        return;
      }
      layers.forEach(el=>{

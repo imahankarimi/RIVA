@@ -34,8 +34,8 @@ export function TransactionTypeTabs({
   ariaLabel?: string;
 }) {
   const options: Array<{ key: TransactionKind; label: string; fill: string }> = [
-    { key: "spent", label: spentLabel, fill: "bg-rose-500" },
-    { key: "income", label: incomeLabel, fill: "bg-moss-500" },
+    { key: "spent", label: spentLabel, fill: "bg-fin-expense-fill" },
+    { key: "income", label: incomeLabel, fill: "bg-fin-revenue-fill" },
   ];
 
   return (

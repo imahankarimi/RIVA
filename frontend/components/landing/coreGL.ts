@@ -38,7 +38,7 @@ out vec4 color;
 void main(){
   vec3 N=normalize(normal), V=normalize(eye-position);
   vec3 R=reflect(-V,N);
-  vec3 ink=vec3(10,18,28)/255., steel=vec3(126,147,167)/255., white=vec3(238,241,244)/255.;
+  vec3 ink=vec3(7,21,38)/255., steel=vec3(54,198,217)/255., white=vec3(255,255,255)/255.;
   float edge=pow(1.-abs(dot(N,V)),3.);
   float key=max(0.,dot(N,normalize(vec3(-.6,.9,-.45))));
   float strip=pow(max(0.,1.-abs(R.y+.32*R.x-.42)),12.);

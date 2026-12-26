@@ -60,12 +60,12 @@ export function GuestReportsView() {
         <PreviewChartCard title={t("analytics.financialActivity")} kind="bars" cta />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <PreviewChartCard title={t("analytics.spendingByCategory")} kind="donut" />
+          <PreviewChartCard title={t("analytics.spendingByCategory")} tone="expense" kind="donut" />
           <PreviewChartCard title={t("analytics.monthVsLast")} kind="bars" />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <PreviewChartCard title={t("analytics.recurringCharges")} kind="line" />
+          <PreviewChartCard title={t("analytics.recurringCharges")} tone="expense" kind="line" />
           <PreviewTextCard title={t("analytics.aiInsights")} lines={4} cta />
         </div>
       </div>

@@ -1,7 +1,7 @@
 .track {
-  --ink:rgb(var(--c-ink));
-  --paper:rgb(var(--c-paper));
-  --soft:rgb(var(--c-ink-soft));
+  --ink:rgb(var(--c-brand-midnight-navy));
+  --paper:rgb(var(--c-brand-soft-white));
+  --soft:rgb(var(--c-brand-slate-blue));
   --rule:rgb(var(--c-signal-400)/.36);
   background:var(--ink);
   color:var(--paper);
@@ -9,7 +9,7 @@
 .track[data-motion] {height:560svh}
 .stage {
   padding:96px var(--gutter) 32px;
-  background:radial-gradient(ellipse at 74% 48%,rgb(var(--c-signal-400)/.29),transparent 60%);
+  background:radial-gradient(ellipse at 74% 48%,rgb(var(--c-brand-bright-cyan)/.24),transparent 60%);
 }
 .track[data-motion] .stage {position:sticky;top:0;height:100svh;display:grid;align-items:center}
 .layout {
@@ -21,7 +21,7 @@
 .copy small,.top small {text-transform:uppercase;letter-spacing:.09em}
 .copy>small {opacity:.72}
 .copy h2 {display:none;font-size:clamp(42px,5vw,81px);font-weight:500;line-height:1.04;letter-spacing:-.055em;text-wrap:balance}
-.copy h2 small {display:block;margin:36px 0 16px;color:rgb(var(--c-signal-400))}
+.copy h2 small {display:block;margin:36px 0 16px;color:rgb(var(--c-brand-bright-cyan))}
 .track[data-motion] h2 {display:block;grid-area:2/1}
 .rail {margin-top:44px;background:var(--rule);height:2px;width:72%}
 .rail i,.line em {display:block;height:100%;background:currentColor;transform-origin:left}
@@ -100,7 +100,7 @@
 @media(max-width:959px) {
  .track[data-motion] .response {min-height:15em}
  .meta,.meta bdi {font-size:10px}
- .copy h2 small {color:var(--ink);opacity:.7}
+ .copy h2 small {color:rgb(var(--c-brand-bright-cyan));opacity:1}
 }
 @media(max-width:420px) {
  .desk {padding:14px}
