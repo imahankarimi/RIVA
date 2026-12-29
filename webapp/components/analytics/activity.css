@@ -1,0 +1,439 @@
+.activity-map {
+  --in: rgb(var(--c-sidebar-accent-foreground));
+  --out: rgb(var(--c-fin-expense));
+  --muted: rgb(var(--c-ink-soft));
+  --line: rgb(var(--c-line));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 25%, 370px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  background: rgb(var(--c-surface));
+  font-size: 14px;
+  color: rgb(var(--c-ink));
+  font-variant-numeric: tabular-nums;
+}
+.activity-map .inflow {
+  color: var(--in);
+}
+.activity-map .outflow {
+  color: var(--out);
+}
+.activity-overview {
+  padding: 20px 24px;
+  min-width: 0;
+}
+.activity-map
+  :is(header, h3, footer, .activity-legend, .day-controls, .day-line),
+.activity-map footer span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.activity-map header,
+.activity-map footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.activity-map h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.activity-map h3 svg {
+  color: var(--in);
+}
+.activity-map small,
+.activity-legend,
+.activity-map footer,
+.day-labels,
+.pulse-week span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.activity-map small {
+  display: block;
+}
+.activity-map header div + div {
+  text-align: end;
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+.activity-map header small {
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.activity-legend {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.activity-legend span + span:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: currentColor;
+  margin-inline: 6px;
+}
+.calendar-layout {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+}
+.week-scroll {
+  overflow: auto;
+  position: relative;
+  scrollbar-width: thin;
+}
+.week-field,
+.day-labels {
+  display: grid;
+  grid-template-rows: 92px repeat(7, 18px);
+}
+.day-labels {
+  align-items: center;
+  font-size: 11px;
+}
+.pulse-week {
+  grid-row: 1;
+  display: grid;
+  position: relative;
+  grid-template-rows: 32px 32px 28px;
+  align-items: center;
+}
+.pulse-week > div {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+}
+.pulse-week > div:first-child {
+  align-items: end;
+  border-bottom: 1px solid var(--line);
+}
+.pulse-week i {
+  display: block;
+  width: 52%;
+  max-width: 22px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(
+    currentColor,
+    color-mix(in srgb, currentColor 45%, transparent)
+  );
+  transform-origin: bottom;
+}
+.pulse-week i.outflow {
+  transform: rotate(180deg);
+  transform-origin: center;
+}
+.pulse-week span {
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+  justify-self: center;
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+.week-marker,
+.activity-scan {
+  grid-column: 1;
+  grid-row: 1/-1;
+  pointer-events: none;
+}
+.week-marker {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--in) 6%, transparent),
+    color-mix(in srgb, var(--in) 18%, transparent)
+  );
+  border-radius: 8px;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--in) 50%, transparent);
+}
+.activity-scan {
+  grid-column: 1/-1;
+  overflow: hidden;
+}
+.day-meter {
+  position: relative;
+}
+.quiet-day,
+.active-day {
+  display: grid;
+  place-items: center;
+}
+.quiet-day:after {
+  content: "";
+  height: 4px;
+  width: 4px;
+  background: rgb(var(--c-ink-faint) / 0.28);
+  border-radius: 50%;
+}
+.active-day {
+  position: relative;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.active-day i,
+.activity-map footer i {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: var(--in);
+}
+.active-day[data-lit="true"] i {
+  box-shadow:
+    0 0 0 2px rgb(var(--c-surface)),
+    0 0 0 3px var(--in);
+  opacity: 1 !important;
+  scale: 0.9 !important;
+}
+.activity-map footer {
+  margin-top: 14px;
+}
+.activity-map footer i {
+  height: 9px;
+  width: 9px;
+  border-radius: 3px;
+}
+.activity-map footer i:first-of-type {
+  opacity: 0.45;
+}
+.activity-map footer i:nth-of-type(2) {
+  opacity: 0.62;
+}
+.activity-map footer i:nth-of-type(3) {
+  opacity: 0.8;
+}
+.activity-map aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+  padding: 24px;
+  border-inline-start: 1px solid var(--line);
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--in) 13%, transparent),
+      transparent 80%
+    ),
+    rgb(var(--c-surface-muted) / 0.45);
+}
+.day-controls select {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 600;
+  background-color: transparent;
+  border-radius: 10px;
+  height: 36px;
+}
+.day-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.day-controls button:disabled {
+  opacity: 0.4;
+}
+.day-controls button:enabled:hover {
+  color: var(--in);
+  border-color: currentColor;
+}
+.activity-map strong {
+  display: block;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-size: clamp(23px, 2.1vw, 34px);
+  overflow-wrap: anywhere;
+}
+.day-meter {
+  display: flex;
+  height: 12px;
+  margin: 18px 0;
+  border-radius: 3px;
+  overflow: hidden;
+  mask: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 6px);
+}
+.day-meter i:first-child {
+  background: var(--in);
+}
+.day-meter i + i {
+  background: var(--out);
+}
+.day-line {
+  padding: 8px 0;
+  font-size: 13px;
+}
+.day-line bdi {
+  margin-inline-start: auto;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .week-marker {
+    transition: transform 420ms cubic-bezier(0.2, 0.82, 0.22, 1);
+  }
+  .day-meter i {
+    transition: width 390ms var(--ease-reveal);
+  }
+  .activity-map[data-visible="true"] .activity-scan:before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      100deg,
+      transparent 39%,
+      color-mix(in srgb, var(--in) 13%, transparent) 49%,
+      transparent 60%
+    );
+    animation: activity-sweep 1.15s var(--ease-reveal) both;
+  }
+  .activity-map[data-visible="true"] .pulse-week i {
+    animation: activity-grow 0.7s var(--ease-reveal) backwards;
+    animation-delay: inherit;
+  }
+  .pulse-week > div {
+    animation-delay: inherit;
+  }
+  .pulse-week i.outflow {
+    transform: none;
+    transform-origin: top;
+    border-radius: 0 0 5px 5px;
+    background: linear-gradient(
+      color-mix(in srgb, currentColor 45%, transparent),
+      currentColor
+    );
+  }
+  .activity-map[data-visible="true"] .active-day {
+    animation: activity-arrive 0.56s var(--ease-reveal) backwards;
+  }
+  .active-day i {
+    transition:
+      scale 0.22s,
+      box-shadow 0.22s;
+  }
+  .activity-map[data-visible="true"] .active-day[data-lit="true"]:after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--in);
+    border-radius: 5px;
+    pointer-events: none;
+    animation: activity-ping 1.65s ease-out 3 both;
+  }
+  .activity-map[data-visible="true"] .day-meter span {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      95deg,
+      transparent 32%,
+      #fff9 50%,
+      transparent 68%
+    );
+    animation: activity-sweep 0.8s var(--ease-reveal) both;
+  }
+  .activity-map[data-visible="true"] :is(strong, .day-line bdi) {
+    animation: activity-reading 0.34s var(--ease-reveal);
+  }
+  .activity-map[data-visible="true"] .day-meter {
+    animation: activity-grow-x 0.75s var(--ease-reveal);
+    transform-origin: left;
+  }
+  .activity-map[data-visible="true"] h3 svg path {
+    stroke-dasharray: 70;
+    animation: activity-trace 1.1s var(--ease-reveal);
+  }
+  .day-controls button svg {
+    transition: translate 0.18s var(--ease-reveal);
+  }
+  .day-controls button:first-of-type:enabled:hover svg {
+    translate: -3px;
+  }
+  .day-controls button:last-of-type:enabled:hover svg {
+    translate: 3px;
+  }
+}
+@keyframes activity-trace {
+  from {
+    stroke-dashoffset: 70;
+  }
+}
+@keyframes activity-sweep {
+  from {
+    transform: translateX(-70%);
+  }
+  to {
+    transform: translateX(70%);
+  }
+}
+@keyframes activity-ping {
+  0% {
+    scale: 1;
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    scale: 2.5;
+    opacity: 0;
+  }
+}
+@keyframes activity-reading {
+  from {
+    opacity: 0.42;
+    translate: 0 6px;
+  }
+}
+@keyframes activity-grow {
+  from {
+    scale: 1 0;
+    opacity: 0;
+  }
+}
+@keyframes activity-grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes activity-arrive {
+  0% {
+    scale: 0.25;
+    opacity: 0.2;
+  }
+  65% {
+    scale: 1.18;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@media (max-width: 980px) {
+  .activity-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .activity-map aside {
+    border-inline-start: none;
+    border-top: 1px solid var(--line);
+    gap: 10px;
+  }
+  .activity-overview,
+  .activity-map aside {
+    padding: 16px;
+  }
+  .activity-map header div + div {
+    text-align: start;
+  }
+  .day-meter {
+    margin: 8px 0;
+  }
+  .week-field,
+  .day-labels {
+    grid-template-rows: 92px repeat(7, 23px);
+  }
+}

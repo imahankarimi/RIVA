@@ -118,7 +118,34 @@ class QueryPerformanceTests(unittest.TestCase):
             overview = compute_overview(self.session, self.business_id)
             q = _query_count()
         self.assertEqual(q, 1, f"compute_overview issued {q} queries; expected a single eager-load statement")
-        self.assertGreater(overview["expenses"], 0)
+        self.assertEqual(overview["expenses"], 2_000_000)
+        self.assertEqual(overview["balance"], -2_000_000)
+        self.assertEqual(overview["cash_flow"], -2_000_000)
+        self.assertEqual(len(overview["recent_transactions"]), 5)
+
+    def test_account_snapshot_includes_unposted_accounts(self):
+        from accounting_service import accounts_with_balances
+        with _CountContext():
+            values = {a.name: value for a, value in accounts_with_balances(self.session, self.business_id)}
+            self.assertEqual(_query_count(), 1)
+        self.assertEqual(values, {"Cash": 0, "Bank": -2_000_000, "Sales": 0, "Utilities Expense": 2_000_000})
+
+    def test_transactions_load_lines_in_batches(self):
+        from main import get_business_transactions
+        from models import Business
+        business = self.session.get(Business, self.business_id)
+        with patch("main._owned_business", return_value=business), _CountContext():
+            rows = get_business_transactions(self.business_id, self.session, None)
+            self.assertLessEqual(_query_count(), 2)
+        self.assertEqual(len(rows), 200)
+        self.assertTrue(all(row["amount"] == -10_000 for row in rows))
+
+    def test_empty_business_has_no_borrowed_totals(self):
+        from accounting_service import compute_overview, compute_account_balances
+        self.assertEqual(compute_account_balances(self.session, "empty"), {})
+        self.assertEqual(compute_overview(self.session, "empty"), {
+            "balance": 0, "expenses": 0, "revenue": 0, "cash_flow": 0, "recent_transactions": []
+        })
 
     def test_period_totals_is_bounded(self):
         """get_period_totals must eager-load lines/accounts (1 query)."""

@@ -1,5 +1,8 @@
 "use client";
 
+import { advisorPath, useAdvisorEntry, useCrossing } from "../advisor/Navigation";
+import "./advisor-entry.css";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
@@ -37,6 +40,9 @@ function NavLink({
   const pathname = usePathname();
   const { t } = useI18n();
 
+  const isAdvisor = item.href === advisorPath;
+  const entry = useAdvisorEntry(isAdvisor);
+  const cross = useCrossing();
   const active =
     pathname === item.href || pathname?.startsWith(`${item.href}/`);
 
@@ -46,25 +52,28 @@ function NavLink({
 
   return (
     <Link
-      href={item.href}
-      onClick={onNavigate}
+      href={isAdvisor ? entry : item.href}
+      onClick={(event) => {
+        if (isAdvisor) cross(event, "enter");
+        onNavigate?.();
+      }}
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? t(item.labelKey) : undefined}
       title={collapsed ? t(item.labelKey) : undefined}
       className={cn(
         "group relative flex h-9 items-center gap-2.5 rounded-md px-3 text-[13px] font-medium",
-        !isRivaAi && "transition-all duration-180",
+        !isAdvisor && !isRivaAi && "transition-all duration-180",
         collapsed && "justify-center px-0",
         !collapsed && showSoon && "justify-between",
-        isRivaAi ? "riva-ai-nav" : "glass-lens",
-        !isRivaAi && (active
+        isAdvisor ? "advisor-entry" : isRivaAi ? "riva-ai-nav" : "glass-lens",
+        !isAdvisor && !isRivaAi && (active
           ? "border border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground shadow-subtle"
           : "border border-transparent text-ink-soft hover:border-line/50 hover:text-ink")
       )}
     >
       <span className="relative z-10 flex items-center gap-2.5">
         <Icon
-          size={isRivaAi ? 20 : 16}
+          size={isAdvisor ? 22 : isRivaAi ? 20 : 16}
           strokeWidth={2}
           className={cn(
             "shrink-0 transition-colors duration-180",
@@ -91,6 +100,7 @@ function NavLink({
         </motion.span>
       </span>
 
+      {isAdvisor && !collapsed && <ArrowUpRight aria-hidden size={15} className="ms-auto" />}
       {!collapsed && showSoon && (
         <motion.span
           initial={{ opacity: 0, scale: 0.9 }}

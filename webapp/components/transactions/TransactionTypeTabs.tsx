@@ -10,14 +10,13 @@ export type TransactionKind = "spent" | "income";
 /**
  * TransactionTypeTabs
  *
- * Segmented Spent/Income control matching the frontend design exactly.
- * Uses a hand-rolled implementation (not Glisse) to ensure proper dimensions,
- * padding, colors, and motion for the modal context.
- *
- * The active indicator is a single `layoutId` shared motion element, so it
- * travels continuously between the two labels with a spring instead of
- * disappearing/reappearing. Colors follow RIVA's semantic tokens: spent uses
- * rose (danger), income uses moss (success).
+ * Segmented Spent/Income control. The active indicator is a single
+ * `layoutId` shared motion element, so it travels continuously between the
+ * two labels with a spring instead of disappearing/reappearing. Colors follow
+ * RIVA's semantic tokens: spent uses rose (danger), income uses moss
+ * (success). The active fill is a solid token fill with `onSignal` foreground
+ * — the same pattern RIVA uses for `bg-primary`, so it themes correctly in
+ * light and dark without hardcoded colors.
  */
 export function TransactionTypeTabs({
   value,
@@ -53,6 +52,14 @@ export function TransactionTypeTabs({
             role="radio"
             aria-checked={active}
             tabIndex={active ? 0 : -1}
+            onKeyDown={e=>{
+              if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+                e.preventDefault();
+                const other = e.currentTarget.parentElement?.querySelector<HTMLButtonElement>('[aria-checked="false"]');
+                other?.click();
+                other?.focus()
+              }
+            }}
             onClick={() => onChange(opt.key)}
             className={cn(
               "relative z-10 flex h-9 items-center justify-center rounded-md text-[13.5px] font-medium",

@@ -1,0 +1,13 @@
+.mark g {
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mark g {
+    animation: orient 1.6s ease-in-out infinite;
+  }
+  @keyframes orient {
+    0%, 100% { transform: rotate(0); }
+    38% { transform: rotate(-24deg); }
+    67% { transform: rotate(6deg); }
+  }
+}

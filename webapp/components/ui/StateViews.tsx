@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingSignal } from "../../../design-system/FinancialLoading";
 import { motion } from "framer-motion";
 import { Inbox, AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/glisse";
@@ -8,12 +9,7 @@ import { fadeUp } from "@/lib/motion/tokens";
 export function LoadingState({ label }: { label: string }) {
   return (
     <div className="riva-state flex flex-col items-center justify-center gap-3 py-16 text-center">
-      <span className="flex items-center gap-1.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-signal-500 animate-pulse-dot [animation-delay:0ms]" />
-        <span className="h-1.5 w-1.5 rounded-full bg-signal-500 animate-pulse-dot [animation-delay:150ms]" />
-        <span className="h-1.5 w-1.5 rounded-full bg-signal-500 animate-pulse-dot [animation-delay:300ms]" />
-      </span>
-      <p className="text-[13px] text-ink-faint">{label}</p>
+      <PendingSignal label={label} />
     </div>
   );
 }

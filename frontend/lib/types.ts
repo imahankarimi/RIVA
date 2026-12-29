@@ -70,6 +70,8 @@ export interface ChatMessage {
 
 export interface Account {
   id: string;
+  code?: string | null;
+  balanceDecimal?: string;
   name: string;
   type: "asset" | "liability" | "equity" | "revenue" | "expense";
   balance: number;

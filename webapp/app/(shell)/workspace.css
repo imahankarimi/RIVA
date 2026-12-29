@@ -1,0 +1,144 @@
+/* The four navigation surfaces are siblings of this viewport. Theme tokens
+   remain inherited from the product so the chrome never picks up overrides. */
+#webapp-main-scroll {
+  --panel-edge: 1px solid rgb(var(--c-line) / .78);
+  --panel-radius: 1rem;
+  --control-radius: .75rem;
+  --focus: rgb(var(--c-brand-electric-blue));
+  --section-gap: clamp(1rem, 2vw, 1.5rem);
+  scroll-padding-block: 5rem var(--riva-tabbar-reserve);
+}
+#webapp-main-scroll > .max-w-content {
+  container: workspace / inline-size;
+  padding-block-start: clamp(1.25rem, 3vw, 2.25rem);
+}
+#webapp-main-scroll .workspace-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block-end: 1rem;
+  margin-block-end: var(--section-gap);
+  border-block-end: var(--panel-edge);
+}
+.workspace-title h1 {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  font-size: clamp(1.65rem, 2.4vw, 2.125rem);
+  line-height: 1.16;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.workspace-title h1:lang(en) { letter-spacing: -.035em; }
+.workspace-title h1 svg { color: rgb(var(--c-primary-soft-fg)); }
+.workspace-title small {
+  display: block;
+  margin-block-end: .375rem;
+  font-size: .75rem;
+  font-weight: 600;
+  color: rgb(var(--c-primary-soft-fg));
+}
+#webapp-main-scroll :where([data-slot=card], [data-visual], .ledger-list, .riva-state, .workspace-panel) {
+  border-radius: var(--panel-radius);
+  box-shadow: 0 0 0 1px rgb(var(--c-line) / .72), var(--shadow-subtle);
+  min-width: 0;
+}
+#webapp-main-scroll [data-financial-tone] {
+  background: rgb(var(--c-surface));
+  border: var(--panel-edge);
+  border-radius: var(--panel-radius);
+  box-shadow: inset 0 3px rgb(var(--financial-accent) / .85);
+  height: 100%;
+}
+#webapp-main-scroll .font-figures, .ledger-list .tabular-nums {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+#webapp-main-scroll .workspace-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+#webapp-main-scroll .workspace-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+#webapp-main-scroll .workspace-charts > * { grid-column: auto; min-width: 0; }
+@container workspace (min-width: 43rem) {
+  #webapp-main-scroll .workspace-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #webapp-main-scroll .workspace-charts > :nth-child(n+5) { grid-column: 1 / -1; }
+}
+@container workspace (min-width: 56rem) {
+  #webapp-main-scroll .workspace-metrics { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1rem; }
+  #webapp-main-scroll .workspace-charts { grid-template-columns: repeat(12,minmax(0,1fr)); }
+  #webapp-main-scroll .workspace-charts > :first-child { grid-column: span 7; }
+  #webapp-main-scroll .workspace-charts > :nth-child(2) { grid-column: span 5; }
+  #webapp-main-scroll .workspace-charts > :nth-child(n+3):nth-child(-n+5) { grid-column: span 4; }
+}
+#webapp-main-scroll :is(button,a,input,select,textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+#webapp-main-scroll :where(button, a) { touch-action: manipulation; }
+#webapp-main-scroll :where(button:disabled) { cursor: not-allowed; }
+
+#webapp-main-scroll .riva-field {
+  display:flex;
+  align-items:center;
+  gap:.625rem;
+  padding-inline:.875rem;
+  border:var(--panel-edge);
+  border-radius:var(--control-radius);
+  background:rgb(var(--c-surface));
+  min-height:42px;
+}
+#webapp-main-scroll .riva-field input {
+  min-width:0;
+  flex:1;
+  background:transparent;
+}
+#webapp-main-scroll .ledger-list { container-type:inline-size; }
+#webapp-main-scroll .book-detail { overflow-wrap:anywhere; }
+@container workspace (max-width: 42.99rem) {
+  #webapp-main-scroll .workspace-pair { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #webapp-main-scroll :where(button:not(:disabled), a) { transition-duration: 150ms; }
+
+}
+@media (prefers-reduced-motion: reduce) {
+  #webapp-main-scroll *, #webapp-main-scroll *::before, #webapp-main-scroll *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* The desktop utility bar is fixed. Keep page-level actions in the free
+   space alongside it, or in a separate row on narrower tablet screens. */
+@media (min-width:768px) {
+  #webapp-main-scroll .workspace-title,
+  #webapp-main-scroll .advisor-live > .adv-head { padding-inline-end: 11.5rem; }
+  #webapp-main-scroll .workspace-title { flex-wrap:wrap; }
+}
+@media (min-width:768px) and (max-width:1023px) {
+  #webapp-main-scroll > .max-w-content { padding-block-start:5.75rem; }
+  #webapp-main-scroll .workspace-title,
+  #webapp-main-scroll .advisor-live > .adv-head { padding-inline-end:0; }
+}
+#webapp-main-scroll .settings-frame { overflow-wrap:anywhere; }
+#webapp-main-scroll .workspace-metrics > * { min-width:0; }
+#webapp-main-scroll .workspace-metrics [data-financial-tone] { padding-block: 1rem; }
+#webapp-main-scroll .workspace-metrics [data-financial-tone] > :last-child > :last-child:empty { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  #webapp-main-scroll { scroll-behavior:auto; }
+}
+
+/* Web routes remount on each tab visit. Reserve entrance motion for overlays
+   and controls so a returned balance or row never replays the desktop reveal. */
+#webapp-main-scroll :is(.riva-value,.riva-row,.riva-panel,[data-slot="card"],[role="tabpanel"]) {
+  animation: none;
+}

@@ -1,0 +1,146 @@
+/* Advisor's surface and rail geometry, scoped to the main app. */
+.riva-topbar {
+  --panel: rgb(var(--c-surface));
+  --accent: var(--riva-interaction);
+  --tint: color-mix(in srgb, var(--accent) 10%, transparent);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 64px;
+  padding: 0 24px;
+  gap: 12px;
+  border-bottom: 1px solid rgb(var(--c-line));
+  background: var(--panel);
+  color: rgb(var(--c-ink-faint));
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.dark .riva-topbar {
+  --accent: var(--main-interaction);
+}
+@media (min-width: 951px) and (hover: hover) and (pointer: fine) {
+  .riva-topbar {
+    /* Keep the sticky inset equal to the resting gap throughout scroll. */
+    top: 8px;
+    margin-block-start: 8px;
+    margin-inline-end: 8px;
+    border: 1px solid rgb(var(--c-line));
+    border-radius: var(--r-xl);
+  }
+}
+.riva-topbar .topbar-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
+.riva-topbar > button {
+  padding: 6px;
+  border-radius: var(--r-md);
+}
+.riva-topbar > button:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+.riva-topbar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* At these widths main navigation is a drawer, so the viewport and
+   the available content column have the same width. */
+@media (max-width: 610px) {
+  .riva-topbar {
+    height: 56px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .riva-topbar .topbar-tools {
+    gap: 2px;
+  }
+}
+@media (max-width: 355px) {
+  .riva-topbar {
+    padding-inline: 5px;
+    gap: 1px;
+  }
+  .riva-topbar > button {
+    padding: 4px;
+  }
+}
+/* The sticky containing block must span the full page, including long lists. */
+.riva-internal main > div:has(> .riva-topbar) {
+  flex-shrink: 0;
+}
+.riva-topbar {
+  container-type: inline-size;
+  --line: rgb(var(--c-line));
+}
+.riva-topbar .advisor-tools > button {
+  display: flex;
+  align-items: center;
+  padding: 6px;
+}
+.riva-topbar .advisor-tools > button:not(.tool-search) {gap:10px}
+.riva-topbar .advisor-tools > button svg {
+  width: 18px;
+  height: 18px;
+}
+.riva-topbar .advisor-tools > button:hover {
+  color: var(--accent);
+}
+.riva-topbar .advisor-tools > button:not(.tool-face) {
+  font-weight: 500;
+}
+.riva-topbar .advisor-tools .main-panel {
+  width: min(380px, calc(100% - 24px));
+  max-height: calc(100dvh - 94px);
+  overflow: auto;
+}
+.riva-topbar .advisor-tools .main-search {
+  width: min(580px, calc(100% - 24px));
+  inset-inline: 0;
+  margin-inline: auto;
+  overflow: hidden;
+}
+.main-search [role="listbox"] {
+  overflow: auto;
+  max-height: min(46dvh, 410px);
+}
+.main-search [aria-selected="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.main-search [role="option"] svg:last-child {
+  margin-inline-start: auto;
+}
+.main-panel p {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+}
+.main-notice {
+  border-top: 1px solid var(--line);
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.main-notice time {
+  float: inline-end;
+  color: rgb(var(--c-ink-faint));
+  font-size: 12px;
+}
+.main-notice[data-unread="true"] {
+  background: var(--tint);
+  font-weight: 600;
+}
+.main-panel button:disabled {
+  opacity: 0.55;
+}
+.main-panel .riva-field {
+  margin: 6px 6px 12px;
+}

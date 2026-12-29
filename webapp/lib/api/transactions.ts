@@ -13,11 +13,12 @@ export interface BackendTransaction {
 
 export function getBusinessTransactions(
   businessId: string,
-  token?: string
+  token?: string,
+  signal?: AbortSignal
 ) {
   return apiRequest<BackendTransaction[]>(
     `/api/businesses/${businessId}/transactions`,
-    { token }
+    { token, signal }
   );
 }
 

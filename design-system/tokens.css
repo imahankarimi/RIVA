@@ -15,6 +15,7 @@
 /* Vibrant Intelligence palette. */
 
 :root {
+  --riva-interaction: #2260cf;
   --c-brand-midnight-navy: 7 21 38; /* #071526 */
   --c-brand-deep-navy: 16 28 44; /* #101C2C */
   --c-brand-electric-teal: 46 158 154; /* #2E9E9A */
@@ -377,6 +378,7 @@
    the same direction it does in light mode. Every foundation token and every
    semantic token above MUST have a counterpart here with the same name. */
 .dark {
+  --riva-interaction: #80afff;
 
   --c-warm-white: var(--c-brand-warm-ivory);
   --c-secondary-action-fg: var(--c-brand-midnight-navy);

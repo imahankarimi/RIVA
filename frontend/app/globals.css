@@ -23,10 +23,22 @@
 @import "../../design-system/vibrant.css";
 @import "../../design-system/loading.css";
 @import "./vazirmatn.css";
+@import "./main-dark.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Match Advisor's canvas and panel hierarchy only inside the main app. */
+:root:not(.dark) .riva-internal {
+  --c-paper: var(--c-surface-muted);
+  --c-bg: var(--c-surface-muted);
+  --c-surface-1: var(--c-surface);
+  --c-surface-2: var(--c-surface-muted);
+  --c-surface-3: var(--c-surface);
+  --c-border: var(--c-line);
+  --c-border-subtle: var(--c-line-soft);
+}
 
 body {
   font-family: var(--font-ui, var(--font-ibm-plex-sans), system-ui, sans-serif);
@@ -400,7 +412,7 @@ html[data-locale="en"] .font-display {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(96, 125, 148, 0.3) 0%, transparent 70%);
   filter: blur(100px);
-  animation: pulse 15s ease-in-out infinite;
+  animation: riva-ambient-pulse 15s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -415,7 +427,7 @@ html[data-locale="en"] .font-display {
   }
 }
 
-@keyframes pulse {
+@keyframes riva-ambient-pulse {
   0%, 100% {
     opacity: 0.5;
     transform: translate(-50%, -50%) scale(1);
@@ -762,3 +774,37 @@ html[data-locale="en"] .font-display {
     0 24px 60px -16px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
+
+.riva-internal .riva-field{
+ --panel:rgb(var(--c-surface));--line:rgb(var(--c-line));--muted:rgb(var(--c-ink-faint));--accent:var(--riva-interaction);--tint:color-mix(in srgb,var(--accent) 10%, transparent);
+}
+.riva-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 0 10px 0 13px;
+  color: var(--muted);
+  transition:
+    border-color var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+.riva-field:focus-within {
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+:is(.advisor .review,.riva-internal) .riva-field input[type="search"] {
+  height: 40px;
+  padding: 0;
+  flex: 1;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  outline: none;
+}
+
+.riva-internal .riva-field input[type=search]:focus-visible{outline:none;box-shadow:none}
+.riva-internal .riva-field input[type=search]{min-width:0;color:rgb(var(--c-ink))}

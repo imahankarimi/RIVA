@@ -161,6 +161,8 @@ export function Chip({
 }: HTMLMotionProps<"button"> & { active?: boolean }) {
   return (
     <motion.button
+      aria-pressed={active}
+      data-slot="filter-chip"
       whileHover={{ scale: 1.03 }}
       whileTap={{ scale: 0.96 }}
       transition={SPRING_SNAPPY}

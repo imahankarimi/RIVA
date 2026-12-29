@@ -1,3 +1,8 @@
 allowBuilds:
   core-js: false
   unrs-resolver: false
+
+overrides:
+  postcss: 8.5.35
+  dompurify: ^3.5.0
+  source-map-js: ^1.2.2

@@ -37,7 +37,7 @@ export const PERIOD_OPTIONS = [3, 6, 12] as const;
 export type PeriodMonths = (typeof PERIOD_OPTIONS)[number];
 
 function monthKey(iso: string): { key: string; monthIndex: number } {
-  const d = new Date(iso);
+  const d = new Date(iso.length===10?iso+"T00:00:00":iso);
   return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, monthIndex: d.getMonth() };
 }
 
@@ -112,7 +112,7 @@ export function deriveReports(transactions: Transaction[], windowMonths: number,
 }
 
 export function useReports(businessId: string | null, windowMonths: PeriodMonths = 6) {
-  const { transactions, status, error, usingDemoData, refetch } = useTransactions(businessId);
+  const { transactions, status, error, usingDemoData, refreshing, refetch } = useTransactions(businessId);
 
   const data = useMemo(() => deriveReports(transactions, windowMonths), [transactions, windowMonths]);
 
@@ -120,6 +120,7 @@ export function useReports(businessId: string | null, windowMonths: PeriodMonths
     data,
     transactions,
     status,
+    refreshing,
     error,
     usingDemoData,
     refetch,

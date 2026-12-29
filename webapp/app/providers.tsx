@@ -98,6 +98,9 @@ function applyCurrentUserResponse(response: CurrentUserResponse) {
 }
 
 function AuthProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
+  const [retry, setRetry] = useState(0);
+  const [unavailable, setUnavailable] = useState(false);
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [user, setUser] = useState<AuthUserProfile | null>(null);
   const [business, setBusiness] = useState<Business | null>(null);
@@ -126,8 +129,10 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
       setStatus("unauthenticated");
       return;
     }
+    let active = true;
     getCurrentUser(token)
       .then((response) => {
+        if (!active || !getStoredToken()) return;
         const applied = applyCurrentUserResponse(response);
         setUser(applied.user);
         setBusiness(applied.business);
@@ -135,12 +140,12 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
         setStatus("authenticated");
       })
       .catch((err) => {
-        // A 401 means the stored session is no longer valid. A network failure
-        // is not evidence of expiry, so it lands in the guest experience
-        // without claiming the session expired.
-        clear(err instanceof ApiError && err.status === 401 ? "expired" : null);
+        if (!active) return;
+        if (err instanceof ApiError && err.status === 401) clear("expired");
+        else setUnavailable(true);
       });
-  }, [clear]);
+    return () => { active = false; };
+  }, [clear, retry]);
 
   // Any request that loses its session mid-use (failed refresh) reports here.
   useEffect(() => {
@@ -169,7 +174,10 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
       needsProfileSetup: status === "authenticated" && !!user && (!user.firstName || !user.lastName),
       sessionEnded,
       login: async (email, password) => {
-        return applyAuthResponse(await loginRequest(email, password));
+        const response = applyAuthResponse(await loginRequest(email, password));
+        // Login returns only the current workspace. Load all memberships as on reload.
+        setRetry(n => n + 1);
+        return response;
       },
       signup: async (email, password, businessName, baseCurrency) => {
         return applyAuthResponse(await signupRequest(email, password, businessName, baseCurrency));
@@ -223,6 +231,17 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     [status, user, business, businesses, sessionEnded, clear, applyAuthResponse]
   );
 
+  if (unavailable) return (
+    <main className="grid min-h-dvh place-items-center bg-paper p-6 text-ink">
+      <section role="alert" className="space-y-4 rounded-2xl bg-surface p-6 text-center shadow-card">
+        <p>{t("common.pageError")}</p>
+        <button className="rounded-xl bg-signal-500 px-4 py-3 text-onSignal" onClick={() => {
+          setUnavailable(false);
+          setRetry(n => n + 1);
+        }}>{t("common.retry")}</button>
+      </section>
+    </main>
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

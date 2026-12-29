@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingSignal } from "../../../design-system/FinancialLoading";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare, Plus, Trash2, Menu, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -20,6 +21,8 @@ interface Groups {
 
 export function ConversationSidebar({
   grouped,
+  historyStatus,
+  retry,
   activeId,
   onSelect,
   onNew,
@@ -28,6 +31,8 @@ export function ConversationSidebar({
   onToggle,
 }: {
   grouped: Groups;
+  historyStatus: "loading" | "ready" | "error";
+  retry: () => void;
   activeId: string | null;
   onSelect: (id: string) => void;
   onNew: () => void;
@@ -63,22 +68,13 @@ export function ConversationSidebar({
       </AnimatePresence>
 
       {/* Sidebar - matches main RIVA sidebar inset card style */}
-      <motion.aside
-        initial={{
-          x: -280,
-        }}
-        animate={{
-          x: isOpen || window.innerWidth >= 768 ? 0 : -280,
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className={cn(
-          "fixed top-[5rem] bottom-0 z-40 flex w-[280px] flex-col overflow-hidden bg-paper",
-          dir === "rtl" ? "end-0" : "start-0",
-          "md:static md:inset-y-0 md:z-0 md:overflow-visible",
-          !isOpen && window.innerWidth < 768 && "pointer-events-none"
-        )}
-        suppressHydrationWarning
-      >
+      <aside className={cn(
+        "fixed top-[5rem] bottom-0 start-0 z-40 flex w-[min(280px,100vw)] flex-col overflow-hidden bg-paper",
+        "md:static md:inset-y-0 md:z-0 md:overflow-visible md:visible md:translate-x-0",
+        "motion-safe:transition-transform motion-safe:duration-200",
+        !isOpen && "invisible pointer-events-none md:pointer-events-auto",
+        !isOpen && (dir === "rtl" ? "translate-x-full" : "-translate-x-full")
+      )}>
         {/* Inset card shell - same as main RIVA sidebar */}
         <div className="m-2 flex h-[calc(100vh-6rem)] w-auto flex-col overflow-hidden rounded-xl bg-sidebar text-sidebar-foreground shadow-subtle ring-1 ring-line/70 md:h-[calc(100vh-1rem)]">
           {/* New Chat Button */}
@@ -99,7 +95,11 @@ export function ConversationSidebar({
 
         {/* Conversation List */}
         <div className="flex-1 overflow-y-auto px-2 py-3">
-          {isEmpty ? (
+          {isEmpty && historyStatus === "loading" ? (
+            <PendingSignal label={t("common.loading")} />
+          ) : isEmpty && historyStatus === "error" ? (
+            <button type="button" className="p-3 text-sm text-ink" onClick={retry}>{t("assistant.historyError")} · {t("common.retry")}</button>
+          ) : isEmpty ? (
             <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-surfaceMuted text-ink-faint">
                 <MessageSquare size={16} strokeWidth={1.8} />
@@ -168,7 +168,7 @@ export function ConversationSidebar({
           )}
         </div>
         </div>
-      </motion.aside>
+      </aside>
     </>
   );
 }

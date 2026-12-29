@@ -1,10 +1,9 @@
 "use client";
 
-import { DURATION, EASE_REVEAL, STAGGER_SECONDS } from "@/lib/motion/tokens";
+import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   Wallet,
   Landmark,
@@ -12,27 +11,14 @@ import {
   PiggyBank,
   TrendingUp,
   TrendingDown,
-  Plus,
   ArrowLeftRight,
-  Check,
-  Loader2,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
-import { Button } from "@/components/glisse";
-import { Input } from "@/components/glisse";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/currency";
 import type { Account } from "@/lib/types";
 import type { BackendCurrency } from "@/lib/currency";
-
-/**
- * Accounts Grid — ported from the reference Accounts screen structure:
- * total summary chips, type filter tabs, and a responsive account-card
- * grid with a "link a new account" demo tile. Fed by RIVA's real chart of
- * accounts; the add flow is a realistic demo, isolated so it can be
- * swapped for a create-account API later.
- */
 
 const TYPE_META: Record<Account["type"], { labelKey: string; icon: React.ComponentType<{ className?: string }>; accent: string; tile: string }> = {
   asset: { labelKey: "accounts.assets", icon: Landmark, accent: "bg-signal-500", tile: "bg-signal-100 text-signal-700" },
@@ -43,9 +29,9 @@ const TYPE_META: Record<Account["type"], { labelKey: string; icon: React.Compone
 };
 
 function summaryStats(accounts: Account[]) {
-  const total = accounts.reduce((s, a) => s + a.balance, 0);
-  const positive = accounts.filter((a) => a.balance >= 0).length;
-  return { total, positive };
+  const sum = (type: Account["type"]) => accounts.reduce((value, a) => a.type === type ? value + a.balance : value, 0);
+  const assets = sum("asset");
+  return { assets, total: assets - sum("liability") };
 }
 
 const FILTERS: Array<{ value: Account["type"] | "all"; labelKey: string }> = [
@@ -56,8 +42,6 @@ const FILTERS: Array<{ value: Account["type"] | "all"; labelKey: string }> = [
   { value: "revenue", labelKey: "accounts.revenue" },
   { value: "expense", labelKey: "accounts.expenses" },
 ];
-
-type AddStep = "idle" | "form" | "loading" | "success";
 
 export function AccountsGrid({
   internal = false,
@@ -70,11 +54,6 @@ export function AccountsGrid({
 }) {
   const { t, locale } = useI18n();
   const [filter, setFilter] = useState<Account["type"] | "all">("all");
-  const [step, setStep] = useState<AddStep>("idle");
-  const [draftName, setDraftName] = useState("");
-  const [draftType, setDraftType] = useState<Account["type"]>("asset");
-  const [added, setAdded] = useState(false);
-
   const filtered = useMemo(
     () => (filter === "all" ? accounts : accounts.filter((a) => a.type === filter)),
     [accounts, filter]
@@ -82,32 +61,18 @@ export function AccountsGrid({
 
   const stats = useMemo(() => summaryStats(accounts), [accounts]);
 
-  function handleConnect() {
-    if (!draftName) return;
-    setStep("loading");
-    setTimeout(() => {
-      setAdded(true);
-      setStep("success");
-      setTimeout(() => {
-        setStep("idle");
-        setDraftName("");
-        setAdded(false);
-      }, 1800);
-    }, 1300);
-  }
-
   const isPositive = stats.total >= 0;
 
   return (
     <div className="flex flex-col gap-5">
       {/* Summary row */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <StatTile
           icon={<Wallet className="size-4" />}
           color="text-primary"
           bg="bg-primary/10"
-          label={t("accounts.totalBalance")}
-          value={formatCurrency(stats.total, currency, locale)}
+          label={t("accounts.assets")}
+          value={formatCurrency(stats.assets, currency, locale)}
         />
         <StatTile
           icon={isPositive ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
@@ -120,7 +85,7 @@ export function AccountsGrid({
           icon={<ArrowLeftRight className="size-4" />}
           color="text-muted-foreground"
           bg="bg-muted"
-          label={t("accounts.linkedCount")}
+          label={t("accounts.title")}
           value={String(accounts.length)}
         />
       </div>
@@ -160,7 +125,7 @@ export function AccountsGrid({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {filtered.map((account, i) => {
             const meta = TYPE_META[account.type];
             const Icon = meta.icon;
@@ -169,10 +134,10 @@ export function AccountsGrid({
                 key={account.id}
                 layout={internal ? "position" : false}
                 whileHover={internal ? { y: -2 } : undefined}
-                initial={internal ? { opacity: 0.65, y: 5 } : { opacity: 0, y: 12 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={internal ? { duration: DURATION.moderate, ease: EASE_REVEAL, delay: Math.min(i, 3) * STAGGER_SECONDS } : { duration: 0.3, delay: i * 0.05 }}
-                className="group relative cursor-pointer overflow-hidden rounded-xl bg-card p-4 ring-1 ring-line transition-shadow hover:shadow-card"
+
+                className="group relative overflow-hidden rounded-xl bg-card p-4 ring-1 ring-line transition-shadow hover:shadow-card"
               >
                 <div className={cn("absolute inset-y-0 start-0 w-1", meta.accent)} />
 
@@ -187,118 +152,15 @@ export function AccountsGrid({
                   <p className="mt-3 truncate text-sm font-semibold text-foreground">{account.name}</p>
 
                   <p className="mt-3 text-xl font-bold tabular-nums tracking-tight text-foreground">
-                    {internal ? <span key={account.balance} className="riva-value">{formatCurrency(account.balance, currency, locale)}</span> : formatCurrency(account.balance, currency, locale)}
+                    {internal ? <span className="riva-value">{formatCurrency(account.balance, currency, locale)}</span> : formatCurrency(account.balance, currency, locale)}
                   </p>
 
-                  <div className="mt-2 flex items-center justify-between">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-                        account.balance >= 0 ? "bg-moss-100 text-moss-700" : "bg-rose-100 text-rose-700"
-                      )}
-                    >
-                      {formatCurrency(account.balance, currency, locale, { signed: true })}
-                    </span>
-                    <span className="font-mono text-[11px] text-muted-foreground">{account.id.slice(0, 9)}</span>
-                  </div>
+                  <small className="mt-2 block break-all text-ink-faint">{t("common.id")} · <bdi>{account.id}</bdi></small>
                 </div>
               </motion.div>
             );
           })}
 
-          {/* Link new account (demo) */}
-          <Card
-            className={cn(
-              "flex min-h-[180px] items-center justify-center border-2 border-dashed ring-0 transition-colors",
-              step === "idle" && "cursor-pointer hover:border-primary/40 hover:bg-muted/30"
-            )}
-          >
-            <CardContent className="flex w-full flex-col items-center justify-center">
-              <AnimatePresence mode="wait">
-                {step === "idle" && (
-                  <motion.button
-                    key="idle"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={() => setStep("form")}
-                    className="flex flex-col items-center gap-2 text-muted-foreground"
-                  >
-                    <div className="flex size-10 items-center justify-center rounded-full bg-muted">
-                      <Plus className="size-5" />
-                    </div>
-                    <span className="text-sm font-medium">{t("accounts.linkNew")}</span>
-                  </motion.button>
-                )}
-
-                {step === "form" && (
-                  <motion.div
-                    key="form"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex w-full flex-col gap-3"
-                  >
-                    <Input
-                      placeholder={t("accounts.accountNamePlaceholder")}
-                      value={draftName}
-                      onChange={(e) => setDraftName(e.target.value)}
-                    />
-                    <div className="flex flex-wrap gap-1.5">
-                      {(["asset", "liability", "equity", "expense"] as const).map((type) => {
-                        const meta = TYPE_META[type];
-                        return (
-                          <button
-                            key={type}
-                            aria-pressed={internal ? draftType === type : undefined}
-                            onClick={() => setDraftType(type)}
-                            className={cn(
-                              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                              draftType === type
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted text-muted-foreground hover:bg-muted/80"
-                            )}
-                          >
-                            {t(meta.labelKey)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <Button className="h-9 gap-2 text-xs" onClick={handleConnect}>
-                      <Plus className="size-3.5" />
-                      {t("accounts.addAccount")}
-                    </Button>
-                  </motion.div>
-                )}
-
-                {step === "loading" && (
-                  <motion.div key="loading" initial={internal ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={internal ? { opacity: 0 } : undefined} className="flex flex-col items-center gap-3 text-muted-foreground">
-                    <Loader2 className="size-8 animate-spin" />
-                    <p className="text-sm">{t("accounts.connecting")}</p>
-                  </motion.div>
-                )}
-
-                {step === "success" && (
-                  <motion.div
-                    key="success"
-                    initial={{ scale: 0.6, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="flex flex-col items-center gap-2"
-                  >
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    >
-                      <Check className="size-10 text-moss-500" />
-                    </motion.div>
-                    <p className="text-sm font-semibold">{t("accounts.connected")}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </CardContent>
-          </Card>
         </div>
       )}
     </div>

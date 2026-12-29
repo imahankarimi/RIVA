@@ -107,6 +107,17 @@ def _import_token_models():
             "autogenerate will skip them)."
         )
 
+    # Email delivery log (welcome/verification/reset idempotency).
+    try:
+        from email_delivery import EmailDelivery  # noqa: F401
+    except ModuleNotFoundError as exc:
+        if exc.name != "email_delivery":
+            raise
+        logger.warning(
+            "email_delivery.py not found: email_deliveries table is NOT "
+            "registered on Base.metadata; welcome-email dedupe will not work."
+        )
+
 
 _import_token_models()
 

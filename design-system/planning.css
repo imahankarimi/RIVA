@@ -1,0 +1,974 @@
+/* Shared RIVA financial planning and membership surfaces. */
+.plan-page {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 36px) clamp(16px, 3vw, 32px) 48px;
+  color: rgb(var(--c-ink));
+  min-width: 0;
+}
+.plan-page > * {
+  min-width: 0;
+}
+.plan-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.plan-title h1 {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.plan-title p,
+.plan-section-head p {
+  color: rgb(var(--c-ink-soft));
+  font-size: 0.9rem;
+  margin-block-start: 6px;
+}
+.plan-panel {
+  min-width: 0;
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 20px;
+  padding: clamp(16px, 2.5vw, 28px);
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.plan-section-head,
+.plan-record-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.plan-section-head h2,
+.plan-section-head h3,
+.plan-panel > h2 {
+  font-size: 1.06rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.plan-section-head h3 {
+  font-size: 0.94rem;
+}
+.plan-section-head > span,
+.plan-subtle,
+.plan-caption,
+.plan-metric > span {
+  color: rgb(var(--c-ink-soft));
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.plan-caption {
+  max-width: 75ch;
+}
+.plan-page .plan-hero-number,
+.plan-metric strong,
+.plan-record strong,
+.plan-history-row strong,
+.debt-timeline strong,
+.budget-gauge strong {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.plan-hero-number {
+  display: block;
+  font-size: clamp(1.6rem, 4vw, 3.15rem);
+  line-height: 1.16;
+  font-weight: 550;
+  margin-block: 8px;
+}
+.plan-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 18px;
+}
+.plan-metric {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+}
+.plan-metric strong {
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  line-height: 1.3;
+  font-weight: 550;
+}
+.plan-negative {
+  color: rgb(var(--c-fin-negative)) !important;
+}
+.plan-positive {
+  color: rgb(var(--c-fin-positive));
+}
+.plan-warning {
+  color: rgb(var(--c-fin-caution));
+}
+.plan-alert,
+.plan-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.86rem;
+  background: rgb(var(--c-fin-caution-surface));
+  color: rgb(var(--c-fin-caution));
+}
+.plan-error {
+  background: rgb(var(--c-fin-negative-surface));
+  color: rgb(var(--c-fin-negative));
+  margin-block-end: 14px;
+}
+.plan-alert svg {
+  flex: none;
+}
+.plan-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.plan-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.plan-toolbar label {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  color: rgb(var(--c-ink-soft));
+  font-size: 0.8rem;
+}
+.plan-page select,
+.plan-form select,
+.plan-form textarea {
+  border: 1px solid rgb(var(--c-line));
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  max-width: 100%;
+}
+.plan-page select:focus-visible,
+.plan-form select:focus-visible,
+.plan-form textarea:focus-visible,
+.plan-record:focus-visible,
+.budget-allocation button:focus-visible,
+.debt-timeline button:focus-visible,
+.plan-icon-button:focus-visible {
+  outline: 2px solid rgb(var(--c-brand-steel-blue));
+  outline-offset: 3px;
+}
+.plan-form {
+  display: grid;
+  gap: 18px;
+}
+.plan-form fieldset {
+  display: grid;
+  gap: 15px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.plan-form-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.plan-field {
+  display: grid;
+  gap: 6px;
+  color: rgb(var(--c-ink-soft));
+  font-size: 0.85rem;
+  min-width: 0;
+}
+.plan-field input,
+.plan-field select,
+.plan-field textarea {
+  font-size: 16px;
+  min-width: 0;
+}
+.plan-field input[type="date"] {
+  min-width: 0;
+}
+.plan-field textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.plan-empty {
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 20px;
+  padding: clamp(24px, 5vw, 56px) 20px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.plan-empty h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.plan-empty p {
+  color: rgb(var(--c-ink-soft));
+  max-width: 42ch;
+  font-size: 0.9rem;
+}
+.plan-empty-mark {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: 45px;
+  margin-block-end: 4px;
+}
+.plan-empty-mark i {
+  width: 15px;
+  height: 36%;
+  border-radius: 5px 5px 2px 2px;
+  background: rgb(var(--c-brand-steel-blue) / 0.25);
+}
+.plan-empty-mark i:nth-child(2) {
+  height: 66%;
+  background: rgb(var(--c-brand-steel-blue) / 0.53);
+}
+.plan-empty-mark i:nth-child(3) {
+  height: 100%;
+  background: rgb(var(--c-brand-steel-blue));
+}
+.plan-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 20px;
+}
+.plan-list {
+  display: grid;
+  gap: 7px;
+}
+.plan-record {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  text-align: start;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 12px;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+  min-width: 0;
+}
+.plan-record:hover,
+.plan-record.chosen {
+  background: rgb(var(--c-surface-muted));
+  border-color: rgb(var(--c-line));
+}
+.plan-record b,
+.plan-history-row b,
+.debt-timeline b,
+.membership-lifecycle b {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.plan-record small,
+.plan-history-row small,
+.debt-timeline small,
+.membership-lifecycle small {
+  display: block;
+  color: rgb(var(--c-ink-soft));
+  font-size: 0.76rem;
+  margin-block-start: 3px;
+  overflow-wrap: anywhere;
+}
+.plan-record strong,
+.plan-history-row strong,
+.debt-timeline strong {
+  font-size: 0.9rem;
+  text-align: end;
+  color: rgb(var(--c-ink));
+  min-width: 0;
+}
+.plan-tag {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 0.77rem;
+  color: rgb(var(--c-ink-soft));
+  background: rgb(var(--c-surface-muted));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 30px;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.plan-history {
+  border-block: 1px solid rgb(var(--c-line));
+}
+.plan-history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+  align-items: center;
+  gap: 10px;
+  padding-block: 12px;
+}
+.plan-history-row + .plan-history-row {
+  border-block-start: 1px solid rgb(var(--c-line-soft));
+}
+.plan-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: rgb(var(--c-ink-soft));
+}
+.plan-icon-button:hover {
+  background: rgb(var(--c-fin-negative-surface));
+  color: rgb(var(--c-fin-negative));
+}
+.plan-progress {
+  height: 7px;
+  background: rgb(var(--c-line));
+  border-radius: 6px;
+  overflow: hidden;
+}
+.plan-progress i {
+  display: block;
+  height: 100%;
+  background: rgb(var(--c-brand-slate-blue));
+  border-radius: inherit;
+  transition: width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.plan-progress-danger i {
+  background: rgb(var(--c-fin-negative));
+}
+/* Budget allocation instrument */
+.budget-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.budget-hero-top h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.budget-gauge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(106px, 18vw, 164px);
+  aspect-ratio: 1;
+  color: rgb(var(--c-brand-slate-blue));
+}
+.budget-gauge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.budget-gauge circle {
+  fill: none;
+  stroke-width: 10;
+}
+.budget-gauge-track {
+  stroke: rgb(var(--c-line));
+}
+.budget-gauge-value {
+  stroke: currentColor;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.budget-gauge strong {
+  font-size: clamp(0.85rem, 2.3vw, 1.4rem);
+}
+.budget-allocation {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  height: 48px;
+  align-items: stretch;
+}
+.budget-allocation button {
+  min-width: 7px;
+  height: 100%;
+  flex-basis: 0;
+  background: rgb(var(--c-brand-steel-blue));
+  border-radius: 5px;
+  transition:
+    flex-grow 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.2s;
+}
+.budget-allocation button.chosen,
+.budget-allocation button:hover {
+  background: rgb(var(--c-brand-deep-navy));
+}
+.dark .budget-allocation button.chosen {
+  background: rgb(var(--c-brand-warm-ivory));
+}
+.budget-detail {
+  align-content: start;
+}
+.plan-chart-legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: rgb(var(--c-ink-soft));
+  font-size: 0.75rem;
+}
+.plan-chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.plan-chart-legend i {
+  width: 20px;
+  border-block-start: 2px solid rgb(var(--c-brand-slate-blue));
+}
+.plan-chart-legend .legend-dashed {
+  border-block-start-style: dashed;
+}
+.plan-trend {
+  width: 100%;
+  height: clamp(140px, 22vw, 245px);
+  overflow: visible;
+}
+.plan-chart-grid {
+  stroke: rgb(var(--c-line));
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.plan-chart-limit {
+  stroke: rgb(var(--c-brand-steel-blue));
+  stroke-dasharray: 6 5;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.plan-actual-line {
+  stroke: rgb(var(--c-brand-slate-blue));
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  animation: plan-reveal 0.6s ease-out both;
+}
+.plan-line-point {
+  fill: rgb(var(--c-brand-slate-blue));
+  stroke: rgb(var(--c-surface));
+  stroke-width: 1.5;
+}
+@keyframes plan-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Goal journey */
+.plan-goals-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 0;
+  border-block: 1px solid rgb(var(--c-line));
+}
+.plan-goals-summary h2 {
+  color: rgb(var(--c-ink-soft));
+  font-size: 0.9rem;
+}
+.goal-workspace {
+  display: grid;
+  grid-template-columns: minmax(235px, 0.8fr) minmax(0, 1.6fr);
+  gap: 20px;
+  align-items: start;
+}
+.goal-index {
+  padding: 16px;
+}
+.goal-record {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+}
+.goal-mini-ring {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: rgb(var(--c-brand-slate-blue));
+}
+.goal-mini-ring svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.goal-mini-ring circle {
+  stroke: rgb(var(--c-line));
+  stroke-width: 3;
+  fill: none;
+}
+.goal-mini-ring circle:nth-child(2) {
+  stroke: rgb(var(--c-brand-slate-blue));
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s ease;
+}
+.goal-detail {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.goal-hero {
+  position: relative;
+}
+.goal-journey {
+  padding: 20px 14px 14px;
+  border-block: 1px solid rgb(var(--c-line));
+  display: grid;
+  gap: 18px;
+}
+.goal-path {
+  position: relative;
+  height: 12px;
+  border-radius: 8px;
+  background: rgb(var(--c-line));
+  margin: 14px 8px 2px;
+}
+.goal-path-fill {
+  height: 100%;
+  border-radius: 8px;
+  background: rgb(var(--c-brand-slate-blue));
+  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.goal-milestone,
+.goal-position {
+  width: 16px;
+  height: 16px;
+  transform: translateX(-50%);
+  position: absolute;
+  top: -2px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--c-brand-steel-blue));
+  background: rgb(var(--c-surface));
+}
+[dir="rtl"] .goal-milestone,
+[dir="rtl"] .goal-position {
+  transform: translateX(50%);
+}
+.goal-milestone.reached {
+  background: rgb(var(--c-brand-steel-blue));
+}
+.goal-position {
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  top: -7px;
+  border: 4px solid rgb(var(--c-surface));
+  background: rgb(var(--c-brand-deep-navy));
+  outline: 2px solid rgb(var(--c-brand-steel-blue));
+  transition: inset-inline-start 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.goal-milestones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.goal-milestones > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  background: rgb(var(--c-surface-muted));
+  border-radius: 7px;
+  color: rgb(var(--c-ink-soft));
+  font-size: 0.76rem;
+}
+.goal-milestones > span.reached {
+  color: rgb(var(--c-fin-positive));
+}
+/* Debt reduction instrument */
+.debt-hero {
+  gap: 14px;
+}
+.debt-landscape {
+  display: grid;
+  gap: 10px;
+  padding-block: 16px;
+}
+.debt-ridge {
+  height: 60px;
+  display: flex;
+  border-radius: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--c-brand-steel-blue) / 0.75) 0%,
+    rgb(var(--c-brand-steel-blue) / 0.75) 1.2%,
+    rgb(var(--c-surface)) 1.2%,
+    rgb(var(--c-surface)) 1.65%
+  );
+  overflow: hidden;
+}
+.debt-ridge > span {
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--c-line)) 0%,
+    rgb(var(--c-line)) 1.2%,
+    rgb(var(--c-surface)) 1.2%,
+    rgb(var(--c-surface)) 1.65%
+  );
+  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.debt-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.debt-mini-bar {
+  height: 10px;
+  background: rgb(var(--c-line));
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+  justify-content: flex-end;
+}
+.debt-mini-bar i {
+  height: 100%;
+  background: rgb(var(--c-brand-steel-blue));
+  transition: width 0.6s ease;
+}
+.debt-timeline {
+  display: grid;
+  position: relative;
+  gap: 12px;
+}
+.debt-timeline button {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: start;
+  gap: 10px;
+  min-height: 48px;
+}
+.debt-timeline button > i {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(var(--c-brand-steel-blue));
+}
+.debt-timeline button:not(:last-child) > i::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 50px;
+  background: rgb(var(--c-line));
+  inset-inline-start: 4px;
+  top: 10px;
+}
+.debt-timeline button > i.overdue {
+  background: rgb(var(--c-fin-negative));
+}
+.debt-journey {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 20px;
+}
+.debt-plot {
+  width: 100%;
+  max-height: 205px;
+  overflow: visible;
+}
+.debt-step-line {
+  stroke: rgb(var(--c-brand-slate-blue));
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  animation: plan-reveal 0.6s ease both;
+}
+.debt-step-area {
+  fill: rgb(var(--c-brand-steel-blue) / 0.13);
+  animation: plan-reveal 0.6s ease both;
+}
+.debt-terms {
+  padding: 16px;
+  background: rgb(var(--c-surface-muted));
+  border-radius: 14px;
+}
+.plan-history-heading {
+  padding-block-start: 18px;
+  border-block-start: 1px solid rgb(var(--c-line));
+}
+/* RIVA member access */
+.membership-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 38px;
+  min-height: 295px;
+  max-width: 920px;
+  width: 100%;
+  margin-inline: auto;
+  border-radius: 24px;
+  padding: clamp(22px, 4.5vw, 48px);
+  background: rgb(var(--c-brand-deep-navy));
+  color: rgb(var(--c-brand-warm-ivory));
+}
+.membership-hero::before,
+.membership-hero::after {
+  content: "";
+  position: absolute;
+  width: 300px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--c-brand-steel-blue) / 0.4);
+  inset-inline-end: -120px;
+  top: -100px;
+  pointer-events: none;
+}
+.membership-hero::after {
+  width: 380px;
+  inset-inline-end: -155px;
+  top: -140px;
+}
+.membership-top,
+.membership-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+}
+.membership-wordmark {
+  font-weight: 600;
+  font-size: 1.65rem;
+  letter-spacing: 0.14em;
+}
+.membership-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  background: rgb(var(--c-brand-steel-blue) / 0.25);
+  border: 1px solid rgb(var(--c-brand-steel-blue) / 0.55);
+  padding: 8px 12px;
+  border-radius: 30px;
+}
+.membership-center {
+  position: relative;
+}
+.membership-center > span,
+.membership-bottom small {
+  color: rgb(var(--c-brand-soft-white) / 0.75);
+  font-size: 0.85rem;
+}
+.membership-center h2 {
+  font-size: clamp(1.7rem, 4.8vw, 3.3rem);
+  font-weight: 500;
+  line-height: 1.2;
+  margin-block: 8px;
+  letter-spacing: -0.04em;
+}
+.membership-center p {
+  overflow-wrap: anywhere;
+  color: rgb(var(--c-brand-soft-white) / 0.8);
+}
+.membership-bottom > div {
+  display: grid;
+  gap: 5px;
+}
+.membership-bottom strong {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 500;
+}
+.membership-lifecycle,
+.membership-billing {
+  max-width: 920px;
+  width: 100%;
+  margin-inline: auto;
+}
+.membership-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 24px;
+}
+.membership-line i {
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  background: rgb(var(--c-brand-slate-blue));
+  border-radius: 50%;
+  flex: none;
+}
+.membership-line i:last-child {
+  background: rgb(var(--c-surface));
+  outline: 2px solid rgb(var(--c-brand-slate-blue));
+}
+.membership-line > span {
+  flex: 1;
+  height: 2px;
+  background: rgb(var(--c-brand-steel-blue));
+  animation: membership-lifecycle 0.7s ease-out both;
+  transform-origin: left center;
+}
+[dir="rtl"] .membership-line > span {
+  transform-origin: right center;
+}
+@keyframes membership-lifecycle {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.membership-billing > p {
+  color: rgb(var(--c-ink-soft));
+  max-width: 68ch;
+  line-height: 1.65;
+}
+.plan-link {
+  color: rgb(var(--c-brand-slate-blue));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 900px) {
+  .plan-split,
+  .goal-workspace,
+  .debt-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-goals-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .plan-goals-summary .plan-metrics {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 480px) {
+  .plan-page {
+    gap: 14px;
+    padding-inline: 12px;
+    padding-block-end: 96px;
+  }
+  .plan-title h1 {
+    font-size: 1.65rem;
+  }
+  .plan-title p {
+    font-size: 0.8rem;
+  }
+  .plan-panel {
+    padding: 16px;
+    gap: 15px;
+    border-radius: 16px;
+  }
+  .plan-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .plan-hero-number {
+    font-size: clamp(1.3rem, 6vw, 2.05rem);
+  }
+  .plan-form-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-section-head {
+    flex-wrap: wrap;
+  }
+  .plan-record {
+    padding: 10px;
+  }
+  .plan-record-top {
+    flex-wrap: wrap;
+  }
+  .plan-toolbar label {
+    width: 100%;
+  }
+  .plan-goals-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-block: 16px;
+  }
+  .plan-goals-summary .plan-metrics {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .plan-goals-summary > button {
+    justify-self: start;
+  }
+  .goal-journey {
+    padding-inline: 0;
+  }
+  .membership-hero {
+    gap: 30px;
+    min-height: 270px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-page *,
+  .plan-page *::before,
+  .plan-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.goal-milestones small {
+  display: block;
+  font-size: 0.69rem;
+  opacity: 0.8;
+}
+.debt-composition {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+}
+.debt-composition button {
+  flex-basis: 0;
+  min-width: 5px;
+  background: rgb(var(--c-brand-slate-blue));
+  border-radius: 3px;
+  transition: flex-grow 0.6s ease;
+}
+.debt-strategy {
+  display: grid;
+  gap: 8px;
+  padding-block-end: 8px;
+}
+.debt-strategy label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: rgb(var(--c-ink-soft));
+}

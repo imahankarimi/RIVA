@@ -10,11 +10,11 @@ export const DATE_RANGE_LABEL_KEY: Record<DateRange, string> = {
 
 export function withinDateRange(dateIso: string, range: DateRange): boolean {
   if (range === "all") return true;
-  const date = new Date(dateIso);
+  const date = new Date(dateIso.length===10?dateIso+"T00:00:00":dateIso);
   const now = new Date();
-  if (range === "ytd") return date.getFullYear() === now.getFullYear();
+  now.setHours(23,59,59,999); if(date>now)return false; if (range === "ytd") return date.getFullYear() === now.getFullYear();
   const days = range === "30d" ? 30 : 90;
   const cutoff = new Date(now);
-  cutoff.setDate(cutoff.getDate() - days);
+  cutoff.setHours(0,0,0,0); cutoff.setDate(cutoff.getDate() - days+1);
   return date >= cutoff;
 }

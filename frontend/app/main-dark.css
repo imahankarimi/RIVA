@@ -1,0 +1,151 @@
+/* Advisor's panel, line and ink roles already come from the shared palette.
+   Profile setup and transaction dialogs mount beside the main shell. */
+.dark :is(.riva-internal, .riva-internal ~ .fixed) {
+  color-scheme: dark;
+  --c-bg: var(--c-paper);
+  --c-surface-1: var(--c-surface);
+  --c-surface-2: var(--c-surface-muted);
+  --c-surface-3: var(--c-surface);
+  --c-surface-raised: var(--c-surface);
+  --c-border: var(--c-line);
+  --c-border-subtle: var(--c-line-soft);
+  --c-text: var(--c-ink);
+  --c-text-soft: var(--c-ink-soft);
+  --c-text-faint: var(--c-ink-faint);
+  --main-interaction: var(--riva-interaction);
+  --main-selection: color-mix(
+    in srgb,
+    var(--main-interaction) 10%,
+    transparent
+  );
+
+  /* Keep semantic accents on the figures, icons and chart marks. */
+  &
+    :is(
+      [data-financial-tone],
+      [data-visual],
+      [data-slot="card"],
+      .bg-card.ring-1
+    ) {
+    background-color: rgb(var(--c-surface));
+    background-image: none;
+    border-color: rgb(var(--c-line));
+    --tw-ring-color: rgb(var(--c-line));
+    --tw-shadow: 0 2px 4px #07152603;
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow);
+  }
+
+  &
+    :is(
+      [data-financial-tone],
+      [data-visual],
+      .bg-card.ring-1
+    ).hover\:shadow-card:hover {
+    --tw-shadow: var(--shadow-raised);
+  }
+
+  &
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="range"]),
+      textarea,
+      [role="combobox"]
+    ):not(:disabled, [aria-invalid="true"], .riva-field input) {
+    &:hover {
+      border-color: var(--main-interaction);
+    }
+    &:focus {
+      border-color: var(--main-interaction);
+      box-shadow: 0 0 0 3px var(--main-selection);
+    }
+  }
+
+  & :is(input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--main-interaction);
+  }
+
+  & :is(button, a, input, textarea, summary):focus-visible:not(.riva-field input) {
+    outline: 2px solid var(--main-interaction);
+    outline-offset: 3px;
+  }
+
+  &
+    :is(
+      [role="option"][aria-selected="true"],
+      [role="option"]:hover,
+      [role="tab"][aria-selected="true"],
+      [data-slot="filter-chip"][aria-pressed="true"],
+      [data-slot="filter-chip"]:hover,
+      .absolute.shadow-raised .hover\:bg-surfaceMuted:hover,
+      [role="menuitem"]:focus-visible
+    ) {
+    color: var(--main-interaction);
+    background-color: var(--main-selection);
+  }
+  & [data-slot="filter-chip"][aria-pressed="true"] {
+    border-color: var(--main-interaction);
+  }
+
+  &
+    :is(
+      .bg-popover,
+      [role="listbox"],
+      .absolute.bg-surface.shadow-raised,
+      [role="menu"],
+      [role="tooltip"]
+    ) {
+    background-color: rgb(var(--c-surface));
+    border-color: rgb(var(--c-line));
+    box-shadow:
+      var(--shadow-raised),
+      0 18px 54px rgb(var(--c-ink) / 0.09);
+  }
+  &
+    :is(
+      [role="tooltip"],
+      [role="menu"],
+      [role="listbox"],
+      .absolute.bg-surface.shadow-raised
+    ) {
+    color: rgb(var(--c-ink));
+  }
+  & .riva-topbar .absolute.shadow-raised .text-ink-soft:not(:hover) {
+    color: rgb(var(--c-ink));
+  }
+
+  /* Mobile uses the sidebar palette for the same navigation destinations. */
+  & > nav.fixed > div {
+    background: rgb(var(--c-sidebar));
+    border-color: rgb(var(--c-sidebar-border) / 0.7);
+    box-shadow: var(--shadow-subtle);
+  }
+  & > nav.fixed > div::after {
+    background: none;
+  }
+  & > nav.fixed a.glass-lens {
+    color: rgb(var(--c-ink-faint));
+    & > span {
+      color: inherit;
+    }
+    &:hover {
+      color: rgb(var(--c-ink));
+      background: var(--main-selection);
+    }
+    &[aria-current="page"] {
+      background: rgb(var(--c-sidebar-accent));
+      color: rgb(var(--c-sidebar-accent-foreground));
+      box-shadow: var(--shadow-subtle);
+    }
+  }
+  & [role="dialog"].bg-surface {
+    background-color: rgb(var(--c-surface));
+    border-color: rgb(var(--c-line));
+    box-shadow: var(--shadow-raised);
+  }
+  & .inset-0[class*="bg-ink/"][class*="backdrop-blur"],
+  & dialog::backdrop {
+    background-color: #03112680;
+    backdrop-filter: blur(4px);
+  }
+}

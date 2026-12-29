@@ -1,0 +1,391 @@
+/* Advisor shares RIVA's motion tokens. Keep the viewport, sticky header and
+   financial axes stationary; only new content moves inside them. */
+@keyframes advisor-enter {
+  from {
+    opacity: 0.58;
+    translate: 0 7px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes advisor-read {
+  from {
+    opacity: 0.55;
+    translate: 0 3px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes advisor-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes advisor-trace {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes advisor-confirm {
+  from {
+    scale: 0.83;
+  }
+  60% {
+    scale: 1.07;
+  }
+  to {
+    scale: 1;
+  }
+}
+.advisor {
+  & .viewport,
+  & dialog {
+    scroll-padding-top: 82px;
+    overscroll-behavior: contain;
+  }
+  & :is(button, a, summary, input):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  & .hero button:focus-visible {
+    outline-color: white;
+  }
+  & :is(select, input:not([type="checkbox"])):focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--tint);
+  }
+  & input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
+  & input:disabled {
+    cursor: not-allowed;
+  }
+  & input[aria-invalid="true"] {
+    border-color: var(--red);
+  }
+  & [role="alert"] {
+    color: var(--red);
+  }
+  & .selected {
+    background: var(--tint);
+  }
+  & .reading {
+    display: inline-block;
+    color: inherit !important;
+    white-space: nowrap;
+  }
+  & .track {
+    overflow: hidden;
+  }
+  & .track div {
+    transform-origin: left;
+  }
+  & .notice {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    max-width: min(90vw, 540px);
+    width: max-content;
+    pointer-events: none;
+    z-index: 5;
+  }
+  & dialog .notice {
+    position: sticky;
+    bottom: 0;
+    left: auto;
+    translate: none;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  & .phase {
+    position: relative;
+  }
+  & .phase + .phase::before {
+    content: "";
+    position: absolute;
+    left: 30px;
+    top: -17px;
+    height: 16px;
+    border-left: 2px solid var(--accent);
+  }
+  & .phase[data-waiting="true"]::before {
+    border-left: 2px dashed var(--line);
+  }
+  & .phase[data-done="true"] {
+    border-color: var(--green);
+  }
+  & .phase[data-done="true"] label {
+    color: var(--green);
+  }
+  & .roadmap details {
+    border-inline-start: 2px solid var(--line);
+    padding-left: 16px;
+  }
+  & .roadmap details[open] {
+    border-inline-start-color: var(--accent);
+  }
+  & details[open] > summary {
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  & summary {
+    padding-block: 5px;
+  }
+  & .forecast-tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+    gap: 12px;
+    max-width: 660px;
+  }
+  & .forecast-tools label {
+    margin: 0;
+    min-width: 0;
+  }
+  & .forecast-tools select {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+  }
+  & .plot {
+    width: 100%;
+    min-height: 250px;
+  }
+  & .plot .recharts-tooltip-wrapper {
+    max-width: 100%;
+    pointer-events: none;
+  }
+  & input[type="range"] {
+    padding: 0;
+    min-height: 0;
+    height: 6px;
+    margin-block: 16px 22px;
+    cursor: grab;
+    appearance: none;
+    border: none;
+    background: linear-gradient(var(--accent), var(--accent)) no-repeat
+      var(--line);
+  }
+  & input[type="range"]:active {
+    cursor: grabbing;
+  }
+  & input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--panel);
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    border-radius: 50%;
+  }
+  & output {
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  & .card h2 {
+    font-size: clamp(16px, 2.1cqw, 22px);
+  }
+  & .reply details {
+    margin-bottom: 14px;
+  }
+  & .reply > h3:first-child {
+    color: var(--accent);
+  }
+}
+@media (hover: hover) {
+  .advisor {
+    & :is(summary, .link):hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    & :is(.list, .goal):hover {
+      background: linear-gradient(90deg, transparent, var(--tint), transparent);
+    }
+    & .viewport header button:hover,
+    & dialog button[aria-label="Close"]:hover {
+      background: var(--tint);
+      border-radius: 9px;
+    }
+    & .card:hover {
+      box-shadow: var(--shadow-raised);
+    }
+    & :is(select, input:not([type="checkbox"])):enabled:hover {
+      border-color: var(--accent);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor {
+    & :is(button, a, select, input, summary, .phase, details):not(.glass-lens) {
+      transition-property:
+        background-color, border-color, box-shadow, color, scale, opacity,
+        transform;
+      transition-duration: var(--dur-base);
+      transition-timing-function: var(--ease-riva);
+    }
+    & :is(button:enabled, a, summary):not(.glass-lens):active {
+      scale: 0.985;
+      transition-duration: var(--dur-fast);
+    }
+    & :is(.list, .primary, .link, .hero button) svg,
+    & .goal .track {
+      transition: transform var(--dur-base) var(--ease-riva);
+    }
+    & .advisor-page > :is(.title, .row, .between, .hero),
+    & .drawer-body,
+    & .reply,
+    & .phase,
+    & [data-revealed],
+    & .prompts,
+    & [role="alert"],
+    & .copy,
+    & .state-label {
+      animation: advisor-enter var(--dur-moderate) var(--ease-reveal) backwards;
+    }
+    & .grid4 > .card,
+    & section > :is(.list, .goal, details, label),
+    & article form > label,
+    & .drawer-body form > label,
+    & .drawer-body > :is(h3, p, .row, label),
+    & .reply > :not(:first-child) {
+      animation: advisor-enter var(--dur-moderate) var(--ease-riva) backwards;
+      animation-delay: var(--row-delay, 0ms);
+    }
+    & :is(.grid4, section, form, .drawer-body, .reply) > :nth-child(2) {
+      --row-delay: var(--dur-stagger);
+    }
+    & :is(.grid4, section, form, .drawer-body, .reply) > :nth-child(3) {
+      --row-delay: calc(2 * var(--dur-stagger));
+    }
+    &
+      :is(.grid4, section, form, .drawer-body, .reply)
+      > :nth-child(n + 4):nth-child(-n + 7) {
+      --row-delay: calc(3 * var(--dur-stagger));
+    }
+    & .reading,
+    & .list small,
+    & .kpi b,
+    & header b,
+    & details[open] > :not(summary),
+    & .recharts-default-tooltip {
+      animation: advisor-read var(--dur-base) var(--ease-riva);
+    }
+    & .track div {
+      animation: advisor-fill var(--dur-bar-chart) var(--ease-riva) backwards;
+      transition: transform var(--dur-moderate) var(--ease-riva);
+    }
+    & .spark,
+    & .recharts-line,
+    & .recharts-area {
+      animation: advisor-trace var(--dur-bar-chart) var(--ease-reveal) backwards;
+    }
+    & .recharts-tooltip-wrapper {
+      transition: opacity var(--dur-fast) var(--ease-riva);
+    }
+    & input[type="checkbox"]:checked,
+    & .health i,
+    & .bell i,
+    & nav button[aria-current="page"] > svg {
+      animation: advisor-confirm var(--dur-base) var(--ease-reveal);
+    }
+    & .glass-lens[aria-current="page"] {
+      transition-property:
+        transform, background-color, color, box-shadow, border-color;
+    }
+    & dialog {
+      transform: translateY(18px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform var(--dur-fast) var(--ease-reveal),
+        opacity var(--dur-fast) ease-out,
+        display var(--dur-fast) allow-discrete,
+        overlay var(--dur-fast) allow-discrete;
+    }
+    & dialog[open] {
+      transform: none;
+      opacity: 1;
+      pointer-events: auto;
+      transition-duration: var(--dur-moderate);
+    }
+    & dialog::backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity var(--dur-fast),
+        display var(--dur-fast) allow-discrete,
+        overlay var(--dur-fast) allow-discrete;
+    }
+    & dialog[open]::backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @starting-style {
+      & dialog[open] {
+        transform: translateY(18px) scale(0.96);
+        opacity: 0;
+      }
+      & dialog[open]::backdrop {
+        opacity: 0;
+      }
+    }
+    & input[type="range"]::-webkit-slider-thumb {
+      transition: transform var(--dur-fast) var(--ease-riva);
+    }
+    & input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.18);
+    }
+    @media (hover: hover) {
+      & .card:hover {
+        transform: translateY(-2px);
+      }
+      & .list:hover > svg:last-child,
+      & .link:hover > svg:last-child,
+      & .hero button:hover > svg {
+        transform: translateX(3px);
+      }
+      & .list:hover i svg {
+        transform: scale(1.07);
+      }
+      & .goal:hover .track {
+        transform: scaleY(1.15);
+      }
+      & nav .glass-lens:hover > svg {
+        transform: scale(1.06);
+      }
+    }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .advisor details {
+      interpolate-size: allow-keywords;
+    }
+    .advisor details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--dur-base) var(--ease-riva),
+        content-visibility var(--dur-base) allow-discrete;
+    }
+    .advisor details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .advisor *,
+  .advisor *::before,
+  .advisor *::after,
+  .advisor dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

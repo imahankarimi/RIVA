@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { AdvisorEntry } from "@/components/webapp/AdvisorEntry";
 import { WebappHeader } from "@/components/webapp/WebappHeader";
 import { useI18n } from "@/lib/i18n";
 import { PERIOD_OPTIONS, type PeriodMonths } from "@/lib/hooks/useReports";
@@ -43,7 +44,8 @@ export function GuestReportsView() {
             {PERIOD_OPTIONS.map((p) => (
               <button
                 key={p}
-                onClick={() => setPeriod(p)}
+                aria-pressed={p === period}
+                  onClick={() => setPeriod(p)}
                 className={cn(
                   "rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-all sm:text-[12px]",
                   p === period
@@ -59,16 +61,17 @@ export function GuestReportsView() {
 
         <PreviewChartCard title={t("analytics.financialActivity")} kind="bars" cta />
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="workspace-pair grid gap-4 sm:grid-cols-2">
           <PreviewChartCard title={t("analytics.spendingByCategory")} tone="expense" kind="donut" />
           <PreviewChartCard title={t("analytics.monthVsLast")} kind="bars" />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="workspace-pair grid gap-4 sm:grid-cols-2">
           <PreviewChartCard title={t("analytics.recurringCharges")} tone="expense" kind="line" />
           <PreviewTextCard title={t("analytics.aiInsights")} lines={4} cta />
         </div>
       </div>
+      <div className="mt-5"><AdvisorEntry /></div>
     </div>
   );
 }

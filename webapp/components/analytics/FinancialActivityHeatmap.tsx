@@ -1,18 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Card } from "@/components/ui/Card";
+import { useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Activity,
+  ChevronLeft,
+  ChevronRight,
+  ArrowDownLeft,
+  ArrowUpRight,
+} from "lucide-react";
 import { formatCurrency, type BackendCurrency } from "@/lib/currency";
 import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import type { AnalyticsData } from "@/lib/analytics";
-
-const levels = ["bg-surfaceMuted", "bg-signal-500/25", "bg-signal-500/40", "bg-signal-500/60", "bg-signal-500/80"];
-
-function intensity(amount: number, max: number) {
-  const ratio = amount / max;
-  return levels[!amount ? 0 : ratio < 0.2 ? 1 : ratio < 0.4 ? 2 : ratio < 0.65 ? 3 : 4];
-}
+import "./activity.css";
 
 export function FinancialActivityHeatmap({
   data,
@@ -21,104 +21,289 @@ export function FinancialActivityHeatmap({
   data: AnalyticsData;
   currency: BackendCurrency;
 }) {
-  const { t, locale } = useI18n();
-  const [hover, setHover] = useState<string | null>(null);
-  const { grid, columns, total, max, months, weekdays, range } = useMemo(() => {
-    // Match the UTC day keys used by deriveAnalytics, including across DST.
-    const start = Date.parse(data.rangeStart);
-    const end = Date.parse(data.rangeEnd);
+  const { t, locale } = useI18n(),
+    fa = locale === "fa";
+  const money = (n: number, signed = false) =>
+    formatCurrency(n, currency, locale, { signed });
+  const [selected, select] = useState("");
+  const [preview, peek] = useState("");
+  const track = useRef<HTMLDivElement>(null);
+  const { weeks, days, peak, total, maxWeek, range, weekdays } = useMemo(() => {
+    const lang = fa ? "fa-IR-u-ca-gregory" : "en-US";
+    const format = (options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat(lang, { timeZone: "UTC", ...options }).format;
+    const date = format({ month: "short", day: "numeric", year: "numeric" });
+    const month = format({ month: "short" });
+    const weekday = format({ weekday: "short" });
+    const weekdays = Array.from({ length: 7 }, (_, i) =>
+      weekday(Date.UTC(2023, 0, i + 1)),
+    );
+    const start = Date.parse(data.rangeStart),
+      end = Date.parse(data.rangeEnd);
     const offset = new Date(start).getUTCDay();
-    const lang = locale === "fa" ? "fa-IR-u-ca-gregory" : "en-US";
-    const date = new Intl.DateTimeFormat(lang, { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
-    const month = new Intl.DateTimeFormat(lang, { timeZone: "UTC", month: "short" });
-    const weekday = new Intl.DateTimeFormat(lang, { timeZone: "UTC", weekday: locale === "fa" ? "narrow" : "short" });
-    const weekdays = [1, 3, 5].map(row => weekday.format(Date.UTC(2023, 0, 1 + row)));
-    const grid = [];
-    const months = [];
-    let total = 0;
-    let max = 1;
-    for (let time = start, index = offset; time <= end; time += 86400000, index++) {
-      const d = new Date(time);
-      const key = d.toISOString().slice(0, 10);
-      const col = Math.floor(index / 7);
-      const row = index % 7;
-      if (time === start || (d.getUTCDate() <= 7 && row === 0 && col > 0)) {
-        if (col === 1) months.pop();
-        months.push({ col, label: month.format(d) });
-      }
+    const weeks = Array.from(
+      { length: Math.ceil(((end - start) / 86400000 + 1 + offset) / 7) },
+      () => ({ income: 0, expense: 0, label: "", first: "", last: "" }),
+    );
+    let peak = 0,
+      total = 0;
+    const days = [];
+    for (let ms = start, i = offset; ms <= end; ms += 86400000, i++) {
+      const d = new Date(ms),
+        key = d.toISOString().slice(0, 10),
+        col = Math.floor(i / 7),
+        week = weeks[col]!;
       const entry = data.dailyActivity.get(key);
-      const amount = entry?.total ?? 0;
-      total += amount;
-      max = Math.max(max, amount);
-      const label = entry
-        ? `${date.format(d)} · ${formatCurrency(amount, currency, locale)} · ${t("nav.transactions")} (${entry.transactionCount})`
-        : date.format(d);
-      grid.push({ key, col, row, amount, label });
+      if (!week.first) week.first = date(ms);
+      week.last = date(ms);
+      if (d.getUTCDate() === 1 || ms === start) week.label = month(ms);
+      if (entry) {
+        week.income += entry.income;
+        week.expense += entry.expense;
+        peak = Math.max(peak, entry.total);
+        total += entry.total;
+      }
+      days.push({ key, col, row: d.getUTCDay(), entry, label: date(ms) });
     }
-    const columns = Math.ceil((grid.length + offset) / 7);
-    return { grid, columns, total, max, months, weekdays, range: [date.format(start), date.format(end)] };
-  }, [data, locale, currency, t]);
-
+    return {
+      weeks,
+      days,
+      peak,
+      total,
+      maxWeek: Math.max(0.01, ...weeks.flatMap((w) => [w.income, w.expense])),
+      range: date(start) + " – " + date(end),
+      weekdays,
+    };
+  }, [data, fa]);
+  const panel = useRef<HTMLElement>(null);
+  const visible = useInView(panel, { amount: 0.2 });
+  const reduced = useReducedMotion();
+  const active = days.filter((d) => d.entry);
+  const current = active.find((d) => d.key === selected) ?? active.at(-1);
+  const day = active.find((d) => d.key === preview) ?? current;
+  const index = active.indexOf(current!);
+  const entry = day?.entry;
+  useEffect(() => {
+    const el = track.current;
+    const cell = el?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (el && cell && el.scrollWidth > el.clientWidth) {
+      const x = cell.offsetLeft;
+      if (
+        x < el.scrollLeft ||
+        x + cell.offsetWidth > el.scrollLeft + el.clientWidth
+      )
+        el.scrollTo({
+          left: x - el.clientWidth / 2,
+          behavior: reduced ? "auto" : "smooth",
+        });
+    }
+  }, [current, reduced]);
+  const choose = (key: string) => {
+    peek("");
+    select(key);
+  };
+  const net = entry ? entry.income - entry.expense : 0;
   return (
-    <Card className="min-w-0 gap-0 p-0">
-      <div className="flex flex-col gap-2 border-b border-line-soft px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h3 className="font-display text-[14.5px] font-bold text-ink">
-            {t("analytics.financialActivity")}
-          </h3>
-          <p className="mt-0.5 text-[12.5px] text-ink-soft">
-            <span dir="ltr" className="inline-block font-mono font-figures font-semibold text-ink">
-              {formatCurrency(total, currency, locale)}
-            </span>{" "}
-            {t("analytics.totalActivity")}
-            <span className="text-ink-faint">
-              {" "}· {range.join(" – ")}
-            </span>
-          </p>
-        </div>
-        <div className="flex items-center gap-1.5 text-[11.5px] text-ink-soft">
-          <span>{t("analytics.less")}</span>
-          {levels.map(level => <span key={level} className={cn("size-3 rounded-[3px]", level)} />)}
-          <span>{t("analytics.more")}</span>
-        </div>
-      </div>
-      <div className="relative px-3 py-4 sm:px-5" dir="ltr">
-        <div className="grid gap-px sm:gap-0.5" onPointerLeave={() => setHover(null)}
-          style={{ gridTemplateColumns: `2rem repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: "1.25rem repeat(7, 1rem)" }}>
-          {months.map(({ label, col }, i) => (
-            <span key={col} style={{ gridColumn: `${col + 2} / -1`, gridRow: 1 }}
-              className={cn("text-[11px] text-ink-faint",
-                columns - col < 2 && "invisible",
-                i === 1 && col < 4 && "max-sm:invisible",
-                columns > 40 && i % 3 !== 0 && "hidden md:block",
-                columns > 20 && columns <= 40 && i % 2 !== 0 && "hidden sm:block",
-                columns - col < 5 && columns > 20 && "max-sm:invisible")}>{label}</span>
-          ))}
-          {weekdays.map((label, i) => (
-            <span key={label} style={{ gridColumn: 1, gridRow: 3 + i * 2 }} className="text-[11px] leading-4 text-ink-faint">{label}</span>
-          ))}
-          {grid.map(cell => (
-            <div key={cell.key} role="img" aria-label={cell.label}
-              style={{ gridColumn: cell.col + 2, gridRow: cell.row + 2 }}
-              onPointerEnter={() => setHover(cell.key)}
-              onClick={() => setHover(cell.key)}
-              className={cn("rounded-[3px] hover:ring-1 hover:ring-ink", intensity(cell.amount, max))} />
-          ))}
-        </div>
-        {hover && (
-          <div className="pointer-events-none absolute inset-x-3 top-1 flex justify-center">
-            <span className="rounded-md bg-signal-500 px-2 py-1 text-center text-xs text-onSignal shadow-subtle">
-              {grid.find(cell => cell.key === hover)?.label}
-            </span>
+    <section ref={panel} className="activity-map" data-visible={visible}>
+      <div className="activity-overview">
+        <header>
+          <div>
+            <h3>
+              <Activity size={18} />
+              {t("analytics.financialActivity")}
+            </h3>
+            <small>{range}</small>
           </div>
-        )}
+          <div>
+            <bdi>{money(total)}</bdi>
+            <small>{fa ? "مجموع درآمد و هزینه" : "Income + expenses"}</small>
+          </div>
+        </header>
+        <div className="activity-legend">
+          <span>{fa ? "جمع هفتگی" : "Weekly totals"}</span>
+          <span className="inflow">{t("nav.income")}</span>
+          <span className="outflow">{t("nav.expenses")}</span>
+        </div>
+        <div className="calendar-layout" dir="ltr">
+          <div className="day-labels">
+            {weekdays.map((name, i) => (
+              <span key={i} style={{ gridRow: i + 2 }}>
+                {name}
+              </span>
+            ))}
+          </div>
+          <div className="week-scroll" ref={track}>
+            <div
+              className="week-field"
+              key={range}
+              style={{
+                gridTemplateColumns: `repeat(${weeks.length},minmax(19px,1fr))`,
+              }}
+              onMouseLeave={() => peek("")}
+            >
+              {day && (
+                <div
+                  aria-hidden
+                  className="week-marker"
+                  style={{ transform: `translateX(${day.col * 100}%)` }}
+                />
+              )}
+              <div aria-hidden className="activity-scan" />
+              {weeks.map((w, i) => (
+                <div
+                  className="pulse-week"
+                  key={i}
+                  style={{
+                    gridColumn: i + 1,
+                    animationDelay: (i / weeks.length) * 340 + "ms",
+                  }}
+                  title={`${w.first} – ${w.last} · ${t("nav.income")} ${money(w.income)} · ${t("nav.expenses")} ${money(w.expense)}`}
+                >
+                  <div>
+                    <i
+                      className="inflow"
+                      style={{
+                        minHeight: w.income ? 3 : 0,
+                        height: (100 * w.income) / maxWeek + "%",
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <i
+                      className="outflow"
+                      style={{
+                        minHeight: w.expense ? 3 : 0,
+                        height: (100 * w.expense) / maxWeek + "%",
+                      }}
+                    />
+                  </div>
+                  <span>{w.label}</span>
+                </div>
+              ))}
+              {days.map((d) => {
+                const style = {
+                  gridColumn: d.col + 1,
+                  gridRow: d.row + 2,
+                  animationDelay: (d.col / weeks.length) * 340 + "ms",
+                };
+                if (!d.entry)
+                  return (
+                    <span className="quiet-day" key={d.key} style={style} />
+                  );
+                const label = d.label + " · " + money(d.entry.total);
+                return (
+                  <button
+                    className="active-day"
+                    style={style}
+                    key={d.key}
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={current === d}
+                    data-lit={day === d}
+                    onMouseEnter={() => peek(d.key)}
+                    onMouseLeave={() => peek("")}
+                    onClick={() => choose(d.key)}
+                    onFocus={() => peek(d.key)}
+                    onBlur={() => peek("")}
+                  >
+                    <i
+                      style={{
+                        opacity:
+                          0.46 + 0.54 * Math.sqrt(d.entry.total / (peak || 1)),
+                        scale:
+                          0.68 + 0.32 * Math.sqrt(d.entry.total / (peak || 1)),
+                      }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <footer>
+          <span>
+            {active.length} {fa ? "روز فعال" : "active days"}
+          </span>
+          <span>
+            {fa ? "فعالیت روزانه" : "Daily activity"} <i /> <i /> <i /> <i />{" "}
+            {money(peak)}
+          </span>
+        </footer>
       </div>
-
-      {data.zeroSpend && data.all.length === 0 && (
-        <p className="border-t border-line-soft px-5 py-3 text-[12.5px] text-ink-soft">
-          {t("analytics.emptyActivityBody")}
-        </p>
+      {entry && day ? (
+        <aside>
+          <div className="day-controls">
+            <select
+              aria-label={fa ? "روز فعال" : "Active day"}
+              value={day.key}
+              onChange={(e) => choose(e.target.value)}
+            >
+              {active.map((d) => (
+                <option value={d.key} key={d.key}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+            <button
+              aria-label={fa ? "روز فعال قبلی" : "Previous active day"}
+              disabled={index <= 0}
+              onClick={() => choose(active[index - 1]!.key)}
+            >
+              <ChevronLeft size={17} />
+            </button>
+            <button
+              aria-label={fa ? "روز فعال بعدی" : "Next active day"}
+              disabled={index === active.length - 1}
+              onClick={() => choose(active[index + 1]!.key)}
+            >
+              <ChevronRight size={17} />
+            </button>
+          </div>
+          <div aria-live="polite">
+            <small>
+              {fa ? "خالص روز" : "Daily net"} · {entry.transactionCount}{" "}
+              {fa
+                ? "تراکنش"
+                : entry.transactionCount === 1
+                  ? "transaction"
+                  : "transactions"}
+            </small>
+            <strong
+              key={day.key}
+              className={net < 0 ? "outflow" : net > 0 ? "inflow" : ""}
+            >
+              <bdi>{money(net, true)}</bdi>
+            </strong>
+            <div className="day-meter" aria-hidden="true">
+              <span key={day.key} />
+              <i
+                style={{
+                  width: (100 * entry.income) / (entry.total || 1) + "%",
+                }}
+              />
+              <i
+                style={{
+                  width: (100 * entry.expense) / (entry.total || 1) + "%",
+                }}
+              />
+            </div>
+            <div className="day-line">
+              <ArrowDownLeft className="inflow" size={16} />
+              {t("nav.income")}
+              <bdi key={day.key}>{money(entry.income)}</bdi>
+            </div>
+            <div className="day-line">
+              <ArrowUpRight className="outflow" size={16} />
+              {t("nav.expenses")}
+              <bdi key={day.key}>{money(entry.expense)}</bdi>
+            </div>
+          </div>
+        </aside>
+      ) : (
+        <aside>
+          <p>{t("analytics.emptyActivityBody")}</p>
+        </aside>
       )}
-    </Card>
+    </section>
   );
 }

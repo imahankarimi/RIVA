@@ -1,4 +1,6 @@
 "use client";
+import { useContext } from "react";
+import { Drawer } from "./SessionNavigation";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -32,11 +34,7 @@ export function WebappTopbar() {
   const isAssistant =
     !isGuest && (pathname === "/assistant" || pathname?.startsWith("/assistant/"));
 
-  const handleMenuToggle = () => {
-    if (typeof window !== "undefined" && (window as any).__assistantToggleSidebar) {
-      (window as any).__assistantToggleSidebar();
-    }
-  };
+  const drawer = useContext(Drawer);
 
   return (
     <header
@@ -52,7 +50,7 @@ export function WebappTopbar() {
           // AI Assistant: Show Glisse menu button in logo position
           <Button
             variant="glass"
-            onClick={handleMenuToggle}
+            onClick={drawer.toggle} aria-expanded={drawer.open}
             className={cn(
               "flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-0"
             )}

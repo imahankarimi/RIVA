@@ -135,3 +135,145 @@
 .riva-global-content { display: contents; }
 html:not([data-riva-entry]) .riva-loader-screen { display: none; }
 html[data-riva-entry] .riva-global-content:not([data-exiting]) { visibility: hidden; }
+
+/* Structural previews never encode amounts, trends or completion percentages. */
+.riva-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+  font-size: 13px;
+  color: rgb(var(--c-ink-soft));
+}
+.riva-pending svg { color: rgb(var(--c-primary)); }
+.riva-finance-loading {
+  --rl-fill: rgb(var(--c-ink) / .085);
+  --rl-rule: rgb(var(--c-line));
+  container-type: inline-size;
+  min-width: 0;
+  position: relative;
+}
+.riva-finance-loading > .riva-pending { margin-bottom: 14px; }
+.riva-finance-loading > div { display: grid; gap: 18px; grid-template-columns: minmax(0,1fr); }
+.riva-finance-loading :is(.rl-grid,.rl-summary,.rl-pair) {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.riva-finance-loading .rl-pair { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.riva-finance-loading[data-view=dashboard] .rl-summary { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.riva-finance-loading :is(.rl-grid > div,.rl-summary > div,.rl-pair > div,.rl-list) {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(14px, 2cqi, 21px);
+  border-radius: 18px;
+  border: 1px solid var(--rl-rule);
+  background-color: rgb(var(--c-surface));
+  font-size: 14px;
+  color: rgb(var(--c-ink-soft));
+  font-weight: 600;
+}
+.riva-finance-loading i { display: block; height: 10px; background: var(--rl-fill); border-radius: 6px; }
+.rl-summary i { width: min(76%, 138px); height: 24px; margin-top: 14px; }
+[data-view=dashboard] .rl-summary > div { min-height: 126px; }
+.rl-tabs { display: flex; gap: 8px; }
+.rl-tabs i { height: 32px; width: min(22%, 94px); }
+.rl-tabs i:first-child { width: 52px; }
+.rl-plot {
+  margin: 30px 0 16px;
+  height: 200px;
+  background:
+    repeating-linear-gradient(to bottom, var(--rl-rule) 0 1.5px, transparent 1.5px 25%),
+    repeating-linear-gradient(to right, rgb(var(--c-line) / .4) 0 1px, transparent 1px 16.6667%);
+  border-bottom: 1px solid var(--rl-rule);
+}
+.rl-calendar {
+  margin: 25px 0 10px;
+  height: 154px;
+  background: repeating-linear-gradient(to bottom, var(--rl-fill) 0 18px,transparent 18px 22px);
+  mask-image: repeating-linear-gradient(to right,black 0 calc(4% - 3px),transparent calc(4% - 3px) 4%);
+}
+.rl-health { display: grid; grid-template-columns: 39% 1fr; gap: 6%; align-items: center; margin-top: 14px; }
+.rl-health svg { width: 100%; stroke: var(--rl-fill); fill: none; }
+.rl-health .rl-row { grid-template-columns: 1fr 22%; }
+.rl-health .rl-row > i:first-child { display: none; }
+.rl-ring { width: min(64%, 192px); aspect-ratio: 1; border-radius: 50%; border: 22px solid var(--rl-fill); margin: 24px auto; }
+.rl-row { display: grid; grid-template-columns: 34px 1fr 17%; gap: 12px; align-items: center; min-height: 60px; }
+.rl-row + .rl-row { border-top: 1px solid rgb(var(--c-line-soft)); }
+.rl-row > i:first-child { height: 34px; border-radius: 11px; }
+.rl-row div i + i { width: 30%; height: 7px; margin-top: 7px; }
+.rl-wallet {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  min-height: 168px;
+  padding: 20px;
+  background-image: linear-gradient(115deg, rgb(var(--c-primary) / .085),transparent);
+}
+.rl-wallet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(circle at 110% 135%,transparent 0 9px,rgb(var(--c-primary) / .14) 9px 10px);
+  mask-image: linear-gradient(105deg, transparent 26%, black);
+  z-index: -1;
+}
+.rl-wallet i:first-child { width: 47%; height: 14px; }
+.rl-wallet i:nth-child(2) { width: 22%; margin-top: 10px; }
+.rl-wallet i:last-child { width: 38%; height: 22px; margin-top: 68px; margin-inline-start: auto; }
+.rl-balance-dial { display: grid; justify-items: center; gap: var(--space-3); padding-block: var(--space-4); }
+.rl-balance-dial::before {
+  content: "";
+  width: min(90%, 274px);
+  aspect-ratio: 1.65;
+  border: 24px solid var(--rl-fill);
+  border-radius: 50%;
+  transform: rotate(-5deg);
+}
+.rl-balance-dial i:first-child { width: 40%; }
+.rl-balance-dial i:last-child { width: 58%; height: 24px; }
+@container (max-width: 920px) {
+  .riva-finance-loading .rl-pair { grid-template-columns: minmax(0,1fr); }
+  .riva-finance-loading .rl-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .rl-health svg { max-width: 210px; justify-self: center; }
+}
+@container (max-width: 620px) {
+  .riva-finance-loading :is(.rl-grid,.rl-summary) { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .riva-finance-loading[data-view=dashboard] .rl-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  [data-view=accounts] .rl-summary > div { display: flex; justify-content: space-between; align-items: center; min-height: 72px; }
+  [data-view=accounts] .rl-summary i { margin: 0; width: 34%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .riva-finance-loading :is(.rl-summary > div,.rl-pair > div,.rl-grid > div,.rl-list)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg,transparent 30%,rgb(var(--c-primary) / .065),transparent 70%);
+    animation: riva-data-scan 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .riva-pending svg { animation: riva-signal-fade 1.4s ease-in-out infinite alternate; }
+  .riva-data-ready { animation: riva-data-in 210ms ease-out; }
+  @keyframes riva-data-in { from { opacity: .35; } }
+  @keyframes riva-data-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes riva-signal-fade { to { opacity: .45; } }
+}
+.riva-refresh-line {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgb(var(--c-primary) / .16);
+}
+.riva-refresh-line::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgb(var(--c-primary)), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .riva-refresh-line::before { animation: riva-data-scan 1.4s ease-in-out infinite; }
+}

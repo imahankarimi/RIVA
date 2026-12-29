@@ -1,62 +1,34 @@
 "use client";
 
+import { FinancialLoading, RefreshLine } from "../../../../design-system/FinancialLoading";
 import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 import { ArrowLeftRight, TrendingDown, TrendingUp, Wallet } from "lucide-react";
-import Link from "next/link";
 import { motion } from "framer-motion";
 
 import { Topbar } from "@/components/layout/Topbar";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { StaggerContainer, StaggerItem } from "@/components/motion/Stagger";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { Card, CardHeader, CardTitle, CardAction } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Alert } from "@/components/ui/Alert";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { ErrorState, EmptyState } from "@/components/ui/StateViews";
-import { ExpenseCategoryChart } from "@/components/reports/ExpenseCategoryChart";
+import { ErrorState } from "@/components/ui/StateViews";
+import {
+  AccountsPanel,
+  Latest,
+  Spending,
+} from "@/components/dashboard/FinancePanels";
+import { useMemo } from "react";
+import { deriveAnalytics } from "@/lib/analytics";
 import { FinancialOverview } from "@/components/dashboard/FinancialOverview";
 import { MoneyMovement } from "@/components/dashboard/MoneyMovement";
 import { HealthScoreCard } from "@/components/dashboard/HealthScore";
-import { AccountCards } from "@/components/dashboard/AccountCards";
-import { RecentTransactionsTable } from "@/components/dashboard/RecentTransactionsTable";
 import { useAddIncome } from "@/components/transactions/AddIncomeContext";
 import { useI18n } from "@/lib/i18n";
 import { useBusiness, useAuth } from "@/app/providers";
 import { useOverview } from "@/lib/hooks/useOverview";
-import { useReports, momTrend } from "@/lib/hooks/useReports";
+import { deriveReports, momTrend } from "@/lib/hooks/useReports";
 import { formatCurrency } from "@/lib/currency";
-
-function DashboardLoading() {
-  const blocks: [string, number][] = [
-    ["col-span-12 lg:col-span-8", 6],
-    ["col-span-12 lg:col-span-4", 4],
-    ["col-span-12 lg:col-span-4", 4],
-    ["col-span-12 lg:col-span-4", 4],
-    ["col-span-12 lg:col-span-4", 3],
-    ["col-span-12", 8],
-  ];
-  return (
-    <div className="grid grid-cols-12 gap-4">
-      {blocks.map(([span, lines], index) => (
-        <div key={index} className={span}>
-          <div className="rounded-xl bg-card p-4 ring-1 ring-line">
-            <div className="flex items-center justify-between">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="size-4 rounded-full" />
-            </div>
-            <div className="mt-4 space-y-2.5">
-              {Array.from({ length: lines }).map((_, i) => (
-                <Skeleton key={i} className="h-3 w-full" />
-              ))}
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function OverviewPage() {
   const { t, locale } = useI18n();
@@ -65,26 +37,34 @@ export default function OverviewPage() {
   const { openAddIncome } = useAddIncome();
 
   const {
+    refreshing,
     stats,
-    recentTransactions,
+    transactions,
     accounts,
+    accountsUsingDemoData,
     status,
     error,
     usingDemoData,
     refetch,
   } = useOverview(business?.id ?? null);
 
-  const reports = useReports(business?.id ?? null);
+  const reports = useMemo(
+    () => ({ transactions, data: deriveReports(transactions, 6) }),
+    [transactions],
+  );
+  const spending = useMemo(() => {
+    const now = new Date();
+    return deriveAnalytics(
+      reports.transactions,
+      new Date(now.getFullYear(), now.getMonth() - 5, 1),
+    );
+  }, [reports.transactions]);
 
   return (
     <div className="flex min-h-screen flex-col">
       <Topbar title={t("nav.overview")} />
 
       <main className="relative mx-auto w-full max-w-content flex-1 px-4 pb-10 pt-6 sm:px-6 xl:max-w-[1400px]">
-        {/* Layered ambient gradients for depth */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[500px] bg-gradient-to-b from-signal-50/35 via-signal-100/10 to-transparent dark:from-signal-950/20 dark:via-signal-900/8" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[300px] bg-[radial-gradient(ellipse_at_top,rgba(113,135,155,0.08),transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(113,135,155,0.12),transparent_60%)]" />
-
         <div className="relative space-y-6">
           {/* Page heading with refined hierarchy */}
           <motion.div
@@ -113,10 +93,7 @@ export default function OverviewPage() {
               </h2>
             </div>
 
-            <motion.div
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
               <InteractiveHoverButton
                 text={t("overview.logTransaction")}
                 type="button"
@@ -125,6 +102,7 @@ export default function OverviewPage() {
             </motion.div>
           </motion.div>
 
+          {refreshing && <RefreshLine label={t("common.loading")} />}
           {usingDemoData && status !== "loading" && (
             <Alert variant="warning">{t("common.demoDataNotice")}</Alert>
           )}
@@ -137,9 +115,9 @@ export default function OverviewPage() {
               retryLabel={t("common.retry")}
             />
           ) : status === "loading" ? (
-            <DashboardLoading />
+            <FinancialLoading view="dashboard" t={t} />
           ) : (
-            <div className="flex flex-1 flex-col gap-5">
+            <div className="riva-data-ready flex flex-1 flex-col gap-5">
               {/* KPI row with enhanced visual hierarchy */}
               <StaggerContainer className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                 <StaggerItem>
@@ -159,7 +137,11 @@ export default function OverviewPage() {
                     icon={TrendingUp}
                     tone="revenue"
                     trendPct={momTrend(reports.data.months, "revenue")}
-                    trendLabel={t("overview.vsLastMonth")}
+                    trendLabel={
+                      locale === "fa"
+                        ? "تراکنش‌های این ماه نسبت به ماه قبل"
+                        : "This month’s entries vs last month"
+                    }
                   />
                 </StaggerItem>
 
@@ -171,7 +153,11 @@ export default function OverviewPage() {
                     icon={TrendingDown}
                     tone="expense"
                     trendPct={momTrend(reports.data.months, "expenses")}
-                    trendLabel={t("overview.vsLastMonth")}
+                    trendLabel={
+                      locale === "fa"
+                        ? "تراکنش‌های این ماه نسبت به ماه قبل"
+                        : "This month’s entries vs last month"
+                    }
                     invertTrendColor
                   />
                 </StaggerItem>
@@ -184,21 +170,32 @@ export default function OverviewPage() {
                     icon={ArrowLeftRight}
                     tone="cash"
                     trendPct={momTrend(reports.data.months, "cashFlow")}
-                    trendLabel={t("overview.vsLastMonth")}
+                    trendLabel={
+                      locale === "fa"
+                        ? "تراکنش‌های این ماه نسبت به ماه قبل"
+                        : "This month’s entries vs last month"
+                    }
                   />
                 </StaggerItem>
               </StaggerContainer>
 
               {/* Enhanced widget grid with refined spacing and visual rhythm */}
-              <div className="grid grid-cols-12 gap-4 sm:gap-5">
+              <div className="overview-grid grid grid-cols-12 gap-4">
                 {/* Row 1 — two tall cards, equal split */}
                 <div className="col-span-12 lg:col-span-6">
-                  {reports.isEmpty ? (
+                  {!reports.transactions.length ? (
                     <Card className="min-h-[260px]">
-                      <CardContentEmpty title={t("overview.noChartData")} body={t("overview.noChartDataBody")} />
+                      <CardContentEmpty
+                        title={t("overview.noChartData")}
+                        body={t("overview.noChartDataBody")}
+                      />
                     </Card>
                   ) : (
-                    <FinancialOverview transactions={reports.transactions} months={reports.data.months} currency={business.currency} />
+                    <FinancialOverview
+                      transactions={reports.transactions}
+                      months={reports.data.months}
+                      currency={business.currency}
+                    />
                   )}
                 </div>
 
@@ -208,44 +205,42 @@ export default function OverviewPage() {
 
                 {/* Row 2 — three equal columns */}
                 <div className="col-span-12 lg:col-span-4">
-                  <AccountCards accounts={accounts} currency={business.currency} />
+                  <AccountsPanel
+                    accounts={accounts}
+                    currency={business.currency}
+                    unavailable={accountsUsingDemoData}
+                    onRetry={refetch}
+                  />
                 </div>
 
                 <div className="col-span-12 lg:col-span-4">
-                  {reports.isEmpty ? (
+                  {!reports.transactions.length ? (
                     <Card className="min-h-[260px]">
                       <CardContentEmpty title={t("overview.noChartData")} />
                     </Card>
                   ) : (
-                    <MoneyMovement transactions={reports.transactions} currency={business.currency} />
+                    <MoneyMovement
+                      transactions={reports.transactions}
+                      currency={business.currency}
+                    />
                   )}
                 </div>
 
                 <div className="col-span-12 lg:col-span-4">
-                  <Card className="flex h-full flex-col p-0">
-                    <CardHeader className="flex flex-row items-center justify-between px-5 pt-4">
-                      <CardTitle className="text-[14.5px] font-bold">{t("overview.expenseBreakdown")}</CardTitle>
-                      <CardAction>
-                        <Link href="/reports">
-                          <Button variant="ghost" size="sm" className="h-8 text-xs">
-                            {t("common.seeAll")}
-                          </Button>
-                        </Link>
-                      </CardAction>
-                    </CardHeader>
-                    <div className="flex-1 pr-4 pt-0">
-                      {reports.data.categories.length === 0 ? (
-                        <EmptyState title={t("overview.noChartData")} />
-                      ) : (
-                        <ExpenseCategoryChart categories={reports.data.categories.slice(0, 5)} currency={business.currency} />
-                      )}
-                    </div>
-                  </Card>
+                  <Spending
+                    groups={spending.categories}
+                    currency={business.currency}
+                    period={t("reports.last6Months")}
+                  />
                 </div>
 
                 {/* Row 3 — full-width detail table */}
                 <div className="col-span-12">
-                  <RecentTransactionsTable transactions={recentTransactions} />
+                  <Latest
+                    rows={[...reports.transactions]
+                      .sort((a, b) => b.date.localeCompare(a.date))
+                      .slice(0, 5)}
+                  />
                 </div>
               </div>
             </div>

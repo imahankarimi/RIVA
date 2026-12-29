@@ -47,14 +47,14 @@ export function useOverview(businessId: string | null) {
 
   return {
     stats,
+    refreshing: accountsResult.refreshing || transactionsResult.refreshing,
     accounts: accountsResult.accounts,
+    accountsUsingDemoData: accountsResult.usingDemoData,
+    transactions: transactionsResult.transactions,
     recentTransactions: transactionsResult.transactions.slice(0, 5),
     status,
     error: accountsResult.error ?? transactionsResult.error,
     usingDemoData: accountsResult.usingDemoData || transactionsResult.usingDemoData,
-    refetch: () => {
-      accountsResult.refetch();
-      transactionsResult.refetch();
-    },
+    refetch: () => Promise.all([accountsResult.refetch(), transactionsResult.refetch()]),
   };
 }

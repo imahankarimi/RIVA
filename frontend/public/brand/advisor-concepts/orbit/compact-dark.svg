@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" color="#FFFFFF" role="img" aria-label="RIVA Advisor">
+<g transform="translate(5 8) scale(0.128193)">
+<path id="riva-symbol" fill="currentColor" fill-rule="evenodd" d="M76.176 0 L0 76.172 L70.84 146.999 L98.37 119.471 L53.505 74.608 L96.417 31.698 L143.822 79.102 L104.593 118.332 L133.272 147 L202.819 77.466 L125.35 0 Z M77.561 2.273 L86.915 2.273 L153.753 69.111 L146.103 76.761 L77.561 8.881 Z"/>
+</g>
+<path stroke="#101C2C" stroke-width="3.8" fill="none" d="M3 28C12 30 39 12 33 8"/>
+<path stroke="#81AEFF" stroke-width="1.8" fill="none" d="M8 16C-9 33 11 31 27 17S28 6 24 7"/>
+<circle cx="31" cy="13" r="2.4" fill="#81AEFF"/>
+</svg>

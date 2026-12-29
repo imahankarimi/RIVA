@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, Plus, Wallet } from "lucide-react";
 import { Button, SearchField, SegmentedControl } from "@/components/glisse";
+import { CashSubnav } from "@/components/webapp/CashSubnav";
 import { WebappHeader } from "@/components/webapp/WebappHeader";
 import { useI18n } from "@/lib/i18n";
 import { usePreview } from "@/components/preview/PreviewProvider";
@@ -77,6 +78,7 @@ export function GuestTransactionsView({ mode }: { mode: Mode }) {
         }
       />
 
+      {mode !== "all" && <CashSubnav active={mode === "expense" ? "expenses" : "income"} />}
       <GuestBanner />
 
       <div className="space-y-6 sm:space-y-7">

@@ -112,7 +112,7 @@ export function deriveReports(transactions: Transaction[], windowMonths: number,
 }
 
 export function useReports(businessId: string | null, windowMonths: PeriodMonths = 6) {
-  const { transactions, status, error, usingDemoData, refetch } = useTransactions(businessId);
+  const { transactions, status, error, usingDemoData, refreshing, refetch } = useTransactions(businessId);
 
   const data = useMemo(() => deriveReports(transactions, windowMonths), [transactions, windowMonths]);
 
@@ -120,6 +120,7 @@ export function useReports(businessId: string | null, windowMonths: PeriodMonths
     data,
     transactions,
     status,
+    refreshing,
     error,
     usingDemoData,
     refetch,

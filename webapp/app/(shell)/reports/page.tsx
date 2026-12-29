@@ -1,17 +1,16 @@
 "use client";
 
+import { FinancialLoading, RefreshLine } from "../../../../design-system/FinancialLoading";
 import { useMemo, useState } from "react";
 import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 import { motion } from "framer-motion";
 import { BarChart3, TrendingUp } from "lucide-react";
+import { AdvisorEntry } from "@/components/webapp/AdvisorEntry";
 import { WebappHeader } from "@/components/webapp/WebappHeader";
 import { WebappNotice } from "@/components/webapp/WebappNotice";
 import { FinancialActivityHeatmap } from "@/components/analytics/FinancialActivityHeatmap";
-import { CategoryDonut } from "@/components/analytics/CategoryDonut";
-import { MonthComparison } from "@/components/analytics/MonthComparison";
 import { RecurringDetector } from "@/components/analytics/RecurringDetector";
 import { AiInsights } from "@/components/analytics/AiInsights";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { useI18n } from "@/lib/i18n";
 import { useBusiness } from "@/app/providers";
@@ -20,6 +19,11 @@ import { GuestReportsView } from "@/components/preview/views/GuestReportsView";
 import { useReports, PERIOD_OPTIONS, type PeriodMonths } from "@/lib/hooks/useReports";
 import { deriveAnalytics, detectRecurring } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import dynamic from "next/dynamic";
+import { ChartPending } from "@/components/webapp/ChartPending";
+
+
+const SpendingReport = dynamic(() => import("@/components/analytics/SpendingReport").then(m => m.SpendingReport), { loading: ChartPending });
 
 const PERIOD_LABEL_KEY: Record<PeriodMonths, string> = {
   3: "reports.last3Months",
@@ -33,12 +37,14 @@ export default function ReportsPage() {
   const { isGuest } = usePreview();
   const [period, setPeriod] = useState<PeriodMonths>(6);
 
-  const { data, transactions, status, error, usingDemoData, refetch, isEmpty } =
+  const { data, transactions, refreshing, status, error, usingDemoData, refetch, isEmpty } =
     useReports(business?.id ?? null, period);
 
   const windowStart = useMemo(() => {
     const d = new Date();
-    d.setMonth(d.getMonth() - period);
+    d.setDate(1);
+    d.setHours(0, 0, 0, 0);
+    d.setMonth(d.getMonth() - period + 1);
     return d;
   }, [period]);
 
@@ -60,7 +66,8 @@ export default function ReportsPage() {
         title={t("webapp.nav.insights")}
       />
 
-      <WebappNotice variant={usingDemoData ? "demo" : undefined} />
+      {refreshing && <RefreshLine label={t("common.loading")} />}
+      <WebappNotice variant={usingDemoData && status !== "loading" ? "demo" : undefined} />
 
       {status === "error" ? (
         <ErrorState
@@ -69,13 +76,15 @@ export default function ReportsPage() {
           onRetry={refetch}
           retryLabel={t("common.retry")}
         />
+      ) : status === "loading" ? (
+        <FinancialLoading view="reports" t={t} />
       ) : isEmpty ? (
         <EmptyState title={t("reports.noData")} body={t("reports.noDataBody")} />
       ) : (
         <div className="space-y-5">
           {/* Period selector */}
           <motion.div
-            initial={{ opacity: 0, y: 4 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-3"
           >
@@ -106,34 +115,21 @@ export default function ReportsPage() {
             </div>
           </motion.div>
 
-          {status === "loading" ? (
-            <div className="space-y-4">
-              <div className="h-64 rounded-2xl bg-surface" />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="h-72 rounded-2xl bg-surface" />
-                <div className="h-72 rounded-2xl bg-surface" />
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
+          <div className="riva-data-ready space-y-4">
               {/* Row 1 — Financial Activity Heatmap */}
               <FinancialActivityHeatmap data={analytics} currency={business.currency} />
 
-              {/* Row 2 — Donut + Month Comparison */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <CategoryDonut internal data={analytics} currency={business.currency} />
-                <MonthComparison data={analytics} currency={business.currency} />
-              </div>
+              <SpendingReport key={period} data={analytics} currency={business.currency} />
 
               {/* Row 3 — Recurring + AI Insights */}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="workspace-pair grid gap-4 sm:grid-cols-2">
                 <RecurringDetector recurring={recurring} currency={business.currency} />
                 <AiInsights facts={analytics.insights} />
               </div>
-            </div>
-          )}
+          </div>
         </div>
       )}
+      <div className="mt-5"><AdvisorEntry /></div>
     </div>
   );
 }

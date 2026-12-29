@@ -144,6 +144,33 @@ class SMTPEmailProvider(EmailProvider):
         return bool(self.host and self.port and self.from_email)
 
 
+class ResendEmailProvider(EmailProvider):
+    """Resend email provider (production). Uses the shared ResendService."""
+
+    def __init__(self):
+        self.from_email = os.getenv("RESEND_FROM_EMAIL", "RIVA <noreply@theriva.ir>")
+
+    def send(self, message: EmailMessage) -> bool:
+        if not self.is_configured():
+            return False
+        try:
+            from resend_service import get_resend_service
+
+            result = get_resend_service().send_html(
+                to=message.to,
+                subject=message.subject,
+                html=message.html_body or message.text_body,
+                text=message.text_body,
+            )
+            return result.ok
+        except Exception as e:  # never raise out of a send
+            print(f"Resend delivery failed: {type(e).__name__}")
+            return False
+
+    def is_configured(self) -> bool:
+        return bool(os.getenv("RESEND_API_KEY") and self.from_email)
+
+
 class NullEmailProvider(EmailProvider):
     """Provider that does nothing - for when email is not configured.
 
@@ -161,14 +188,18 @@ def get_email_provider() -> EmailProvider:
     """Get the configured email provider.
 
     Provider selection (first match wins):
-    1. SENDGRID_API_KEY set → SendGrid
-    2. SMTP_HOST set → SMTP
-    3. DEVELOPMENT=true → Console (dev only)
-    4. Otherwise → Null (logs warning, returns False on send)
+    1. RESEND_API_KEY set → Resend
+    2. SENDGRID_API_KEY set → SendGrid
+    3. SMTP_HOST set → SMTP
+    4. DEVELOPMENT=true → Console (dev only)
+    5. Otherwise → Null (logs warning, returns False on send)
 
     Returns:
         Configured provider or NullEmailProvider
     """
+    if os.getenv("RESEND_API_KEY"):
+        return ResendEmailProvider()
+
     if os.getenv("SENDGRID_API_KEY"):
         return SendGridEmailProvider()
 

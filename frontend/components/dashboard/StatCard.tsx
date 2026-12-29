@@ -46,7 +46,7 @@ export function StatCard({
   const t = toneStyles[tone];
 
   return (
-    <AnimatedCard data-financial-tone={tone} delay={delay} className="relative overflow-hidden p-4 sm:p-5">
+    <AnimatedCard data-financial-tone={tone} delay={delay} className="relative h-full overflow-hidden p-4 sm:p-5">
       {/* Subtle tonal accent at the top edge — ties the KPI to its semantic tone. */}
       <span
         aria-hidden
@@ -86,7 +86,7 @@ export function StatCard({
       />
 
       {/* Always reserve space for trend to maintain consistent card heights */}
-      <div className="mt-2 flex min-h-[26px] items-center gap-1 text-[11.5px]">
+      <div className="mt-2 flex flex-wrap min-h-[26px] items-center gap-1 text-[11.5px]">
         {hasTrend && (
           <>
             <motion.span

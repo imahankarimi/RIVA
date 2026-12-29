@@ -2,14 +2,17 @@ import json
 import os
 import base64
 import secrets
-from datetime import datetime, timedelta
-from decimal import Decimal
+from datetime import date, datetime, timedelta
+from typing import Literal
 
-from fastapi import Body, Depends, FastAPI, HTTPException, Request, status
+from fastapi import BackgroundTasks, Body, Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
+from fastapi.encoders import jsonable_encoder
+import planning_service as planning
+from decimal import Decimal
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from rate_limiter import (
@@ -22,7 +25,7 @@ from rate_limiter import (
 from timeout_middleware import timeout_middleware
 
 from account_service import create_default_accounts
-from accounting_service import compute_account_balances, compute_overview, create_journal_entry, summarize_entry
+from accounting_service import accounts_with_balances, compute_overview, create_journal_entry, summarize_entry
 from ai_service import (
     format_currency_fa,
     parse_accounting_message,
@@ -54,6 +57,7 @@ from conversation_service import (
     verify_user_owns_business,
 )
 from database import get_db
+from advisor_service import Workspace, evidence, save_workspace
 from financial_periods import parse_period, default_period
 from models import (
     Account,
@@ -62,6 +66,7 @@ from models import (
     ChatConversation,
     ChatMessageRow,
     JournalEntry,
+    JournalLine,
     User,
     UserSession,
     AuditLog,
@@ -75,6 +80,7 @@ from report_service import (
 from schemas import (
     SUPPORTED_CURRENCIES,
     AccountResponse,
+    AccountCreate,
     AIAccountingAction,
     AuthResponse,
     BusinessContextResponse,
@@ -167,7 +173,10 @@ async def add_timeout_middleware(request: Request, call_next):
 # Add rate limit headers to all responses
 @app.middleware("http")
 async def add_rate_limit_headers(request: Request, call_next):
-    return await rate_limit_middleware(request, call_next)
+    response = await rate_limit_middleware(request, call_next)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.get("/")
@@ -380,7 +389,7 @@ def _audit_log(
 # ---------------------------------------------------------------------------
 
 @app.post("/api/auth/signup", response_model=AuthResponse, status_code=201)
-def signup(request: Request, data: SignupRequest, db: Session = Depends(get_db)):
+def signup(request: Request, data: SignupRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     # Rate limit: 3 signups per hour per IP (prevent abuse).
     # Sync rate-limit check — FastAPI runs sync `def` endpoints in a threadpool,
     # so the blocking in-memory limiter and DB/DB writes stay off the event loop.
@@ -451,6 +460,19 @@ def signup(request: Request, data: SignupRequest, db: Session = Depends(get_db))
         ip_address=get_client_ip(request),
     )
     db.commit()
+
+    # Welcome Email: queued after the account is fully committed, so a mail
+    # problem can never fail registration. Delivery is idempotent per account
+    # (email_deliveries unique on user_id + email_type).
+    try:
+        from email_service import send_welcome_email_bg
+
+        background_tasks.add_task(send_welcome_email_bg, user.id, business.id)
+    except Exception:
+        import logging
+
+        logging.getLogger(__name__).exception("failed to queue welcome email")
+
     return _auth_response_with_tokens(user, access_token, refresh_token)
 
 
@@ -557,6 +579,42 @@ def switch_business(
     db.commit()
     db.refresh(user)
     return _current_user_response(db, user)
+
+
+# ---------------------------------------------------------------------------
+# Resend delivery webhook
+# ---------------------------------------------------------------------------
+
+
+@app.post("/api/webhooks/resend", response_model=dict)
+async def resend_webhook(request: Request):
+    """Verify and apply a Resend delivery event.
+
+    Fails closed: without RESEND_WEBHOOK_SECRET every request is rejected.
+    Duplicate events and unknown message ids are accepted quietly (Resend
+    retries on non-2xx, so 200 is right for anything we cannot act on).
+    """
+    from resend_webhook import handle_event, parse_event, verify_signature
+
+    payload = await request.body()
+    ok = verify_signature(
+        payload,
+        request.headers.get("svix-id"),
+        request.headers.get("svix-timestamp"),
+        request.headers.get("svix-signature"),
+    )
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid webhook signature",
+        )
+
+    event = parse_event(payload)
+    if not event:
+        raise HTTPException(status_code=400, detail="Invalid webhook payload")
+
+    action = handle_event(event)
+    return {"received": True, "action": action}
 
 
 # ---------------------------------------------------------------------------
@@ -998,28 +1056,122 @@ def delete_business(business_id: str, db: Session = Depends(get_db), user: User 
     return None
 
 
+@app.get("/api/businesses/{business_id}/advisor")
+def advisor_snapshot(business_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    business = _owned_business(db, user, business_id, Permission.READ_REPORTS)
+    return evidence(db, business.id, user.id)
+
+
+@app.put("/api/businesses/{business_id}/advisor", response_model=Workspace)
+def advisor_update(business_id: str, data: Workspace, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    # Only the caller's private notes and decisions can be changed here.
+    business = _owned_business(db, user, business_id, Permission.READ_REPORTS)
+    return save_workspace(db, business.id, user.id, data)
+
+
+@app.get("/api/businesses/{business_id}/planning/{kind}")
+def planning_snapshot(business_id: str, kind: planning.Kind, start: date | None = None, end: date | None = None,
+                      db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    business = _owned_business(db, user, business_id, Permission.READ_PLANNING)
+    result = planning.snapshot(db, business, kind, start, end)
+    result.update(currency=business.base_currency, as_of=planning.today(),
+                  can_write=get_user_role(db, user, business) in ("owner", "accountant"))
+    return JSONResponse(jsonable_encoder(result, custom_encoder={Decimal: str}))
+
+
+def _planning_input(kind, data):
+    expected = {"budgets": planning.BudgetInput, "goals": planning.GoalInput, "debts": planning.DebtInput}
+    if not isinstance(data, expected[kind]):
+        raise HTTPException(422, "Invalid record fields for this module.")
+
+
+@app.post("/api/businesses/{business_id}/planning/{kind}", status_code=201)
+def planning_create(business_id: str, kind: planning.Kind, data: planning.BudgetInput | planning.GoalInput | planning.DebtInput,
+                    db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    business = _owned_business(db, user, business_id, Permission.WRITE_PLANNING)
+    _planning_input(kind, data)
+    return planning.save_record(db, business, kind, data)
+
+
+@app.put("/api/businesses/{business_id}/planning/{kind}/{record_id}")
+def planning_update(business_id: str, kind: planning.Kind, record_id: str,
+                    data: planning.BudgetInput | planning.GoalInput | planning.DebtInput,
+                    db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    business = _owned_business(db, user, business_id, Permission.WRITE_PLANNING)
+    _planning_input(kind, data)
+    return planning.save_record(db, business, kind, data, record_id)
+
+
+@app.delete("/api/businesses/{business_id}/planning/{kind}/{record_id}", status_code=204)
+def planning_delete(business_id: str, kind: planning.Kind, record_id: str, revision: int,
+                    db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    business = _owned_business(db, user, business_id, Permission.WRITE_PLANNING)
+    planning.delete_record(db, business, kind, record_id, revision)
+    return Response(status_code=204)
+
+
+@app.post("/api/businesses/{business_id}/planning/{kind}/{record_id}/events", status_code=201)
+def planning_activity(business_id: str, kind: Literal["goals", "debts"], record_id: str,
+                      data: planning.GoalChange | planning.PaymentInput,
+                      db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    business = _owned_business(db, user, business_id, Permission.WRITE_PLANNING)
+    if not isinstance(data, planning.GoalChange if kind == "goals" else planning.PaymentInput):
+        raise HTTPException(422, "Invalid activity fields.")
+    return planning.add_event(db, business, kind, record_id, data)
+
+
+@app.delete("/api/businesses/{business_id}/planning/{kind}/{record_id}/events/{event_id}", status_code=204)
+def planning_activity_delete(business_id: str, kind: Literal["goals", "debts"], record_id: str, event_id: str, revision: int,
+                             db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    business = _owned_business(db, user, business_id, Permission.WRITE_PLANNING)
+    planning.remove_event(db, business, kind, record_id, event_id, revision)
+    return Response(status_code=204)
+
+
+@app.get("/api/membership")
+def membership_status(user: User = Depends(get_current_user)):
+    # There is no billing provider, subscription catalog or entitlement store configured.
+    # Report the verified account facts without assigning a price, plan or trial.
+    return {"email": user.email, "member_since": user.created_at.isoformat() + "Z",
+            "email_verified": user.is_verified, "billing_configured": False,
+            "plan": None, "subscription_status": None, "plans": [], "invoices": None}
+
+
+@app.post("/api/businesses/{business_id}/accounts", response_model=AccountResponse, status_code=201)
+def create_ledger_account(business_id: str, data: AccountCreate, db: Session = Depends(get_db),
+                          user: User = Depends(get_current_user)):
+    """Create an empty account in this chart, without posting any opening balance."""
+    business = _owned_business(db, user, business_id, Permission.UPDATE_BUSINESS_SETTINGS)
+    # Serialize name checks per business, including simultaneous retries from two tabs.
+    db.query(Business.id).filter(Business.id == business.id).with_for_update().one()
+    names = db.query(Account.name).filter(Account.business_id == business.id)
+    if any(name.strip().casefold() == data.name.casefold() for (name,) in names):
+        raise HTTPException(409, "Account name already in use.")
+    account = Account(business_id=business.id, name=data.name, account_type=data.account_type.value)
+    db.add(account)
+    db.flush()
+    _audit_log(db, user, business, "account_create", "account", account.id,
+               metadata={"account_type": account.account_type}, commit=False)
+    result = AccountResponse(id=account.id, name=account.name, account_type=account.account_type,
+                             code=account.code, balance=0)
+    db.commit()
+    return result
+
+
 @app.get("/api/businesses/{business_id}/accounts", response_model=list[AccountResponse])
 def get_business_accounts(
     business_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)
 ):
     business = _owned_business(db, user, business_id, Permission.READ_ACCOUNTS)
-    accounts = (
-        db.query(Account)
-        .filter(Account.business_id == business.id)
-        .order_by(Account.code)
-        .all()
-    )
-    balances = compute_account_balances(db, business.id)
-
     return [
         AccountResponse(
             id=account.id,
             code=account.code,
             name=account.name,
             account_type=account.account_type,
-            balance=balances.get(account.id, Decimal("0")),
+            balance=balance,
         )
-        for account in accounts
+        for account, balance in accounts_with_balances(db, business.id)
     ]
 
 
@@ -1032,7 +1184,8 @@ def get_business_transactions(
     entries = (
         db.query(JournalEntry)
         .filter(JournalEntry.business_id == business.id)
-        .order_by(JournalEntry.transaction_date.desc())
+        .options(selectinload(JournalEntry.lines).joinedload(JournalLine.account))
+        .order_by(JournalEntry.transaction_date.desc(), JournalEntry.id.desc())
         .all()
     )
 
@@ -1148,6 +1301,7 @@ def delete_journal_entry(
         user=user,
         business=business,
         action="journal_entry_delete",
+        commit=False,
         resource_type="journal_entry",
         resource_id=entry.id,
         previous_value=json.dumps({
@@ -1175,15 +1329,10 @@ def create_journal_entry_endpoint(
     # regardless of what the caller sent.
     data.currency = business.base_currency
 
-    # Log previous state for audit (before the change)
-    previous_lines = None
-    existing_entries = db.query(JournalEntry).filter(JournalEntry.business_id == business.id).all()
-    if existing_entries:
-        last_entry = existing_entries[-1]
-        previous_lines = json.dumps([{"account_id": l.account_id, "debit": str(l.debit), "credit": str(l.credit)} for l in last_entry.lines]) if last_entry.lines else None
-
+    # A new resource has no previous state. Reading the entire journal
+    # here used to attach an unrelated transaction to this audit record.
     try:
-        entry = create_journal_entry(db=db, data=data, business_base_currency=business.base_currency)
+        entry = create_journal_entry(db=db, data=data, business_base_currency=business.base_currency, commit=False)
         # Audit log the journal entry creation
         _audit_log(
             db=db,
@@ -1192,7 +1341,8 @@ def create_journal_entry_endpoint(
             action="journal_entry_create",
             resource_type="journal_entry",
             resource_id=entry.id,
-            previous_value=previous_lines,
+            previous_value=None,
+            commit=False,
             new_value=json.dumps({
                 "description": entry.description,
                 "currency": entry.currency,
@@ -1200,13 +1350,16 @@ def create_journal_entry_endpoint(
             }),
             metadata={"ip": user.id, "action": "financial_mutation"},
         )
-        return {
+        result = {
             "id": entry.id,
             "description": entry.description,
             "currency": entry.currency,
             "message": "Journal entry created successfully",
         }
+        db.commit()
+        return result
     except ValueError as error:
+        db.rollback()
         raise HTTPException(status_code=400, detail=str(error))
 
 

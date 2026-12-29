@@ -4,7 +4,7 @@ import { Architecture } from "./Architecture";
 import { Advisor } from "./Advisor";
 import { AdvisorIntro } from "./AdvisorIntro";
 import { Reach } from "./Reach";
-import { ConnectedBusiness } from "./ConnectedBusiness";
+import { MeetRivaAI } from "./MeetRivaAI";
 import { IntelligenceStory } from "./IntelligenceStory";
 
 import { useI18n } from "@/lib/i18n";
@@ -18,6 +18,7 @@ import { useJourney } from "./useJourney";
 
 import styles from "./Journey.module.css";
 import { Closing } from "./Closing";
+import { HeroArt } from "./HeroArt";
 import { HeroVisual } from "@/components/landing/HeroVisual";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingNav } from "@/components/landing/LandingNav";
@@ -81,21 +82,36 @@ function PrimaryCta({
   );
 }
 
+// Keep joining scripts intact. The visual spans are hidden from assistive
+// technology so the complete heading is read as a single phrase.
+function titleRun(text: string, start: number, rtl: boolean) {
+  const parts = rtl ? [text] : Array.from(text);
+  return parts.map((part, index) => part === " " ? " " : (
+    <span key={index} className={styles.letter}
+      style={{animationDelay: (150 + (start + index) * 42) + "ms"}}>{part}</span>
+  ));
+}
+
 function Hero() {
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
+  const first = t("landing.BeyondAccounting");
+  const into = t("landing.Into");
+  const last = t("landing.Intelligence");
+  const rtl = dir === "rtl";
   return (
     <section id="top" className={styles.hero}>
       <div className={styles.intro}>
         <div className={styles.statement}>
-          <h1 className="font-display">
-            <span>{t("landing.BeyondAccounting")}</span>
+          <h1 className="font-display" aria-label={first+" "+into+" "+last}>
+            <span aria-hidden="true">{titleRun(first,0,rtl)}</span>
             <br />
-            {t("landing.Into")}{" "}
-            <span className={styles.emphasis}>{t("landing.Intelligence")}</span>
+            <span aria-hidden="true">{titleRun(into,rtl ? 1 : first.length,rtl)}{" "}
+              <span className={styles.emphasis}>{titleRun(last,rtl ? 2 : first.length+into.length+1,rtl)}</span>
+            </span>
           </h1>
-          <p className="text-ink-soft">{t("story.intro")}</p>
+          <p className="text-ink-soft">{dir === "rtl" ? "یک پلتفرم مالی هوشمند که داده‌های کسب‌وکارتان را یکجا جمع می‌کند، پیچیدگی را به شفافیت تبدیل می‌کند و بینش‌هایی را آشکار می‌کند که کسب‌وکارتان را پیش می‌برند." : "An intelligent financial platform that brings your business data together, turns complexity into clarity, and reveals the insights that move your business forward."}</p>
           <div className={styles.actions}>
-            <PrimaryCta href="/login">{t("story.open")}</PrimaryCta>
+            <PrimaryCta href="/login">{dir === "rtl" ? "شروع کنید" : "Get Started"}</PrimaryCta>
             <a
               href="#riva-ai"
               onClick={(event) => {
@@ -110,11 +126,11 @@ function Hero() {
                 target.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              {t("paymentStory.trace")} <span aria-hidden>↓</span>
+              {dir === "rtl" ? "کاوش در ریوا" : "Explore RIVA"} <span aria-hidden>↓</span>
             </a>
           </div>
         </div>
-        <div data-anchor="" className={styles.anchor} aria-hidden />
+        <div data-anchor="" className={styles.anchor} aria-hidden><HeroArt /></div>
       </div>
     </section>
   );
@@ -166,10 +182,10 @@ export function LandingPage() {
           <Hero />
           <IntelligenceStory />
           <Reach />
-          <ConnectedBusiness />
-          <Architecture />
+          <MeetRivaAI />
           <AdvisorIntro />
           <Advisor />
+          <Architecture />
           <PaymentLanding />
         </div>
         <Performance />

@@ -10,7 +10,7 @@ if (!API_URL && typeof window !== "undefined") {
 
 /** Every business-scoped endpoint requires auth. Keeping the token here (instead of
  *  threading it through every hook/call site) means a live backend actually gets
- *  authenticated requests instead of silently 401'ing and falling back to demo data. */
+ *  authenticated requests. */
 export const TOKEN_STORAGE_KEY = "ledgerai.access_token";
 export const REFRESH_TOKEN_STORAGE_KEY = "ledgerai.refresh_token";
 
@@ -90,27 +90,22 @@ export const DEFAULT_TIMEOUT_MS = 60_000;
 /** Endpoints where a 401 is an answer, not an expired token (never auto-refreshed). */
 const NO_REFRESH_PATHS = new Set(["/api/auth/login", "/api/auth/signup", "/api/auth/refresh"]);
 
-/** Concurrent 401s must share ONE refresh call: a second exchange with the
- *  same (already rotated) refresh token would be rejected as replay and
- *  revoke the whole session server-side. */
-let refreshInFlight: Promise<boolean> | null = null;
+// Keep each refresh tied to the session that initiated it. A late 401
+// must neither rotate a new user's credentials nor replay a write as them.
+let refreshing: { token: string; result: Promise<boolean> } | undefined;
 
-/** Exchange the stored refresh token for a new access + refresh pair.
- *  Returns false when there is no refresh token or the exchange fails
- *  (expired/revoked/replayed) — the caller then clears auth state.
- *  Never throws; never recurses into apiRequest. */
 export function refreshSession(): Promise<boolean> {
-  if (!refreshInFlight) {
-    refreshInFlight = performTokenRefresh().finally(() => {
-      refreshInFlight = null;
-    });
-  }
-  return refreshInFlight;
+  const token = getStoredRefreshToken();
+  if (!token) return Promise.resolve(false);
+  if (refreshing?.token === token) return refreshing.result;
+  const result = performTokenRefresh(token).finally(() => {
+    if (refreshing?.result === result) refreshing = undefined;
+  });
+  refreshing = { token, result };
+  return result;
 }
 
-async function performTokenRefresh(): Promise<boolean> {
-  const refreshToken = getStoredRefreshToken();
-  if (!refreshToken) return false;
+async function performTokenRefresh(refreshToken: string): Promise<boolean> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
   try {
@@ -122,14 +117,14 @@ async function performTokenRefresh(): Promise<boolean> {
       body: JSON.stringify({ refresh_token: refreshToken }),
       signal: controller.signal,
     });
-    if (!res.ok) return false;
+    if (res.status === 401 || res.status === 403) return false;
+    if (!res.ok) throw new ApiError("Session service unavailable", res.status);
     const data = await res.json();
-    if (!data?.access_token || !data?.refresh_token) return false;
+    if (getStoredRefreshToken() !== refreshToken) return false;
+    if (!data?.access_token || !data?.refresh_token) throw new ApiError("Invalid session response", 502);
     setStoredToken(data.access_token);
     setStoredRefreshToken(data.refresh_token);
     return true;
-  } catch {
-    return false;
   } finally {
     clearTimeout(timeoutId);
   }
@@ -147,18 +142,17 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError("Authentication required", 401);
   }
 
-  // Apply a default timeout unless the caller supplied its own signal, so a
-  // hung server fails fast instead of leaving the fetch open indefinitely.
-  // `AbortSignal.timeout` (newer browsers) is preferred; fall back to a manual
-  // controller for older runtimes.
-  const controller = options.signal ? null : new AbortController();
-  const signal = options.signal ?? controller!.signal;
-  const timeoutId = controller == null
-    ? undefined
-    : setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+  // Caller cancellation and deadline both apply, including body reads.
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (options.signal?.aborted) cancel();
+  else options.signal?.addEventListener("abort", cancel, { once: true });
+  const timeoutId = setTimeout(cancel, DEFAULT_TIMEOUT_MS);
+  const signal = controller.signal;
 
   try {
     const res = await fetch(`${base}${path}`, {
+      cache: "no-store",
       method: options.method ?? "GET",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: options.body ? JSON.stringify(options.body) : undefined,
@@ -178,9 +172,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       // Bounded: at most one retry per request, auth endpoints excluded,
       // and a failed refresh clears local auth state instead of looping.
       if (res.status === 401 && !options._retried && !NO_REFRESH_PATHS.has(path)) {
+        if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
+        if (token !== getStoredToken()) throw new ApiError("Session changed", 409);
         if (await refreshSession()) {
           return apiRequest<T>(path, { ...options, token: undefined, _retried: true });
         }
+        if (token !== getStoredToken()) throw new ApiError("Session changed", 409);
         clearStoredToken();
         clearStoredRefreshToken();
         // The session is gone: let the auth provider tear down account state
@@ -196,11 +193,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   } catch (err) {
     // Distinguish a default-timeout abort from a genuine failure so callers can
     // show "timed out" rather than a generic network error.
-    if (controller != null && err instanceof Error && err.name === "AbortError") {
+    if (!options.signal?.aborted && err instanceof Error && err.name === "AbortError") {
       throw new ApiError("Request timed out", 408);
     }
     throw err;
   } finally {
-    if (timeoutId !== undefined) clearTimeout(timeoutId);
+    clearTimeout(timeoutId);
+    options.signal?.removeEventListener("abort", cancel);
   }
 }

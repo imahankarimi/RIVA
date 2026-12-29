@@ -2,7 +2,6 @@
 
 import { useId } from "react";
 
-import { useReducedMotion } from "framer-motion";
 import { DONUT_CHART_DURATION_MS } from "@/lib/motion/tokens";
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
@@ -22,7 +21,6 @@ export function ExpenseCategoryChart({
   currency: BackendCurrency;
 }) {
   const { locale, t } = useI18n();
-  const reduced = useReducedMotion();
   const CC = useChartColors();
   const gradientId = useId();
 
@@ -66,7 +64,7 @@ export function ExpenseCategoryChart({
             dataKey="amount"
             name={""}
             radius={[0, 4, 4, 0]}
-            isAnimationActive={!reduced}
+            isAnimationActive={false}
             animationBegin={0}
             animationDuration={DONUT_CHART_DURATION_MS}
             animationEasing="ease-out"

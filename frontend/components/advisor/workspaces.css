@@ -1,0 +1,582 @@
+.advisor .plan-board {
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.advisor section.plan-summary,
+.advisor .plan-total,
+.advisor .plan-filters,
+.advisor .profile-save {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+}
+.advisor section.plan-summary {
+  background:
+    linear-gradient(110deg, var(--tint), transparent 60%), var(--panel);
+  flex-wrap: wrap;
+  padding-block: 14px;
+}
+.advisor .plan-total strong,
+.advisor .plan-entry strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.advisor .plan-dial {
+  width: 82px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+.advisor .plan-dial > * {
+  grid-area: 1/1;
+}
+.advisor .plan-dial svg {
+  width: 100%;
+}
+.advisor .plan-filters {
+  flex: 1;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.advisor .plan-filters button {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 15px;
+  gap: 2px;
+  color: rgb(var(--c-ink-soft));
+  border-radius: 12px;
+  font-size: 12px;
+}
+.advisor .plan-filters b {
+  font-size: 14px;
+  margin-right: 6px;
+}
+.advisor .plan-filters button:is(:hover, [aria-pressed="true"]) {
+  background: var(--tint);
+  color: var(--accent);
+}
+.advisor .plan-head,
+.advisor .plan-entry {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 0.75fr 1.18fr 18px;
+  gap: 22px;
+  text-align: start;
+  align-items: center;
+  padding: 20px 10px;
+}
+.advisor .plan-head {
+  padding-block: 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.advisor .plan-entry {
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 450;
+}
+.advisor .plan-entry:hover {
+  background: linear-gradient(90deg, transparent, var(--tint), transparent);
+}
+.advisor .plan-entry:hover strong {
+  color: var(--accent);
+}
+.advisor .plan-entry small,
+.advisor .plan-total small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: rgb(var(--c-ink-soft));
+}
+.advisor .plan-steps {
+  display: flex;
+  justify-content: space-between;
+  width: min(158px, 100%);
+  position: relative;
+  isolation: isolate;
+}
+.advisor .plan-steps:before {
+  content: "";
+  position: absolute;
+  inset: 50% 4px auto;
+  height: 2px;
+  background: var(--line);
+  z-index: -1;
+}
+.advisor .plan-steps i {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  font-style: normal;
+  font-size: 12px;
+}
+.advisor .plan-steps [data-state="done"] {
+  color: var(--panel);
+  background: var(--green);
+}
+.advisor .plan-steps [data-state="next"] {
+  color: var(--accent);
+  border-color: currentColor;
+  box-shadow: 0 0 0 4px var(--tint);
+}
+.advisor .plan-empty {
+  text-align: center;
+  padding: 20px;
+}
+.advisor section.profile-sheet {
+  padding: 0;
+  overflow: hidden;
+}
+.advisor .identity {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(105deg, #091a32, #0b315d);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: #dcf6ff;
+  padding: 26px;
+}
+.advisor .identity > div {
+  overflow-wrap: anywhere;
+}
+.advisor .identity small {
+  color: #8fdef7;
+}
+.advisor .identity h2 {
+  color: white;
+  font-size: 25px;
+  margin: 4px 0;
+}
+.advisor .profile-sheet form {
+  padding: 0 24px;
+}
+.advisor .profile-sheet label {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(var(--c-ink-soft));
+}
+.advisor .profile-sheet input {
+  color: rgb(var(--c-ink));
+  font-size: 14px;
+}
+.advisor .profile-save {
+  padding: 18px 0;
+  flex-wrap: wrap;
+}
+@container (max-width:1050px) {
+  .advisor .plan-filters {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .advisor .plan-filters button {
+    flex: 1;
+  }
+}
+@container (max-width:740px) {
+  .advisor .plan-head {
+    display: none;
+  }
+  .advisor .plan-entry {
+    grid-template-columns: 1fr 18px;
+    gap: 14px;
+    padding: 18px 0;
+  }
+  .advisor .plan-entry > span {
+    grid-column: 1;
+  }
+  .advisor .plan-entry > svg {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .advisor .plan-entry > span:nth-child(2) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .advisor .plan-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .advisor .plan-filters button {
+    padding: 6px;
+  }
+  .advisor .identity {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .advisor .identity h2 {
+    font-size: 19px;
+  }
+  .advisor .profile-sheet form {
+    padding: 0 16px;
+  }
+  .advisor .profile-sheet input {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor .plan-dial circle:last-child {
+    animation: goal-arc 0.55s var(--ease-reveal);
+    transition: stroke-dasharray 0.35s ease;
+  }
+  .advisor .plan-steps:before {
+    animation: advisor-fill 0.42s var(--ease-reveal);
+    transform-origin: left;
+  }
+  .advisor .plan-steps i {
+    animation: pin-in 0.3s var(--ease-reveal) backwards;
+    transition: scale 0.18s ease;
+  }
+  .advisor .plan-steps i:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .advisor .plan-steps i:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .advisor .plan-entry:hover [data-state="next"] {
+    scale: 1.13;
+  }
+  .advisor .plan-entry {
+    animation: advisor-enter 0.24s var(--ease-reveal);
+  }
+}
+.advisor .profile-sheet textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  resize: vertical;
+  field-sizing: content;
+  min-height: 64px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  color: rgb(var(--c-ink));
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.advisor .profile-sheet textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor .profile-sheet textarea {
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+}
+@container (max-width:740px) {
+  .advisor .profile-sheet textarea {
+    font-size: 16px;
+    min-height: 72px;
+  }
+}
+.advisor section.plan-summary {
+  background:
+    radial-gradient(ellipse at 60% 100%, #114157, transparent 65%), #0a1c34;
+  color: white;
+  padding: 22px;
+}
+.advisor .plan-summary small {
+  color: #c3d6e5;
+}
+.advisor .plan-summary .plan-dial {
+  --green: #57e2c6;
+  --line: #25445a;
+  --muted: #89adbf;
+}
+.advisor .phase-flow {
+  display: flex;
+  flex: 1;
+  max-width: 620px;
+}
+.advisor .phase-flow button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  gap: 8px;
+  color: #88c2ff;
+  font-size: 13px;
+}
+.advisor .phase-flow button:nth-child(2) {
+  color: #5ce4cf;
+}
+.advisor .phase-flow button:last-child {
+  color: #ffce85;
+}
+.advisor .phase-flow svg {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 100%;
+  height: 52px;
+  pointer-events: none;
+}
+.advisor .phase-flow b {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #102840;
+  font-size: 20px;
+  box-shadow:
+    inset 0 0 0 1px currentColor,
+    0 0 0 5px #0e223c;
+}
+.advisor .phase-flow button:is(:hover, [aria-pressed="true"]) b {
+  background: currentColor;
+}
+.advisor .phase-flow button:is(:hover, [aria-pressed="true"]) b span {
+  color: #081a2e;
+}
+.advisor .plan-list .plan-filters {
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+.advisor .plan-filters button {
+  min-height: 40px;
+}
+.advisor .plan-filters .stage-clear {
+  color: var(--green);
+}
+.advisor .profile-sheet .identity {
+  background:
+    radial-gradient(ellipse at 50% 20%, #124350, transparent 60%),
+    linear-gradient(145deg, #0b263e, #071527);
+}
+.advisor .engraving {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 235px;
+  flex: none;
+}
+.advisor .engraving > * {
+  grid-area: 1/1;
+}
+.advisor .engraving svg {
+  width: 100%;
+}
+.advisor .engraving span {
+  z-index: 1;
+  color: #ffe1ac;
+  font:
+    500 24px Georgia,
+    serif;
+}
+.advisor .identity-mission {
+  border-top: 1px solid #ffffff26;
+  padding-top: 20px;
+}
+.advisor .identity-mission p {
+  color: #eef8fc;
+  margin-bottom: 0;
+}
+.advisor .identity small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b1e6e5;
+}
+@container (min-width:950px) {
+  .advisor section.profile-sheet {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+  }
+  .advisor .profile-sheet .identity {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 24px;
+  }
+}
+@container (max-width:949px) {
+  .advisor .engraving {
+    width: 100px;
+  }
+  .advisor .engraving span {
+    font-size: 13px;
+  }
+  .advisor .identity-mission {
+    display: none;
+  }
+  .advisor .phase-flow {
+    order: 3;
+    flex-basis: 100%;
+    margin: 12px auto 0;
+  }
+  .advisor .phase-flow button {
+    font-size: 12px;
+  }
+}
+@container (max-width:480px) {
+  .advisor .plan-board section.plan-summary {
+    padding: 16px;
+    justify-content: center;
+  }
+  .advisor .plan-board .plan-filters button {
+    padding: 4px;
+    font-size: 11px;
+  }
+  .advisor .phase-flow {
+    order: 0;
+  }
+  .advisor .engraving {
+    width: 80px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor .phase-flow svg {
+    animation: advisor-trace 0.65s var(--ease-reveal);
+  }
+  .advisor .phase-flow b {
+    transition:
+      scale 0.22s ease,
+      background-color 0.2s ease;
+  }
+  .advisor .phase-flow button:hover b {
+    scale: 1.09;
+  }
+  .advisor .engraving g {
+    animation: engrave 0.95s var(--ease-reveal);
+    transition: rotate 0.7s var(--ease-reveal);
+  }
+  .advisor .profile-sheet:focus-within .engraving g:first-child {
+    rotate: 22deg;
+  }
+  .advisor .profile-sheet:focus-within .engraving g + g {
+    rotate: -22deg;
+  }
+  @keyframes engrave {
+    from {
+      stroke-dasharray: 0 600;
+      rotate: -20deg;
+    }
+    to {
+      stroke-dasharray: 600 600;
+      rotate: 0deg;
+    }
+  }
+}
+.advisor .profile-sections {
+  padding: 0 clamp(16px, 2.4cqw, 32px) 20px;
+  overflow-wrap: anywhere;
+}
+.advisor .profile-heading,
+.advisor .profile-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.advisor .profile-heading {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.advisor .profile-heading h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.advisor .profile-heading svg {
+  color: var(--accent);
+  flex: none;
+}
+.advisor .profile-heading button {
+  font-size: 13px;
+  min-height: 38px;
+  flex-shrink: 0;
+}
+.advisor .profile-group {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.advisor .profile-group dl > div,
+.advisor .profile-field {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  gap: 12px;
+  padding: 7px 0;
+}
+.advisor .profile-group dt {
+  color: rgb(var(--c-ink-soft));
+  font-size: 13px;
+}
+.advisor .profile-group dd {
+  white-space: pre-wrap;
+  font-weight: 500;
+}
+.advisor .profile-sections > small {
+  display: block;
+  margin-top: 16px;
+}
+.advisor .profile-field {
+  display: block;
+}
+.advisor .profile-field label {
+  display: block;
+  color: inherit;
+}
+.advisor .profile-field small {
+  display: block;
+  margin-top: 5px;
+}
+.advisor .profile-field :is(input, textarea) {
+  width: 100%;
+  margin-top: 5px;
+}
+.advisor .profile-save {
+  padding: 12px 0 0;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.advisor .profile-save small {
+  margin-right: auto;
+}
+.advisor .profile-group:has(form) .profile-heading h3 {
+  color: var(--accent);
+}
+@container (max-width:620px) {
+  .advisor .profile-group dl > div {
+    grid-template-columns: 100%;
+    gap: 3px;
+  }
+  .advisor .profile-save small {
+    width: 100%;
+  }
+  .advisor .profile-save button {
+    font-size: 13px;
+    padding: 10px;
+    flex: 1;
+    justify-content: center;
+  }
+  .advisor .profile-heading button {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor .profile-group :is(dl, form) {
+    animation: advisor-enter 0.22s var(--ease-reveal);
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingSignal } from "../../../design-system/FinancialLoading";
 import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 import { useEffect, useRef } from "react";
@@ -36,7 +37,7 @@ export function AssistantChatView({
   selectionKey?: string;
 }) {
   const { t } = useI18n();
-  const { messages, aiState, sendMessage, confirmTransaction, cancelTransaction, selectChoice } = useChat(
+  const { historyStatus, retryHistory, messages, aiState, sendMessage, confirmTransaction, cancelTransaction, selectChoice } = useChat(
     businessId,
     initialMessages,
     conversationId,
@@ -59,7 +60,13 @@ export function AssistantChatView({
       </header>
       {/* Messages container - ChatGPT style center column */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto bg-paper">
-        {messages.length === 0 ? (
+        {historyStatus !== "ready" ? (
+          <div className="grid min-h-full place-items-center p-6">
+            {historyStatus === "loading" ? <PendingSignal label={t("common.loading")} /> : (
+              <button type="button" className="p-3 text-sm text-ink" onClick={retryHistory}>{t("assistant.historyError")} · {t("common.retry")}</button>
+            )}
+          </div>
+        ) : messages.length === 0 ? (
           // Empty state
           <motion.div
             initial="hidden"
@@ -121,7 +128,7 @@ export function AssistantChatView({
       {/* Input - Sticky at bottom ChatGPT style */}
       <div className="shrink-0 border-t border-line bg-paper">
         <div className="mx-auto max-w-3xl px-4 py-4">
-          <ChatInput onSend={sendMessage} disabled={aiState !== "idle"} />
+          <ChatInput onSend={sendMessage} disabled={historyStatus !== "ready" || aiState !== "idle"} />
         </div>
       </div>
     </div>

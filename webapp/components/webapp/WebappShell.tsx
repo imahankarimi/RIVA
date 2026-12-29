@@ -1,5 +1,8 @@
 "use client";
 
+import { SessionNavigation } from "./SessionNavigation";
+import { Suspense } from "react";
+import { PendingSignal } from "../../../design-system/FinancialLoading";
 import { MotionConfig } from "framer-motion";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { useAuth } from "@/app/providers";
@@ -11,6 +14,7 @@ import { AddIncomeProvider } from "@/components/transactions/AddIncomeContext";
 import { WebappTopbar } from "@/components/webapp/WebappTopbar";
 import { WebappDesktopBar } from "@/components/webapp/WebappDesktopBar";
 import { WebappSidebar } from "@/components/webapp/WebappSidebar";
+import { CommandPalette } from "@/components/command/CommandPalette";
 import { MobileTabBar } from "@/components/webapp/MobileTabBar";
 
 /**
@@ -31,7 +35,7 @@ export function WebappShell({ children }: { children: React.ReactNode }) {
   if (status === "loading") {
     return (
       <main className="grid min-h-dvh place-items-center bg-paper text-sm text-ink-faint">
-        {t("common.loading")}
+        <PendingSignal label={t("common.loading")} />
       </main>
     );
   }
@@ -39,8 +43,10 @@ export function WebappShell({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
     <SessionKeyed>
+      <SessionNavigation>
       <AddIncomeProvider>
         <PreviewIntentResumer />
+        <CommandPalette />
         <div className="riva-internal flex h-dvh flex-col bg-paper font-sans text-ink antialiased md:h-screen">
           <div className="flex min-h-0 flex-1 md:overflow-hidden">
             <WebappSidebar />
@@ -50,7 +56,7 @@ export function WebappShell({ children }: { children: React.ReactNode }) {
                 id="webapp-main-scroll"
                 className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pt-[5rem] pb-[var(--riva-tabbar-reserve)] md:overflow-y-auto md:overscroll-contain md:pb-8 md:pt-0"
               >
-                {children}
+                <Suspense fallback={<PendingSignal label={t("common.loading")} />}>{children}</Suspense>
               </PageTransition>
             </div>
           </div>
@@ -59,6 +65,7 @@ export function WebappShell({ children }: { children: React.ReactNode }) {
         </div>
         <PreviewAuthSheet />
       </AddIncomeProvider>
+    </SessionNavigation>
     </SessionKeyed>
     </MotionConfig>
   );

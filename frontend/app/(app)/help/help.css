@@ -1,0 +1,106 @@
+.help-home {
+  width: min(100%, 1040px);
+  padding: clamp(24px, 6vh, 64px) 24px;
+  margin-inline: auto;
+}
+.help-home h2 {
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.help-home label {margin:20px 0 34px}
+.guide-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 36px;
+  font-size: 14px;
+}
+.guide-grid :is(button, a, summary) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: start;
+}
+.guide-grid nav button {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--r-md);
+  color: rgb(var(--c-ink-soft));
+}
+.guide-grid nav button:is(:hover, [aria-pressed="true"]) {
+  background: rgb(var(--c-sidebar-accent));
+  color: rgb(var(--c-sidebar-accent-foreground));
+}
+.guide-grid p,
+.guide-grid footer {
+  color: rgb(var(--c-ink-soft));
+  line-height: 1.75;
+}
+.guide-grid details {
+  border-bottom: 1px solid rgb(var(--c-line));
+}
+.guide-grid summary {
+  list-style: none;
+  padding-block: 19px;
+  justify-content: space-between;
+  font-size: 16px;
+}
+.guide-grid svg {
+  flex: none;
+}
+.guide-grid details[open] summary svg {
+  rotate: 180deg;
+}
+.guide-grid
+  :is(
+    summary:hover,
+    details[open] summary,
+    details a,
+    details button,
+    .guide-empty button
+  ) {
+  color: rgb(var(--c-sidebar-accent-foreground));
+}
+.guide-grid :is(details a, details button, .guide-empty button) {
+  margin: 12px 0 20px;
+}
+.guide-grid footer,
+.guide-empty {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: rgb(var(--c-surface));
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  .help-home {
+    padding-inline: 16px;
+  }
+  .guide-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .guide-grid nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .guide-grid nav button {
+    width: auto;
+    padding: 8px;
+    font-size: 13px;
+  }
+  .help-home label {
+    margin-bottom: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-grid :is(button, summary, svg) {
+    transition:
+      color var(--dur-fast),
+      background-color var(--dur-fast),
+      rotate var(--dur-fast);
+  }
+}

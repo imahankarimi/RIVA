@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingSignal } from "../../../design-system/FinancialLoading";
 import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 import { useEffect, useRef } from "react";
@@ -36,7 +37,7 @@ export function AssistantChatView({
   selectionKey?: string;
 }) {
   const { t } = useI18n();
-  const { messages, aiState, sendMessage, confirmTransaction, cancelTransaction, selectChoice } = useChat(
+  const { historyStatus, retryHistory, messages, aiState, sendMessage, confirmTransaction, cancelTransaction, selectChoice } = useChat(
     businessId,
     initialMessages,
     conversationId,
@@ -59,10 +60,16 @@ export function AssistantChatView({
       </header>
       {/* Messages container - ChatGPT style center column */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain bg-paper">
-        {messages.length === 0 ? (
+        {historyStatus !== "ready" ? (
+          <div className="grid min-h-full place-items-center p-6">
+            {historyStatus === "loading" ? <PendingSignal label={t("common.loading")} /> : (
+              <button type="button" className="p-3 text-sm text-ink" onClick={retryHistory}>{t("assistant.historyError")} · {t("common.retry")}</button>
+            )}
+          </div>
+        ) : messages.length === 0 ? (
           // Empty state
           <motion.div
-            initial="hidden"
+            initial={false}
             animate="show"
             variants={emptyStateStagger}
             className="flex min-h-full flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16"
@@ -80,10 +87,10 @@ export function AssistantChatView({
               {/* Title and description */}
               <motion.div variants={emptyStateItem} className="flex flex-col items-center gap-2.5 sm:gap-3">
                 <h2 className="font-display text-[22px] font-bold leading-tight text-ink sm:text-[26px] md:text-[30px]">
-                  {t("assistant.subtitle")}
+                  {t("preview.assistantTitle")}
                 </h2>
                 <p className="max-w-md text-[14px] leading-relaxed text-ink-soft sm:text-[15px]">
-                  Ask about your finances, record transactions, or get insights—RIVA handles the accounting.
+                  {t("webapp.home.aiBody")}
                 </p>
               </motion.div>
 
@@ -122,7 +129,7 @@ export function AssistantChatView({
       {/* Input - Sticky at bottom ChatGPT style */}
       <div className="shrink-0 border-t border-line bg-paper">
         <div className="mx-auto max-w-3xl px-3 py-2 sm:px-4 sm:py-3">
-          <ChatInput onSend={sendMessage} disabled={aiState !== "idle"} />
+          <ChatInput onSend={sendMessage} disabled={historyStatus !== "ready" || aiState !== "idle"} />
         </div>
       </div>
     </div>

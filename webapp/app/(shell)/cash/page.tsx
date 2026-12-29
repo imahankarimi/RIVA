@@ -1,7 +1,9 @@
 "use client";
 
+import { FinancialLoading, RefreshLine, PendingSignal } from "../../../../design-system/FinancialLoading";
 import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -17,7 +19,6 @@ import { GuestTransactionsView } from "@/components/preview/views/GuestTransacti
 import { useTransactions } from "@/lib/hooks/useTransactions";
 import { useAccounts } from "@/lib/hooks/useAccounts";
 import { TransactionList } from "@/components/transactions/TransactionList";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { ImportExportModal } from "@/components/settings/ImportExportModal";
 import { useAddIncome } from "@/components/transactions/AddIncomeContext";
@@ -28,8 +29,8 @@ export default function CashPage() {
   const { business } = useBusiness();
   const { isGuest } = usePreview();
   const { openAddIncome } = useAddIncome();
-  const { transactions, status, error, usingDemoData, refetch } = useTransactions(business?.id ?? null);
-  const { accounts } = useAccounts(business?.id ?? null);
+  const { transactions, refreshing, status, error, usingDemoData, refetch } = useTransactions(business?.id ?? null);
+  const { accounts, status: balanceStatus, error: balanceError, refetch: retryBalance, usingDemoData: demoBalance } = useAccounts(business?.id ?? null);
   const [search, setSearch] = useState("");
   const [heading, setHeading] = useState<"all" | "in" | "out">("all");
   const [importExportMode, setImportExportMode] = useState<"import" | "export">("import");
@@ -76,9 +77,12 @@ export default function CashPage() {
         }
       />
 
-      <WebappNotice variant={usingDemoData ? "demo" : undefined} />
+      {refreshing && <RefreshLine label={t("common.loading")} />}
+      <WebappNotice variant={(usingDemoData || demoBalance) && status !== "loading" ? "demo" : undefined} />
 
-      {status === "error" ? (
+      {status === "loading" ? (
+        <FinancialLoading view="ledger" t={t} />
+      ) : status === "error" ? (
         <ErrorState
           title={t("transactions.loadErrorTitle")}
           body={error ?? t("transactions.loadErrorBody")}
@@ -91,7 +95,7 @@ export default function CashPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             {/* Balance card */}
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
               className="group relative overflow-hidden rounded-[20px] bg-gradient-to-br from-surface to-surface/80 p-5 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 transition-all hover:shadow-[0_4px_12px_rgba(16,28,44,0.08)] sm:p-6"
@@ -112,14 +116,16 @@ export default function CashPage() {
                   </p>
                 </div>
                 <p className="font-figures text-[20px] font-semibold tabular-nums text-ink sm:text-[22px]">
-                  {formatMoney(cashBalance)}
+                  {balanceStatus === "loading" ? <PendingSignal label={t("common.loading")} /> :
+                    balanceStatus === "error" ? <button className="text-sm" onClick={retryBalance} title={balanceError ?? undefined}>{t("common.retry")}</button> :
+                    formatMoney(cashBalance)}
                 </p>
               </div>
             </motion.div>
 
             {/* Income card */}
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.04, ease: EASE_REVEAL }}
               className="group relative overflow-hidden rounded-[20px] bg-gradient-to-br from-surface to-surface/80 p-5 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 transition-all hover:shadow-[0_4px_12px_rgba(16,28,44,0.08)] sm:p-6"
@@ -146,7 +152,7 @@ export default function CashPage() {
 
             {/* Expense card */}
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.08, ease: EASE_REVEAL }}
               className="group relative overflow-hidden rounded-[20px] bg-gradient-to-br from-surface to-surface/80 p-5 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 transition-all hover:shadow-[0_4px_12px_rgba(16,28,44,0.08)] sm:p-6"
@@ -174,7 +180,7 @@ export default function CashPage() {
 
           {/* Toolbar — enhanced mobile UX with better touch targets */}
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: DURATION.entrance, delay: 0.12, ease: EASE_REVEAL }}
             className="space-y-3"
@@ -215,23 +221,9 @@ export default function CashPage() {
             </div>
           </motion.div>
 
+          <Link className="flex min-h-11 items-center justify-between rounded-xl bg-surface px-4 text-sm font-semibold ring-1 ring-line" href="/transactions">{t("transactions.title")}<span>{t("common.seeAll")} ↗</span></Link>
           {/* Transaction list — enhanced visual design */}
           <div className="overflow-hidden rounded-[20px] bg-surface shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60">
-            {status === "loading" && (
-              <div className="divide-y divide-line-soft/60">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="flex items-center gap-3.5 px-4 py-4.5 sm:px-5">
-                    <Skeleton className="h-11 w-11 rounded-xl" />
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-3.5 w-44" />
-                      <Skeleton className="h-3 w-28" />
-                    </div>
-                    <Skeleton className="h-4 w-20" />
-                  </div>
-                ))}
-              </div>
-            )}
-
             {isEmpty && (
               <div className="py-12">
                 <EmptyState
@@ -243,15 +235,6 @@ export default function CashPage() {
 
             {hasLoaded && !isEmpty && (
               <div>
-                {/* Desktop header — hidden on mobile */}
-                <div className="hidden grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 border-b border-line/60 bg-surfaceMuted/30 px-5 py-3 text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint sm:grid">
-                  <span>{t("common.description")}</span>
-                  <span>{t("common.category")}</span>
-                  <span>{t("common.date")}</span>
-                  <span className="text-right">{t("common.amount")}</span>
-                  <span className="text-right">{t("common.status")}</span>
-                </div>
-
                 {filtered.length === 0 ? (
                   <p className="riva-state px-4 py-12 text-center text-[13px] text-ink-faint">
                     {t("transactions.empty")}

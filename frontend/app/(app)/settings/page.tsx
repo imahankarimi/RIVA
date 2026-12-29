@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   User, Shield, Palette, Globe, HardDrive, ChevronRight, Lock, Plus,
@@ -394,14 +394,14 @@ function LanguageTab() {
 function DataTab() {
   const { t, locale } = useI18n();
   const { business } = useBusiness();
-  const { transactions } = useTransactions(business?.id ?? null);
+  const { transactions, status: transactionStatus } = useTransactions(business?.id ?? null);
   const [importExportOpen, setImportExportOpen] = useState(false);
   return (
     <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
       <SectionCard title={t("importExport.title")} description={t("settings.dataBody")}>
         <Button variant="outline" onClick={() => setImportExportOpen(true)} className="gap-2"><HardDrive size={14} />{t("importExport.title")}</Button>
       </SectionCard>
-      <ImportExportModal open={importExportOpen} onClose={() => setImportExportOpen(false)} transactions={transactions} currency={business.currency} />
+      <ImportExportModal pending={transactionStatus === "loading"} open={importExportOpen} onClose={() => setImportExportOpen(false)} transactions={transactions} currency={business.currency} />
     </motion.div>
   );
 }
@@ -412,6 +412,14 @@ export default function SettingsPage() {
   const router = useRouter();
   const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState<TabId>("profile");
+  useEffect(() => {
+    const openBusiness = () => {
+      if (window.location.hash === "#business") setActiveTab("business");
+    };
+    openBusiness();
+    window.addEventListener("hashchange", openBusiness);
+    return () => window.removeEventListener("hashchange", openBusiness);
+  }, []);
 
   const tabs: Array<{ id: TabId; labelKey: string; icon: typeof User }> = TABS;
   const tabIcons: Record<TabId, typeof User> = { profile: User, business: Shield, ai: ScanLine, appearance: Palette, language: Globe, data: HardDrive };
@@ -427,7 +435,7 @@ export default function SettingsPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Topbar title={t("settings.title")} subtitle={t("settings.subtitle")} />
-      <div className="mx-auto w-full max-w-content flex-1 px-4 py-6 sm:px-6">
+      <div className="w-full flex-1 px-4 py-6 sm:px-6">
         <div className="flex flex-1 flex-col gap-5 lg:flex-row lg:gap-6">
           {/* Desktop: vertical tab nav */}
           <nav className="hidden w-52 shrink-0 lg:flex lg:flex-col gap-1">

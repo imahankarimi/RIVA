@@ -1,12 +1,12 @@
 "use client";
 
-import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
+import { usePathname } from "next/navigation";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Sun, Moon, User, Building2, Settings, LogOut } from "lucide-react";
-import Link from "next/link";
+
 import { useRouter } from "next/navigation";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { useAuth } from "@/app/providers";
 import { useBusiness } from "@/app/providers";
 import { usePreview } from "@/components/preview/PreviewProvider";
@@ -19,8 +19,8 @@ import type { MenuEntry } from "@/components/glisse";
 
 export function TopbarActions() {
   const router = useRouter();
-  const { user, logout } = useAuth();
-  const { business, businesses, setBusinessId } = useBusiness();
+  const { logout, switchBusiness } = useAuth();
+  const { business, businesses } = useBusiness();
   const { isGuest, openAuthPrompt } = usePreview();
   const { t } = useI18n();
   const { resolved, toggle } = useTheme();
@@ -28,25 +28,52 @@ export function TopbarActions() {
   const businessButtonRef = useRef<HTMLButtonElement>(null);
   const businessMenuRef = useRef<HTMLDivElement>(null);
 
-  const displayName = user ? [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email : "";
+  const pathname = usePathname();
+  const id = useId();
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const profile = useRef<HTMLDivElement>(null);
 
-  // Close business menu when clicking outside
+  useEffect(() => {
+    const dismiss = () => {
+      setBusinessMenuOpen(false);
+      profile.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.click();
+    };
+    dismiss();
+    const desktop = matchMedia("(min-width:768px)");
+    desktop.addEventListener("change", dismiss);
+    return () => desktop.removeEventListener("change", dismiss);
+  }, [pathname]);
+
   useEffect(() => {
     if (!businessMenuOpen) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        businessButtonRef.current &&
-        businessMenuRef.current &&
-        !businessButtonRef.current.contains(e.target as Node) &&
-        !businessMenuRef.current.contains(e.target as Node)
-      ) {
+    const trigger = businessButtonRef.current!;
+    const panel = businessMenuRef.current!;
+    const outside = (e:Event) => {
+      if (!e.composedPath().includes(trigger) && !e.composedPath().includes(panel)) setBusinessMenuOpen(false);
+    };
+    const key = (e:KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
         setBusinessMenuOpen(false);
+        trigger.focus();
+      } else if (["ArrowDown","ArrowUp","Home","End"].includes(e.key)) {
+        e.preventDefault();
+        const choices = Array.from(panel.querySelectorAll("button"));
+        const index = choices.indexOf(document.activeElement as HTMLButtonElement);
+        choices[e.key === "Home" ? 0 : e.key === "End" ? choices.length-1 :
+          (index + (e.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length]?.focus();
       }
     };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    panel.querySelector<HTMLElement>('[aria-current="true"]')?.focus({preventScroll:true});
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", key);
+    };
   }, [businessMenuOpen]);
 
   // Build profile menu items with proper handlers
@@ -87,18 +114,9 @@ export function TopbarActions() {
               "transition-colors duration-150"
             )}
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={resolved}
-                initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
-                animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-                transition={{ duration: DURATION.base, ease: EASE_REVEAL }}
-                className="flex"
-              >
+            <span className="flex">
                 {resolved === "dark" ? <Sun size={20} strokeWidth={2} /> : <Moon size={20} strokeWidth={2} />}
-              </motion.span>
-            </AnimatePresence>
+              </span>
           </button>
           <button
             type="button"
@@ -128,18 +146,9 @@ export function TopbarActions() {
             "transition-colors duration-150"
           )}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={resolved}
-              initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-              transition={{ duration: DURATION.base, ease: EASE_REVEAL }}
-              className="flex"
-            >
+          <span className="flex">
               {resolved === "dark" ? <Sun size={20} strokeWidth={2} /> : <Moon size={20} strokeWidth={2} />}
-            </motion.span>
-          </AnimatePresence>
+            </span>
         </button>
 
         {/* Business Switcher - show if user has businesses */}
@@ -147,7 +156,10 @@ export function TopbarActions() {
           <div className="relative">
             <button
               ref={businessButtonRef}
-              onClick={() => setBusinessMenuOpen(!businessMenuOpen)}
+              aria-expanded={businessMenuOpen}
+              aria-controls={businessMenuOpen ? id : undefined}
+              aria-busy={pending}
+              onClick={() => setBusinessMenuOpen(v => !v)}
               aria-label="Switch business"
               className={cn(
                 "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
@@ -161,17 +173,16 @@ export function TopbarActions() {
             </button>
 
             {/* Business Menu Popup */}
-            <AnimatePresence>
+
               {businessMenuOpen && (
                 <motion.div
-                  ref={businessMenuRef}
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  ref={businessMenuRef} id={id}
+                  initial={{ scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   className={cn(
                     "absolute end-0 top-[calc(100%+8px)] z-50 min-w-[200px] origin-top-end",
-                    "overflow-hidden rounded-2xl",
+                    "max-h-[65dvh] max-w-[75vw] overflow-y-auto overscroll-contain rounded-2xl",
                     "border border-white/[0.15] bg-white/[0.85] backdrop-blur-xl",
                     "dark:border-white/[0.08] dark:bg-[rgb(var(--c-surface))]/[0.85]",
                     "shadow-[0_8px_24px_-4px_rgba(16,28,44,0.12),0_2px_8px_-2px_rgba(16,28,44,0.08)]",
@@ -179,12 +190,27 @@ export function TopbarActions() {
                   )}
                 >
                   <div className="p-1.5">
+                    {pending && <p role="status">{t("common.loading")}</p>}
+                    {failed && <p role="alert">{t("common.pageError")} {t("common.retry")}</p>}
                     {businesses.map((b) => (
                       <button
                         key={b.id}
-                        onClick={() => {
-                          setBusinessId(b.id);
-                          setBusinessMenuOpen(false);
+                        aria-current={b.id === business.id}
+                        aria-disabled={pending}
+                        onClick={async () => {
+                          if (pending) return;
+                          if (b.id === business.id) {
+                            setBusinessMenuOpen(false);
+                            businessButtonRef.current?.focus();
+                            return;
+                          }
+                          setFailed(false);
+                          setPending(true);
+                          try {
+                            await switchBusiness(b.id);
+                            setBusinessMenuOpen(false);
+                          } catch { setFailed(true); }
+                          finally { setPending(false); }
                         }}
                         className={cn(
                           "flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-start",
@@ -215,13 +241,13 @@ export function TopbarActions() {
                   </div>
                 </motion.div>
               )}
-            </AnimatePresence>
+
           </div>
         )}
       </Glass>
 
       {/* Profile Menu - ONE separate circular Glisse button */}
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center [&_button]:!h-12 [&_button]:!w-12 [&_button]:!min-h-[48px] [&_button]:!min-w-[48px] [&_button]:!rounded-full [&_[role='menuitem']]:whitespace-nowrap">
+      <div ref={profile} className="flex h-12 w-12 shrink-0 items-center justify-center [&_button]:!h-12 [&_button]:!w-12 [&_button]:!min-h-[48px] [&_button]:!min-w-[48px] [&_button]:!rounded-full [&_[role='menuitem']]:whitespace-nowrap">
         <Menu
           items={profileMenuItems}
           aria-label="Profile menu"

@@ -67,12 +67,12 @@ export interface InsightFact {
 }
 
 function monthKeyOf(iso: string): string {
-  const d = new Date(iso);
+  const d = new Date(iso.length===10?iso+"T00:00:00":iso);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
 function isoDay(d: Date): string {
-  const s = d.toISOString();
+  const s = new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString();
   const idx = s.indexOf("T");
   return s.slice(0, idx === -1 ? s.length : idx);
 }
@@ -165,7 +165,7 @@ export function deriveAnalytics(transactions: Transaction[], windowStart: Date):
   // Single pass over the window so every derived surface (daily spend,
   // category breakdown, month comparison, insights) reads the same slice.
   const inWindow = transactions.filter((tx) => {
-    const d = new Date(tx.date);
+    const d = new Date(tx.date.length===10?tx.date+"T00:00:00":tx.date);
     return d >= windowStart && d <= now;
   });
 
@@ -175,7 +175,7 @@ export function deriveAnalytics(transactions: Transaction[], windowStart: Date):
   const revenueByMonth = new Map<string, number>();
 
   for (const tx of inWindow) {
-    const day = isoDay(new Date(tx.date));
+    const day = isoDay(new Date(tx.date.length===10?tx.date+"T00:00:00":tx.date));
     const mk = monthKeyOf(tx.date);
 
     // Track daily activity with income/expense breakdown
@@ -218,8 +218,7 @@ export function deriveAnalytics(transactions: Transaction[], windowStart: Date):
       amount: txs.reduce((s, t) => s + Math.abs(t.amount), 0),
       transactions: txs.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)),
     }))
-    .sort((a, b) => b.amount - a.amount)
-    .slice(0, 5);
+    .sort((a, b) => b.amount - a.amount);
 
   const zeroSpend = totalExpense === 0;
   return {

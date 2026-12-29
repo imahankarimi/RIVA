@@ -1,0 +1,29 @@
+a.advisor-entry {
+  --entry-accent: #087976;
+  height: 42px;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--entry-accent) 26%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--entry-accent) 12%, transparent), rgba(54,128,240,.055));
+}
+.dark .advisor-entry { --entry-accent: #62e2d4; }
+a.advisor-entry > span > svg, a.advisor-entry > svg { color: var(--entry-accent); }
+.advisor-entry > svg { opacity: .8; }
+.advisor-entry .advisor-needle { transform-origin: center; }
+a.advisor-entry:is(:hover,:focus-visible,[aria-current]) {
+  border-color: var(--entry-accent);
+  background-color: color-mix(in srgb, var(--entry-accent) 8%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor-entry, .advisor-entry > svg {
+    transition: background-color 180ms, border-color 180ms, transform 180ms ease-out;
+  }
+  .advisor-entry:is(:hover,:focus-visible) > svg { transform: translate(2px,-2px); }
+  .advisor-entry:is(:hover,:focus-visible) .advisor-needle {
+    animation: compass-settle 480ms ease-out;
+  }
+  @keyframes compass-settle {
+    35% { transform: rotate(-24deg); }
+    68% { transform: rotate(6deg); }
+  }
+}

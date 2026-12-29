@@ -71,6 +71,12 @@ class SwitchBusinessRequest(BaseModel):
     business_id: str
 
 
+class AccountCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    name: str = Field(min_length=1, max_length=120, pattern=r"^[^\x00-\x1f\x7f]+$")
+    account_type: AccountType
+
+
 class AccountResponse(BaseModel):
     id: str
     code: str | None

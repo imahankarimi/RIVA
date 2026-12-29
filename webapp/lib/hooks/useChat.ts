@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TRANSACTIONS_CHANGED_EVENT } from "@/components/transactions/AddIncomeContext";
 import { sendChatMessage, confirmChatAction, resolveChatChoice } from "@/lib/api/chat";
 import { getConversationMessages } from "@/lib/api/conversations";
 import { normalizeMessages } from "@/lib/chat/normalizeMessages";
@@ -31,6 +32,8 @@ export function useChat(
   onConversationId: (id: string) => void,
   selectionKey?: string
 ) {
+  const [historyStatus, setHistoryStatus] = useState<"loading" | "ready" | "error">(conversationId ? "loading" : "ready");
+  const [attempt, retryMessages] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [aiState, setAiState] = useState<"idle" | "thinking" | "submitting">("idle");
 
@@ -45,6 +48,12 @@ export function useChat(
   useEffect(() => {
     localConversationIdRef.current = conversationId;
   }, [conversationId]);
+
+  const pending = useRef<AbortController>();
+  useEffect(() => () => {
+    pending.current?.abort();
+    pending.current = undefined;
+  }, [selectionKey]);
 
   const prevSelectionKey = useRef<string | undefined>(undefined);
 
@@ -62,23 +71,27 @@ export function useChat(
         setMessages([]);
         setAiState("idle");
         let cancelled = false;
+        setHistoryStatus("loading");
         getConversationMessages(targetId)
           .then((rows) => {
-            if (!cancelled) setMessages(normalizeMessages(rows));
+            if (cancelled) return;
+            setMessages(normalizeMessages(rows));
+            setHistoryStatus("ready");
           })
           .catch(() => {
-            if (!cancelled) setMessages([]);
+            if (!cancelled) setHistoryStatus("error");
           });
         return () => {
           cancelled = true;
         };
       }
+      setHistoryStatus("ready");
       // New conversation (no ID yet) - clear messages
       setMessages([]);
       setAiState("idle");
     }
     prevSelectionKey.current = key;
-  }, [selectionKey, conversationId]);
+  }, [selectionKey, conversationId, attempt]);
 
   const pushMessage = useCallback((msg: ChatMessage) => {
     setMessages((prev) => [...prev, msg]);
@@ -140,12 +153,17 @@ export function useChat(
 
   const sendMessage = useCallback(
     async (text: string) => {
+      if (pending.current) return;
       pushMessage({ id: uid(), role: "user", kind: "text", text });
+      const controller = new AbortController();
+      pending.current = controller;
       setAiState("thinking");
       try {
-        const response = await sendChatMessage(businessId, text, activeConversationId);
+        const response = await sendChatMessage(businessId, text, activeConversationId, controller.signal);
+        if (controller.signal.aborted) return;
         applyResponse(response);
       } catch {
+        if (controller.signal.aborted) return;
         // A real failure — never fabricate an accounting response for this.
         pushMessage({
           id: uid(),
@@ -154,7 +172,10 @@ export function useChat(
           text: "نتونستم به RIVA AI وصل بشم. اتصال اینترنتت رو چک کن و دوباره امتحان کن.",
         });
       } finally {
-        setAiState("idle");
+        if (pending.current === controller) {
+          pending.current = undefined;
+          setAiState("idle");
+        }
       }
     },
     [businessId, activeConversationId, applyResponse, pushMessage]
@@ -164,13 +185,18 @@ export function useChat(
     async (messageId: string) => {
       const target = messages.find((m) => m.id === messageId);
       if (!target?.action) return;
+      if (pending.current) return;
+      const controller = new AbortController();
+      pending.current = controller;
       setAiState("submitting");
       try {
-        const result = await confirmChatAction(businessId, target.action, activeConversationId);
+        const result = await confirmChatAction(businessId, target.action, activeConversationId, controller.signal);
+        if (controller.signal.aborted) return;
         setMessages((prev) =>
           prev.map((m) => (m.id === messageId ? { ...m, status: result.success ? "confirmed" : "cancelled" } : m))
         );
         if (result.success) {
+          window.dispatchEvent(new Event(TRANSACTIONS_CHANGED_EVENT));
           // Show the backend's localized success message in the active chat.
           pushMessage({ id: uid(), role: "assistant", kind: "success", text: result.message });
         } else {
@@ -178,6 +204,7 @@ export function useChat(
         }
         if (activeConversationId) onConversationId(activeConversationId);
       } catch (error) {
+        if (controller.signal.aborted) return;
         setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, status: "cancelled" } : m)));
         // Surface the backend's localized error if available; otherwise a neutral fallback.
         pushMessage({
@@ -190,7 +217,10 @@ export function useChat(
               : "نتونستم اون تراکنش رو ثبت کنم. دوباره امتحان کن.",
         });
       } finally {
-        setAiState("idle");
+        if (pending.current === controller) {
+          pending.current = undefined;
+          setAiState("idle");
+        }
       }
     },
     [messages, businessId, activeConversationId, pushMessage, onConversationId]
@@ -206,16 +236,19 @@ export function useChat(
       // Guard against a stale "choices" message being clicked again after
       // the flow has already moved on — each question can only be answered once.
       const source = messages.find((m) => m.id === messageId);
-      if (source?.selectedChoice) return;
+      if (!source || source.selectedChoice || pending.current) return;
 
       setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, selectedChoice: choice } : m)));
+      const controller = new AbortController();
+      pending.current = controller;
       setAiState("thinking");
 
       try {
-        const response = await resolveChatChoice(businessId, action, choice, activeConversationId);
+        const response = await resolveChatChoice(businessId, action, choice, activeConversationId, controller.signal);
+        if (controller.signal.aborted) return;
         applyResponse(response);
       } catch (error) {
-        console.error("Failed to resolve chat choice:", error);
+        if (controller.signal.aborted) return;
         // Resolution failed — let the user try this question again.
         setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, selectedChoice: undefined } : m)));
         pushMessage({
@@ -225,11 +258,14 @@ export function useChat(
           text: "نتونستم روش پرداخت رو مشخص کنم. دوباره تلاش کن.",
         });
       } finally {
-        setAiState("idle");
+        if (pending.current === controller) {
+          pending.current = undefined;
+          setAiState("idle");
+        }
       }
     },
     [messages, businessId, activeConversationId, applyResponse, pushMessage]
   );
 
-  return { messages, aiState, sendMessage, confirmTransaction, cancelTransaction, selectChoice };
+  return { historyStatus, retryHistory: () => retryMessages(n => n + 1), messages, aiState, sendMessage, confirmTransaction, cancelTransaction, selectChoice };
 }

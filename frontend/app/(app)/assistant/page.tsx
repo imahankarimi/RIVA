@@ -16,6 +16,8 @@ export default function AssistantPage() {
       {/* Conversation Sidebar - ChatGPT style */}
       <ConversationSidebar
         grouped={history.grouped}
+        historyStatus={history.historyStatus}
+        retry={history.refresh}
         activeId={history.activeId}
         onSelect={history.selectConversation}
         onNew={history.startNew}

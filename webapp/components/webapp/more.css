@@ -1,0 +1,52 @@
+.riva-more {
+  @apply bg-paper text-ink;
+  position: fixed; inset: auto 0 0; margin: auto; padding: 0;
+  width: min(100%, 34rem); max-width: 100%; max-height: 92dvh;
+  border-radius: 28px 28px 0 0; border: 1px solid rgb(var(--c-line)/.65);
+  box-shadow: 0 -12px 64px #00112a24; overflow: hidden;
+}
+.riva-more::backdrop {background: #020b19a6; backdrop-filter: blur(7px)}
+.riva-more > div {display:flex;flex-direction:column;max-height:91dvh}
+.riva-more header {display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px}
+.riva-more h2 {font-size:23px;font-weight:650;letter-spacing:-.03em}
+.riva-more header button { @apply bg-surfaceMuted; border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+.riva-more nav {overflow-y:auto;overscroll-behavior:contain;padding:0 16px max(24px,env(safe-area-inset-bottom))}
+.riva-more h3 {@apply text-ink-soft; font-size:12px;font-weight:600;margin:18px 10px 7px}
+.riva-more section div,.riva-more .more-advisor {@apply bg-surface border border-line; border-radius:18px;overflow:hidden}
+.riva-more a {display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:50px;font-weight:500;font-size:15px}
+.riva-more a + a {@apply border-t border-line}
+.riva-more a span {flex:1}
+.riva-more a svg:last-child {opacity:.55}
+.riva-more[dir=rtl] .lucide-chevron-right {transform:rotate(180deg)}
+.riva-more .more-advisor {@apply bg-signal-500/10; padding-block:16px;font-weight:650}
+.riva-more small {@apply text-ink-soft;display:block;font-weight:400;margin-top:2px}
+.riva-more a[aria-current],.riva-more a:active {@apply bg-signal-500/20}
+.riva-more :focus-visible {outline:2px solid rgb(var(--c-signal-500));outline-offset:-3px;border-radius:12px}
+@media (hover:hover) {.riva-more a:hover,.riva-more button:hover {@apply bg-signal-500/10}}
+@media (prefers-reduced-motion:no-preference) {
+ .riva-more {transition:transform 200ms ease,display 200ms allow-discrete,overlay 200ms allow-discrete}
+ .riva-more:not([open]) {transform:translateY(100%)}
+ @starting-style {.riva-more[open] {transform:translateY(100%)}}
+ .riva-more[open] section {animation:more-rise 260ms ease-out}
+ .riva-more a {transition:background-color 120ms}
+}
+@keyframes more-rise {from {transform:translateY(8px)}}
+/* Pair the most frequently used destinations. Keep secondary lists compact. */
+.riva-more section:first-of-type > div {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  background:none;border:0;border-radius:0;
+}
+.riva-more section:first-of-type a {
+  @apply bg-surface border border-line;
+  padding:13px 12px;gap:9px;min-height:60px;border-radius:16px;
+  font-size:14px;overflow-wrap:anywhere;
+}
+.riva-more section:first-of-type a:last-child {grid-column:1/-1;min-height:48px}
+.riva-more section:first-of-type a[aria-current] {@apply bg-signal-500/20 border-signal-500/40}
+.riva-more section:first-of-type a:not([aria-current]) > svg:last-child {display:none}
+.riva-more section:first-of-type a:is(:hover,:active) {@apply bg-signal-500/10}
+.riva-more section:first-of-type svg {flex-shrink:0}
+.riva-more .more-advisor svg:first-child {color:rgb(var(--c-signal-500))}
+@media (max-width:359px) {
+  .riva-more section:first-of-type a {font-size:13px;padding:10px 8px;gap:6px}
+}

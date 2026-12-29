@@ -13,7 +13,10 @@ interface DeleteTransactionButtonProps {
   description: string;
 }
 
-export function DeleteTransactionButton({ transactionId, description }: DeleteTransactionButtonProps) {
+export function DeleteTransactionButton({
+  transactionId,
+  description,
+}: DeleteTransactionButtonProps) {
   const { t } = useI18n();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -44,16 +47,27 @@ export function DeleteTransactionButton({ transactionId, description }: DeleteTr
           e.stopPropagation();
           setConfirmOpen(true);
         }}
-        className="flex h-8 w-8 items-center justify-center rounded-md text-ink-faint transition-colors duration-150 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-900/20"
+        className="flex h-10 gap-2 px-3 items-center justify-center rounded-md text-ink-faint transition-colors duration-150 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-900/20"
         aria-label={t("transactions.delete")}
       >
         <Trash2 size={14} />
+        {t("transactions.delete")}
       </button>
 
       {/* Confirmation Dialog */}
       <AnimatePresence>
         {confirmOpen && (
-          <div className="fixed inset-0 z-[80] flex items-center justify-center">
+          <dialog
+            aria-label={t("transactions.delete")}
+            ref={(el) => {
+              if (el && !el.open) el.showModal();
+            }}
+            onCancel={(e) => {
+              e.preventDefault();
+              if (!deleting) setConfirmOpen(false);
+            }}
+            className="m-auto w-full max-w-none h-full max-h-none open:flex items-center justify-center bg-transparent p-4"
+          >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -87,7 +101,8 @@ export function DeleteTransactionButton({ transactionId, description }: DeleteTr
                 <motion.p
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mt-3 text-[12px] font-medium text-rose-700"
+                  className="mt-3 text-[12px] font-medium text-fin-expense"
+                  role="alert"
                 >
                   {error}
                 </motion.p>
@@ -106,11 +121,13 @@ export function DeleteTransactionButton({ transactionId, description }: DeleteTr
                   disabled={deleting}
                   className="h-9 rounded-md bg-danger-fill px-4 text-[13px] font-medium text-danger-foreground shadow-subtle transition-all duration-150 hover:bg-rose-700 disabled:opacity-50"
                 >
-                  {deleting ? t("transactions.deleting") : t("transactions.delete")}
+                  {deleting
+                    ? t("transactions.deleting")
+                    : t("transactions.delete")}
                 </button>
               </div>
             </motion.div>
-          </div>
+          </dialog>
         )}
       </AnimatePresence>
     </>

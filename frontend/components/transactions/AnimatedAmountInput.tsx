@@ -51,6 +51,7 @@ export function AnimatedAmountInput({
   maxLength = 15,
   feedbackNonce = 0,
   autoFocus = false,
+  customPad=false,
   amountLabel = "Amount",
   accent = "signal",
   error,
@@ -62,6 +63,7 @@ export function AnimatedAmountInput({
   /** Currency symbol (e.g. "$") shown before the digits for symbol-first currencies. */
   symbol?: string;
   /** Localized label for the field, e.g. "Amount" / "مبلغ" (used as the input's accessible name). */
+  customPad?:boolean;
   amountLabel?: string;
   dir?: "ltr" | "rtl";
   locale?: "en" | "fa";
@@ -96,7 +98,7 @@ export function AnimatedAmountInput({
     // Accept Latin and Persian digits plus any group separator; normalize
     // digits to Latin so the parent's Number(value) parsing is never surprised.
     const normalized = e.target.value.replace(FA_DIGIT_RE, toLatinDigit);
-    if (!/^[0-9.,٬]*$/.test(normalized)) return;
+    if (!/^[0-9,٬]*(?:\.[0-9]*)?$/.test(normalized)) return;
     setTouched(true);
     onValueChange(normalized);
   }
@@ -122,8 +124,9 @@ export function AnimatedAmountInput({
     const chars = [...localized];
     const len = chars.length;
 
-    let fontSize = 34;
-    if (len > 12) fontSize = 22;
+    let fontSize = 40;
+    if (len > 15) fontSize = 15;
+    else if (len > 12) fontSize = 19;
     else if (len > 9) fontSize = 26;
     else if (len > 7) fontSize = 30;
 
@@ -162,7 +165,7 @@ export function AnimatedAmountInput({
       <input
         ref={inputRef}
         type="text"
-        inputMode="decimal"
+        inputMode={customPad?"none":"decimal"}
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
@@ -174,7 +177,7 @@ export function AnimatedAmountInput({
         aria-label={`${amountLabel}${currencyLabel ? `, ${currencyLabel}` : ""}`}
         aria-invalid={!!error}
         autoFocus={autoFocus}
-        className="absolute inset-0 h-full w-full cursor-text bg-transparent text-[0px] text-transparent caret-transparent outline-none"
+        className="absolute inset-0 h-full w-full cursor-text bg-transparent text-base text-transparent caret-transparent outline-none"
       />
       </div>
 
@@ -225,7 +228,7 @@ function AnimatedDigits({
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
       <motion.div animate={shakeControls} style={{ x: 0 }} className="relative">
         <motion.span
-          animate={{ fontSize }}
+          initial={false} animate={{ fontSize }}
           transition={SPRING_SIZE}
           className={cn(
             "inline-flex items-baseline whitespace-nowrap font-mono font-bold leading-none tabular-nums text-ink",

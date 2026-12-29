@@ -15,6 +15,7 @@ interface UseTransactionsResult {
   status: "loading" | "ready" | "empty" | "error";
   error: string | null;
   usingDemoData: boolean;
+  refreshing: boolean;
   refetch: () => void;
 }
 
@@ -42,6 +43,7 @@ export function useTransactions(businessId: string | null) {
     useState<UseTransactionsResult["status"]>("loading");
   const [error, setError] = useState<string | null>(null);
   const [usingDemoData, setUsingDemoData] = useState(false);
+  const [owner, setOwner] = useState(businessId);
   const [version, setVersion] = useState(0);
 
   const refetch = useCallback(() => {
@@ -58,6 +60,7 @@ export function useTransactions(businessId: string | null) {
 
   useEffect(() => {
     if (!businessId) {
+      setOwner(businessId);
       setTransactions([]);
       setStatus("empty");
       setError(null);
@@ -73,6 +76,7 @@ export function useTransactions(businessId: string | null) {
     getBusinessTransactions(businessId)
       .then((data) => {
         if (cancelled) return;
+        setOwner(businessId);
 
         const normalized = data.map(normalizeTransaction);
 
@@ -82,6 +86,7 @@ export function useTransactions(businessId: string | null) {
       })
       .catch((err) => {
         if (cancelled) return;
+        setOwner(businessId);
 
         if (isBackendUnreachable(err)) {
           setTransactions(demoTransactions);
@@ -102,11 +107,15 @@ export function useTransactions(businessId: string | null) {
     };
   }, [businessId, version]);
 
+  // Keep populated results in place only while refreshing the same workspace.
+  const current = owner === businessId;
+  const refreshing = current && status === "loading" && transactions.length > 0 && !usingDemoData;
   return {
-    transactions,
-    status,
-    error,
-    usingDemoData,
+    transactions: current ? transactions : [],
+    status: !current ? "loading" : refreshing ? "ready" : status,
+    refreshing,
+    error: current ? error : null,
+    usingDemoData: current && usingDemoData,
     refetch,
   } satisfies UseTransactionsResult;
 }

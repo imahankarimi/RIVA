@@ -1,0 +1,177 @@
+/* Capture the working area separately so the chrome stays anchored as the
+   rail changes width. Both routes use the browser's real layout coordinates. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-riva-crossing] {
+    --travel: 1;
+    --stage-offset: clamp(24px, 4vw, 72px);
+  }
+  html[data-riva-crossing="leave"] {
+    --travel: -1;
+  }
+  html[data-riva-crossing]
+    :is(.advisor > .viewport, .riva-internal > div > main) {
+    view-transition-name: workspace;
+  }
+  html[data-riva-crossing]
+    :is(
+      .advisor > .viewport > header,
+      .riva-internal .riva-topbar
+    ) {
+    view-transition-name: toolbar;
+  }
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    html[data-riva-crossing]
+      :is(.advisor, .riva-internal)
+      > aside:not([role="dialog"]) {
+      view-transition-name: rail;
+    }
+    html[data-riva-crossing]
+      :is(
+        .advisor > aside .brand > span,
+        .riva-internal > aside a[aria-label="RIVA"] > div
+      ) {
+      view-transition-name: signature;
+    }
+  }
+  html[data-riva-crossing]::view-transition-group(*) {
+    animation-duration: var(--cross-time);
+    animation-timing-function: var(--cross-ease);
+  }
+  html[data-riva-crossing]::view-transition-group(workspace) {
+    z-index: 1;
+  }
+  html[data-riva-crossing]::view-transition-group(toolbar) {
+    z-index: 2;
+  }
+  html[data-riva-crossing]::view-transition-group(rail) {
+    z-index: 3;
+  }
+  html[data-riva-crossing]::view-transition-group(signature) {
+    z-index: 4;
+  }
+  html[data-riva-crossing]::view-transition-image-pair(workspace) {
+    isolation: isolate;
+    overflow: clip;
+  }
+  html[data-riva-crossing]::view-transition-old(workspace),
+  html[data-riva-crossing]::view-transition-new(workspace) {
+    mix-blend-mode: normal;
+    transform-origin: 50% 32%;
+    object-position: left top;
+    object-fit: cover;
+    background: rgb(var(--c-surface-muted));
+  }
+  html.dark[data-riva-crossing]::view-transition-old(workspace),
+  html.dark[data-riva-crossing]::view-transition-new(workspace) {
+    background: rgb(var(--c-paper));
+  }
+  html[data-riva-crossing]::view-transition-old(workspace) {
+    animation: stage-depart var(--cross-time) var(--cross-ease) both;
+  }
+  html[data-riva-crossing]::view-transition-new(workspace) {
+    animation:
+      stage-arrive var(--cross-time) var(--cross-ease) both,
+      unfold var(--cross-time) var(--cross-ease) both;
+    z-index: 1;
+  }
+  html[data-riva-crossing="leave"]::view-transition-new(workspace) {
+    animation-name: stage-arrive, unfold-return;
+  }
+  html[data-riva-crossing]::view-transition-old(signature),
+  html[data-riva-crossing]::view-transition-new(signature) {
+    object-fit: contain;
+    object-position: left center;
+    mix-blend-mode: normal;
+  }
+  html[data-riva-crossing]::view-transition-old(signature) {
+    animation: signature-out calc(var(--cross-time) * 0.48) var(--cross-ease)
+      both;
+  }
+  html[data-riva-crossing]::view-transition-new(signature) {
+    animation: signature-in var(--cross-time) var(--cross-ease) both;
+  }
+  html[data-riva-crossing]::view-transition-new(toolbar) {
+    animation: toolbar-settle var(--cross-time) var(--cross-ease) both;
+  }
+  html[data-riva-crossing]::view-transition-old(toolbar) {
+    animation: toolbar-lift calc(var(--cross-time) * 0.52) var(--cross-ease)
+      both;
+  }
+  /* History traversal and browsers without snapshot support. */
+  .advisor[data-advisor-entry] > .viewport,
+  .riva-internal[data-advisor-return] > div > main {
+    --stage-offset: 24px;
+    --travel: 1;
+    animation: stage-arrive var(--dur-moderate) var(--ease-reveal) both;
+  }
+  .riva-internal[data-advisor-return] > div > main {
+    --travel: -1;
+  }
+  .advisor .wave {
+    animation: signal-draw 0.62s var(--ease-reveal) both;
+  }
+}
+@keyframes stage-depart {
+  to {
+    opacity: 0.55;
+    transform: translateX(calc(-0.65 * var(--travel) * var(--stage-offset)))
+      scale(0.973);
+  }
+}
+@keyframes stage-arrive {
+  0% {
+    transform: translateX(calc(var(--travel) * var(--stage-offset)))
+      scale(1.025);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes signature-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-5px * var(--travel))) scale(0.92);
+  }
+}
+@keyframes signature-in {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translateX(calc(9px * var(--travel))) scale(0.94);
+  }
+}
+@keyframes toolbar-lift {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-7px * var(--travel)));
+  }
+}
+@keyframes toolbar-settle {
+  from {
+    opacity: 0;
+    transform: translateY(calc(10px * var(--travel)));
+  }
+}
+@keyframes signal-draw {
+  from {
+    transform: translateX(-4%) scaleY(0.65);
+  }
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(5% 100% 5% 0 round 24px);
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+@keyframes unfold-return {
+  from {
+    clip-path: inset(5% 0 5% 100% round 24px);
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}

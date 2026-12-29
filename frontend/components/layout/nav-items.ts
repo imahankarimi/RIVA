@@ -1,3 +1,4 @@
+import { AdvisorMark } from "./AdvisorMark";
 import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import {
   LayoutGrid,
@@ -13,7 +14,6 @@ import {
   RefreshCw,
   Calendar,
   LifeBuoy,
-  Activity,
 } from "lucide-react";
 
 export const primaryNavItems = [
@@ -30,10 +30,10 @@ export const insightNavItems = [
 ] as const;
 
 export const planningNavItems = [
-  { href: "/budgets", labelKey: "nav.budgets", icon: PiggyBank, soon: true },
-  { href: "/goals", labelKey: "nav.goals", icon: Target, soon: true },
-  { href: "/debts", labelKey: "nav.debts", icon: CreditCard, soon: true },
-  { href: "/subscriptions", labelKey: "nav.subscriptions", icon: RefreshCw, soon: true },
+  { href: "/budgets", labelKey: "nav.budgets", icon: PiggyBank, soon: false },
+  { href: "/goals", labelKey: "nav.goals", icon: Target, soon: false },
+  { href: "/debts", labelKey: "nav.debts", icon: CreditCard, soon: false },
+  { href: "/subscriptions", labelKey: "nav.subscriptions", icon: RefreshCw, soon: false },
   { href: "/calendar", labelKey: "nav.calendar", icon: Calendar },
 ] as const;
 
@@ -43,7 +43,7 @@ export const supportNavItems = [
 ] as const;
 
 export const advisorNavItems = [
-  { href: "/advisor", labelKey: "nav.advisor", icon: Activity, soon: true },
+  { href: "/advisor", labelKey: "nav.advisor", icon: AdvisorMark },
 ] as const;
 
 /**

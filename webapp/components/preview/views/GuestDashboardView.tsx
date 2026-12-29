@@ -1,5 +1,7 @@
 "use client";
 
+import { AccountCards } from "@/components/dashboard/AccountCards";
+import { AdvisorEntry } from "@/components/webapp/AdvisorEntry";
 import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 
 import Link from "next/link";
@@ -53,14 +55,15 @@ export function GuestDashboardView() {
       <GuestBanner />
 
       <div className="space-y-6 sm:space-y-7">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5">
+        <div className="workspace-metrics">
           <PreviewStat label={t("overview.balance")} icon={Wallet} />
           <PreviewStat label={t("overview.revenue")} icon={TrendingUp} tone="positive" />
           <PreviewStat label={t("overview.expenses")} icon={TrendingDown} tone="negative" />
           <PreviewStat label={t("overview.cashFlow")} icon={ArrowLeftRight} tone="cash" />
         </div>
 
-        <div className="grid grid-cols-12 gap-4 sm:gap-5">
+        <AdvisorEntry />
+          <div className="workspace-charts">
           <PreviewChartCard
             title={t("overview.moneyMovement")}
             kind="line"
@@ -73,11 +76,7 @@ export function GuestDashboardView() {
             kind="donut"
             className="col-span-12 sm:col-span-6"
           />
-          <PreviewListCard
-            className="col-span-12 sm:col-span-4"
-            headings={[t("accounts.title"), t("common.amount")]}
-            rows={4}
-          />
+          <AccountCards onSignIn={() => openAuthPrompt({ reasonKey: "preview.signInForAccounts" })} />
           <PreviewChartCard
             title={t("overview.moneyMovement")}
             kind="bars"

@@ -47,9 +47,10 @@ export function StatCard({
 
   return (
     <AnimatedCard
+      interactive={false}
       data-financial-tone={tone}
       delay={delay}
-      className="group relative overflow-hidden rounded-[18px] bg-surface p-4 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_4px_12px_rgba(16,28,44,0.08)] sm:p-5"
+      className="group relative overflow-hidden rounded-[18px] bg-surface p-4 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 transition-all duration-300  hover:shadow-[0_4px_12px_rgba(16,28,44,0.08)] sm:p-5"
     >
       {/* Subtle tonal accent at the top edge — ties the KPI to its semantic tone */}
       <span
@@ -125,7 +126,7 @@ export function StatCard({
           {hasTrend && (
             <>
               <motion.span
-                initial={{ opacity: 0, x: -6 }}
+                initial={false}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: delay + 0.18, duration: 0.24 }}
                 className={cn(

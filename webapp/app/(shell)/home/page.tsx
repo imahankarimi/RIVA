@@ -1,5 +1,7 @@
 "use client";
 
+import { FinancialLoading, RefreshLine } from "../../../../design-system/FinancialLoading";
+import { AdvisorEntry } from "@/components/webapp/AdvisorEntry";
 import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 
 import { DURATION, EASE_REVEAL, STAGGER_SECONDS } from "@/lib/motion/tokens";
@@ -12,15 +14,14 @@ import { useBusiness, useAuth } from "@/app/providers";
 import { usePreview } from "@/components/preview/PreviewProvider";
 import { GuestDashboardView } from "@/components/preview/views/GuestDashboardView";
 import { useOverview } from "@/lib/hooks/useOverview";
-import { useReports, momTrend } from "@/lib/hooks/useReports";
+import { useMemo } from "react";
+import { deriveReports, momTrend } from "@/lib/hooks/useReports";
 import { formatCurrency } from "@/lib/currency";
+import { Spending, Latest } from "@/components/dashboard/FinancePanels";
+import { deriveAnalytics } from "@/lib/analytics";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { FinancialOverview } from "@/components/dashboard/FinancialOverview";
 import { HealthScoreCard } from "@/components/dashboard/HealthScore";
 import { AccountCards } from "@/components/dashboard/AccountCards";
-import { MoneyMovement } from "@/components/dashboard/MoneyMovement";
-import { ExpenseCategoryChart } from "@/components/reports/ExpenseCategoryChart";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState, EmptyState } from "@/components/ui/StateViews";
 import { Card, CardHeader, CardTitle, CardAction } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -29,50 +30,11 @@ import { WebappNotice } from "@/components/webapp/WebappNotice";
 import { usePullToRefresh } from "@/lib/mobile-ux";
 import { useAddIncome } from "@/components/transactions/AddIncomeContext";
 import { cn } from "@/lib/utils";
+import dynamic from "next/dynamic";
+import { ChartPending } from "@/components/webapp/ChartPending";
 
-function DashboardLoading() {
-  const blocks: [string, number][] = [
-    ["col-span-12 sm:col-span-6", 6],
-    ["col-span-12 sm:col-span-6", 4],
-    ["col-span-12 sm:col-span-4", 4],
-    ["col-span-12 sm:col-span-4", 4],
-    ["col-span-12 sm:col-span-4", 3],
-    ["col-span-12", 8],
-  ];
-  return (
-    <div className="grid grid-cols-12 gap-4 sm:gap-5">
-      {blocks.map(([span, lines], index) => (
-        <div key={index} className={span}>
-          <div className="rounded-xl bg-surface p-4 ring-1 ring-line">
-            <div className="flex items-center justify-between">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="size-4 rounded-full" />
-            </div>
-            <div className="mt-4 space-y-2.5">
-              {Array.from({ length: lines }).map((_, i) => (
-                <Skeleton key={i} className="h-3 w-full" />
-              ))}
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function KpiSkeleton() {
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="rounded-[18px] bg-surface p-4 shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60 sm:p-5">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="mt-3.5 h-6 w-24" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
+const FinancialOverview = dynamic(() => import("@/components/dashboard/FinancialOverview").then(m => m.FinancialOverview), { loading: ChartPending });
+const MoneyMovement = dynamic(() => import("@/components/dashboard/MoneyMovement").then(m => m.MoneyMovement), { loading: ChartPending });
 function CardContentEmpty({ title, body }: { title: string; body?: string }) {
   return (
     <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 p-6 text-center">
@@ -89,19 +51,25 @@ export default function HomePage() {
   const { isGuest } = usePreview();
   const { openAddIncome } = useAddIncome();
   const {
+    refreshing,
     stats,
+    transactions,
     recentTransactions,
     accounts,
+    accountsUsingDemoData,
     status,
     error,
     usingDemoData,
     refetch,
   } = useOverview(business?.id ?? null);
-  const reports = useReports(business?.id ?? null);
-  // Kept separate from the parent ternary so the restored Recent Transactions
-  // markup can retain its original loading branch without TS narrowing it away.
-  const isLoading = status === "loading";
-
+  const reports = useMemo(() => {
+    const data = deriveReports(transactions, 6);
+    return { data, transactions, isEmpty: data.transactionCount === 0 };
+  }, [transactions]);
+  const spending = useMemo(() => {
+    const now = new Date();
+    return deriveAnalytics(transactions, new Date(now.getFullYear(), now.getMonth() - 5, 1));
+  }, [transactions]);
   // Pull-to-refresh functionality
   const { isRefreshing, pullDistance, pullState, refreshProgress } = usePullToRefresh(
     async () => {
@@ -168,7 +136,8 @@ export default function HomePage() {
         }
       />
 
-      <WebappNotice variant={usingDemoData ? "demo" : undefined} />
+      {refreshing && <RefreshLine label={t("common.loading")} />}
+      <WebappNotice variant={usingDemoData && status !== "loading" ? "demo" : undefined} />
 
       {status === "error" ? (
         <ErrorState
@@ -178,16 +147,13 @@ export default function HomePage() {
           retryLabel={t("common.retry")}
         />
       ) : status === "loading" ? (
-        <div className="space-y-6 sm:space-y-7">
-          <KpiSkeleton />
-          <DashboardLoading />
-        </div>
+        <FinancialLoading view="dashboard" t={t} />
       ) : (
         <div className="space-y-6 sm:space-y-7">
           {/* KPI row with enhanced visual hierarchy */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5">
+          <div className="workspace-metrics">
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
             >
@@ -200,7 +166,7 @@ export default function HomePage() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.04, ease: EASE_REVEAL }}
             >
@@ -216,7 +182,7 @@ export default function HomePage() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.08, ease: EASE_REVEAL }}
             >
@@ -233,7 +199,7 @@ export default function HomePage() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.12, ease: EASE_REVEAL }}
             >
@@ -250,10 +216,11 @@ export default function HomePage() {
           </div>
 
           {/* Enhanced widget grid with refined spacing */}
-          <div className="grid grid-cols-12 gap-4 sm:gap-5">
+          <AdvisorEntry />
+          <div className="workspace-charts">
             {/* Row 1 — Financial Overview and Health Score */}
             <motion.div
-              initial={reports.isEmpty ? { opacity: 0, y: 12 } : false}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.16, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-6"
@@ -268,7 +235,7 @@ export default function HomePage() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.2, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-6"
@@ -278,16 +245,16 @@ export default function HomePage() {
 
             {/* Row 2 — Account Cards, Money Movement, Expense Breakdown */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.24, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-4"
             >
-              <AccountCards accounts={accounts} currency={business.currency} />
+              <AccountCards accounts={accounts} currency={business.currency} unavailable={accountsUsingDemoData} onRetry={refetch} />
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.28, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-4"
@@ -302,145 +269,18 @@ export default function HomePage() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.32, ease: EASE_REVEAL }}
               className="col-span-12 sm:col-span-4"
             >
-              <Card className="flex h-full flex-col p-0">
-                <CardHeader className="flex flex-row items-center justify-between px-5 pt-4">
-                  <CardTitle className="text-[14.5px] font-bold">{t("overview.expenseBreakdown")}</CardTitle>
-                  <CardAction>
-                    <Link href="/reports">
-                      <Button variant="ghost" size="sm" className="h-8 text-xs">
-                        {t("common.seeAll")}
-                      </Button>
-                    </Link>
-                  </CardAction>
-                </CardHeader>
-                <div className="flex-1 pr-4 pt-0">
-                  {reports.data.categories.length === 0 ? (
-                    <EmptyState title={t("overview.noChartData")} />
-                  ) : (
-                    <ExpenseCategoryChart categories={reports.data.categories.slice(0, 5)} currency={business.currency} />
-                  )}
-                </div>
-              </Card>
+              <Spending groups={spending.categories} currency={business.currency} period={t("reports.last6Months")} />
             </motion.div>
-
-            {/* Row 3 — Recent Transactions (restored from a08bec3) */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DURATION.entrance, delay: 0.36, ease: EASE_REVEAL }}
-              className="col-span-12"
-            >
-              {/* Recent transactions — enhanced card design */}
-              <section>
-                <div className="mb-4 flex items-center justify-between">
-                  <div>
-                    <h2 className="font-display text-[16px] font-semibold text-ink sm:text-[17px]">
-                      {t("overview.recentTransactions")}
-                    </h2>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-ink-faint">
-                      Latest activity in your business
-                    </p>
-                  </div>
-                  <Link
-                    href="/cash"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold text-signal-500 transition-all hover:bg-signal-50 hover:text-signal-600 active:scale-95"
-                  >
-                    {t("common.seeAll")}
-                    <ChevronRight size={14} strokeWidth={2.5} className="rtl:rotate-180" />
-                  </Link>
-                </div>
-
-                <div className="overflow-hidden rounded-[20px] bg-surface shadow-[0_1px_3px_rgba(16,28,44,0.04)] ring-1 ring-line/60">
-                  {isLoading ? (
-                    <div className="divide-y divide-line-soft/60">
-                      {[0, 1, 2].map((i) => (
-                        <div key={i} className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
-                          <Skeleton className="h-11 w-11 rounded-xl" />
-                          <div className="flex-1 space-y-2">
-                            <Skeleton className="h-3.5 w-40" />
-                            <Skeleton className="h-3 w-24" />
-                          </div>
-                          <Skeleton className="h-4 w-20" />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <AnimatePresence initial={false}>
-                      {recentTransactions.length > 0 ? (
-                        <div className="relative divide-y divide-line-soft/60">
-                          <AnimatePresence mode="popLayout">
-                          {recentTransactions.map((tx, i) => (
-                            <motion.div
-                              key={tx.id}
-                              layout="position"
-                              exit={{ opacity: 0, y: -3 }}
-                              initial={{ opacity: 0, y: 6 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: Math.min(i, 3) * STAGGER_SECONDS, duration: DURATION.moderate, ease: EASE_REVEAL }}
-                              className="group cursor-pointer px-4 py-4 transition-colors active:bg-surfaceMuted/40 sm:px-5 sm:hover:bg-surfaceMuted/30"
-                            >
-                              <div className="flex items-center gap-3.5">
-                                {/* Enhanced icon with better visual weight */}
-                                <span
-                                  className={cn(
-                                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-inset transition-all group-hover:scale-105 sm:h-12 sm:w-12",
-                                    tx.amount > 0
-                                      ? "bg-moss-100 text-moss-700 ring-moss-200/40"
-                                      : "bg-signal-50 text-signal-600 ring-signal-100/40"
-                                  )}
-                                >
-                                  {tx.amount > 0 ? (
-                                    <TrendingUp size={18} strokeWidth={2.2} />
-                                  ) : (
-                                    <TrendingDown size={18} strokeWidth={2.2} />
-                                  )}
-                                </span>
-
-                                {/* Content with improved spacing */}
-                                <div className="min-w-0 flex-1 space-y-1.5">
-                                  <p className="truncate text-[13.5px] font-medium leading-tight text-ink">
-                                    {tx.description}
-                                  </p>
-                                  <span className="inline-block rounded-lg bg-surfaceMuted px-2.5 py-0.5 text-[11px] font-medium text-ink-soft">
-                                    {tx.category}
-                                  </span>
-                                </div>
-
-                                {/* Amount with enhanced typography */}
-                                <div className="text-right">
-                                  <p
-                                    className={cn(
-                                      "font-mono font-figures text-[14px] font-semibold tabular-nums sm:text-[14.5px]",
-                                      tx.amount > 0 ? "text-moss-700" : "text-rose-500"
-                                    )}
-                                  >
-                                    {formatMoney(tx.amount, { signed: true })}
-                                  </p>
-                                </div>
-                              </div>
-                            </motion.div>
-                          ))}
-                          </AnimatePresence>
-                        </div>
-                      ) : (
-                        <p className="px-4 py-12 text-center text-[13px] text-ink-faint">
-                          {t("overview.noTransactionsBody")}
-                        </p>
-                      )}
-                    </AnimatePresence>
-                  )}
-                </div>
-              </section>
-            </motion.div>
+            <Latest rows={transactions.slice(0, 5)} />
 
             {/* RIVA AI Card — unique to webapp */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: DURATION.entrance, delay: 0.4, ease: EASE_REVEAL }}
               className="col-span-12"

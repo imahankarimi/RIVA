@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingSignal } from "../../../design-system/FinancialLoading";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare, Plus, Trash2, Menu, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -20,6 +21,8 @@ interface Groups {
 
 export function ConversationSidebar({
   grouped,
+  historyStatus,
+  retry,
   activeId,
   onSelect,
   onNew,
@@ -28,6 +31,8 @@ export function ConversationSidebar({
   onToggle,
 }: {
   grouped: Groups;
+  historyStatus: "loading" | "ready" | "error";
+  retry: () => void;
   activeId: string | null;
   onSelect: (id: string) => void;
   onNew: () => void;
@@ -104,7 +109,11 @@ export function ConversationSidebar({
 
           {/* Conversation List */}
           <div className="flex-1 overflow-y-auto px-2 py-3">
-          {isEmpty ? (
+          {isEmpty && historyStatus === "loading" ? (
+            <PendingSignal label={t("common.loading")} />
+          ) : isEmpty && historyStatus === "error" ? (
+            <button type="button" className="p-3 text-sm text-ink" onClick={retry}>{t("assistant.historyError")} · {t("common.retry")}</button>
+          ) : isEmpty ? (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surfaceMuted text-ink-faint">
                 <MessageSquare size={18} strokeWidth={1.8} />

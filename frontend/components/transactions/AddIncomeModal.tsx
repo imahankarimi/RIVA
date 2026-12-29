@@ -1,12 +1,17 @@
 "use client";
 
+import { PendingSignal } from "../../../design-system/FinancialLoading";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Banknote, ChevronDown } from "lucide-react";
+import "./entry.css";
+import { useToast } from "../ui/Toast";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/Input";
-import { Label } from "@/components/ui/Label";
-import { Select } from "@/components/ui/Select";
-import { TransactionTypeTabs, type TransactionKind } from "@/components/transactions/TransactionTypeTabs";
+
+import {
+  TransactionTypeTabs,
+  type TransactionKind,
+} from "@/components/transactions/TransactionTypeTabs";
 import { AnimatedAmountInput } from "@/components/transactions/AnimatedAmountInput";
 import { NumericKeypad } from "@/components/transactions/NumericKeypad";
 import { StatefulButton } from "@/components/transactions/StatefulButton";
@@ -15,17 +20,42 @@ import { useBusiness } from "@/app/providers";
 import { useAccounts } from "@/lib/hooks/useAccounts";
 import { confirmChatAction } from "@/lib/api/chat";
 import { CURRENCY_META } from "@/lib/currency";
-import { DURATION, SPRING_SNAPPY, EASE_REVEAL } from "@/lib/motion/tokens";
+
 import type { ChatAction } from "@/lib/types";
-import { TRANSACTIONS_CHANGED_EVENT } from "./AddIncomeContext";
 
 const QUICK_AMOUNTS = [1_000_000, 5_000_000, 10_000_000] as const;
 
-export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved?: () => void }) {
+export function AddIncomeModal({
+  open,
+  onClose,
+  onSaved,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSaved?: () => void;
+}) {
   const { t, locale, dir } = useI18n();
-  const reduced = useReducedMotion();
+  const { record } = useToast();
+  const [padOverride, setPad] = useState<boolean>();
+  const pad =
+    padOverride ??
+    (open &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width:680px), (pointer:coarse)").matches);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const fa = locale === "fa";
+  useEffect(() => {
+    const el = dialog.current;
+    if (open) el?.showModal();
+    else {
+      el?.close();
+      setPad(undefined);
+    }
+  }, [open]);
   const { business } = useBusiness();
-  const { accounts } = useAccounts(business?.id ?? null);
+  const { accounts, status, refetch, usingDemoData } = useAccounts(
+    business?.id ?? null,
+  );
 
   const [kind, setKind] = useState<TransactionKind>("income");
   const [rawAmount, setRawAmount] = useState("");
@@ -48,13 +78,25 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
   const [feedbackNonce, setFeedbackNonce] = useState(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    },
+    [],
+  );
 
-  const depositAccounts = useMemo(() => accounts.filter((a) => a.type === "asset"), [accounts]);
-  const revenueAccounts = useMemo(() => accounts.filter((a) => a.type === "revenue"), [accounts]);
-  const expenseAccounts = useMemo(() => accounts.filter((a) => a.type === "expense"), [accounts]);
+  const depositAccounts = useMemo(
+    () => accounts.filter((a) => a.type === "asset"),
+    [accounts],
+  );
+  const revenueAccounts = useMemo(
+    () => accounts.filter((a) => a.type === "revenue"),
+    [accounts],
+  );
+  const expenseAccounts = useMemo(
+    () => accounts.filter((a) => a.type === "expense"),
+    [accounts],
+  );
 
   const amount = Number(rawAmount.replace(/[,٬]/g, "") || "0");
   const currency = business?.currency ?? "USD";
@@ -67,13 +109,8 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
 
   const accent: "rose" | "moss" = kind === "spent" ? "rose" : "moss";
 
-  /** Quick amount buttons sized for RIVA's base currency — nothing is added to
-   *  the internal amount value, the user still owns the exact figure. */
-  const quickAmounts = useMemo(() => {
-    const q = [...QUICK_AMOUNTS];
-    return q.map((n) => ({ value: n, label: formatCompact(n, locale) }));
-  }, [locale]);
-
+  const quickAmounts =
+    currency === "IRR" || currency === "TOMAN" ? QUICK_AMOUNTS : [50, 100, 500];
   const reset = () => {
     setRawAmount("");
     setReceivedFrom("");
@@ -91,6 +128,7 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
 
   const handleClose = () => {
     if (saving) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
     reset();
     onClose();
   };
@@ -100,10 +138,18 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
     setError("");
   };
 
-  const title = kind === "spent" ? t("addIncome.spentTitle") : t("addIncome.title");
+  const title =
+    kind === "spent" ? t("addIncome.spentTitle") : t("addIncome.title");
 
   // Same validation semantics as before, plus the mode-specific account pair.
+  const available =
+    status === "ready" &&
+    !usingDemoData &&
+    depositAccounts.length > 0 &&
+    (kind === "income" ? revenueAccounts : expenseAccounts).length > 0;
   const canSave =
+    available &&
+    Number.isFinite(amount) &&
     amount > 0 &&
     !saving &&
     !success &&
@@ -113,11 +159,7 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
 
   // Inline, per-field required errors — only surfaced once the user has tried
   // to submit, and cleared as soon as the field holds a valid value.
-  const amountInvalid = amount <= 0;
-  const incomeDepositInvalid = kind === "income" && !depositAccountId;
-  const incomeRevenueInvalid = kind === "income" && !revenueAccountId;
-  const spentExpenseInvalid = kind === "spent" && !expenseAccountId;
-  const spentPaidFromInvalid = kind === "spent" && !paidFromAccountId;
+  const amountInvalid = !Number.isFinite(amount) || amount <= 0;
 
   const handleSave = async () => {
     if (!business || !canSave) return;
@@ -133,7 +175,9 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
               intent: "record_revenue",
               amount,
               currency: business.currency,
-              description: reference.trim() ? `${description} (${reference.trim()})` : description,
+              description: reference.trim()
+                ? `${description} (${reference.trim()})`
+                : description,
               debit_account_id: depositAccountId,
               credit_account_id: revenueAccountId,
             }
@@ -141,7 +185,9 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
               intent: "expense",
               amount,
               currency: business.currency,
-              description: reference.trim() ? `${description} (${reference.trim()})` : description,
+              description: reference.trim()
+                ? `${description} (${reference.trim()})`
+                : description,
               debit_account_id: expenseAccountId,
               credit_account_id: paidFromAccountId,
             };
@@ -161,9 +207,9 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
       // Transaction confirmed — update UI state
       setSaving(false);
       setSuccess(true);
+      record(successLabel, "success");
 
       // Notify other views to refetch
-      window.dispatchEvent(new CustomEvent(TRANSACTIONS_CHANGED_EVENT));
       onSaved?.();
 
       // Auto-close after success animation
@@ -185,58 +231,106 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
     if (amountInvalid) setFeedbackNonce((n) => n + 1);
   };
 
-  const saveLabel = kind === "spent" ? t("addIncome.saveSpent") : t("addIncome.saveIncome");
-  const successLabel = kind === "spent" ? t("addIncome.successSpent") : t("addIncome.success");
+  const saveLabel =
+    kind === "spent" ? t("addIncome.saveSpent") : t("addIncome.saveIncome");
+  const successLabel =
+    kind === "spent" ? t("addIncome.successSpent") : t("addIncome.success");
 
-  const keypadAccent = kind === "spent" ? "rose" : "moss";
-
+  const income = kind === "income";
+  const fields = [
+    {
+      label: income
+        ? fa
+          ? "واریز به"
+          : "Money received in"
+        : t("addIncome.paidFrom"),
+      options: depositAccounts,
+      value: income ? depositAccountId : paidFromAccountId,
+      change: income ? setDepositAccountId : setPaidFromAccountId,
+      error: income
+        ? t("addIncome.selectDepositAccountRequired")
+        : t("addIncome.selectPaidFromAccountRequired"),
+    },
+    {
+      label: income
+        ? t("addIncome.revenueAccount")
+        : t("addIncome.expenseAccount"),
+      options: income ? revenueAccounts : expenseAccounts,
+      value: income ? revenueAccountId : expenseAccountId,
+      change: income ? setRevenueAccountId : setExpenseAccountId,
+      error: income
+        ? t("addIncome.selectRevenueAccountRequired")
+        : t("addIncome.selectExpenseAccountRequired"),
+    },
+  ];
   return (
-    <AnimatePresence>
+    <dialog
+      ref={dialog}
+      className="entry-dialog max-h-[92vh] w-full max-w-sm rounded-t-2xl border border-line bg-surface shadow-raised sm:rounded-2xl"
+      aria-label={title}
+      dir={dir}
+      onCancel={(e) => {
+        e.preventDefault();
+        handleClose();
+      }}
+      onClick={(e) => {
+        if (e.target === dialog.current) handleClose();
+      }}
+    >
       {open && (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0 : DURATION.base }}
-            className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]"
-            onClick={handleClose}
-            aria-hidden
-          />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.98, transition: { duration: reduced ? 0 : DURATION.base, ease: EASE_REVEAL } }}
-            transition={{ duration: reduced ? 0 : DURATION.slow, ease: EASE_REVEAL }}
-            className="relative z-10 flex max-h-[92vh] w-full max-w-sm flex-col overflow-y-auto rounded-t-2xl border border-line bg-surface shadow-raised sm:rounded-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-line-soft px-5 py-4">
-              <h2 className="font-display text-[16px] font-bold text-ink">{title}</h2>
-              <button
-                onClick={handleClose}
-                className="glass-lens flex h-8 w-8 items-center justify-center rounded-md text-ink-faint hover:bg-surfaceMuted hover:text-ink"
-                aria-label={t("common.close")}
-              >
-                <X size={16} />
-              </button>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (canSave) void handleSave();
+            else {
+              submitBlocked();
+              requestAnimationFrame(() =>
+                dialog.current
+                  ?.querySelector<HTMLElement>("[aria-invalid=true]")
+                  ?.focus(),
+              );
+            }
+          }}
+        >
+          <div className="entry-title">
+            <Banknote size={22} />
+            <div>
+              <h2>{fa ? "ثبت تراکنش" : "Record a transaction"}</h2>
+              <p>
+                {business?.name} · {currency}
+              </p>
             </div>
-
-            <div className="flex flex-col gap-4 px-5 py-5">
-              {/* Spent / Income toggle */}
-              <TransactionTypeTabs
-                value={kind}
-                onChange={setKind}
-                spentLabel={t("addIncome.spent")}
-                incomeLabel={t("addIncome.income")}
-                ariaLabel={t("addIncome.transactionType")}
-              />
-
-              {/* Amount — the visual hero + the keypad that drives it */}
-              <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              aria-label={t("common.close")}
+              onClick={handleClose}
+              disabled={saving}
+            >
+              <X size={19} />
+            </button>
+          </div>
+          <div className="entry-scroll">
+            <fieldset disabled={saving || success} className="entry-content">
+              <div className="entry-money">
+                <TransactionTypeTabs
+                  value={kind}
+                  onChange={(v) => {
+                    setKind(v);
+                    setAttempted(false);
+                    setError("");
+                  }}
+                  spentLabel={fa ? t("addIncome.spent") : "Expense"}
+                  incomeLabel={t("addIncome.income")}
+                  ariaLabel={t("addIncome.transactionType")}
+                />
+                <div className="entry-caption">
+                  {t("common.amount")} · {currency}
+                  <button type="button" onClick={() => setRawAmount("")}>
+                    {fa ? "پاک کردن" : "Clear"}
+                  </button>
+                </div>
                 <AnimatedAmountInput
+                  customPad={pad}
                   value={rawAmount}
                   onValueChange={setRawAmount}
                   currencyLabel={currencyName}
@@ -245,7 +339,6 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
                   dir={dir}
                   locale={locale}
                   feedbackNonce={feedbackNonce}
-                  autoFocus
                   accent={accent}
                   error={
                     attempted && amountInvalid
@@ -253,195 +346,151 @@ export function AddIncomeModal({ open, onClose, onSaved }: { open: boolean; onCl
                       : undefined
                   }
                 />
-
-                {/* Quick amount controls — secondary to the keypad */}
-                <div className="flex gap-2">
-                  {quickAmounts.map(({ value, label }) => (
-                    <motion.button
-                      key={value}
+                <div
+                  className="entry-presets"
+                  role="group"
+                  aria-label={fa ? "مبلغ پیشنهادی" : "Set amount"}
+                >
+                  {quickAmounts.map((n) => (
+                    <button
                       type="button"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.94 }}
-                      transition={SPRING_SNAPPY}
-                      onClick={() => appendQuickAmount(value)}
-                      className="h-8 flex-1 rounded-md bg-surfaceMuted text-[12.5px] font-medium tabular-nums text-ink-soft transition-colors duration-150 hover:bg-line-soft hover:text-ink"
+                      key={n}
+                      aria-pressed={amount === n}
+                      onClick={() => appendQuickAmount(n)}
                     >
-                      +{label}
-                    </motion.button>
+                      {currencySymbol}
+                      {n.toLocaleString(fa ? "fa-IR" : "en-US")}
+                    </button>
                   ))}
                 </div>
-
-                <NumericKeypad
-                  onDigit={(d) => {
-                    setRawAmount((prev) => (prev.length >= 15 ? prev : prev + d));
-                  }}
-                  onDot={() => {
-                    setRawAmount((prev) => (prev.includes(".") ? prev : prev === "" ? "0." : prev + "."));
-                  }}
-                  onBackspace={() => {
-                    setRawAmount((prev) => prev.slice(0, -1));
-                  }}
-                  accent={keypadAccent}
-                />
+                <details className="entry-pad" open={pad}>
+                  <summary
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setPad(!pad);
+                    }}
+                  >
+                    {fa ? "صفحه کلید عددی" : "Number pad"}
+                    <ChevronDown size={16} />
+                  </summary>
+                  <NumericKeypad
+                    onKey={(key) =>
+                      setRawAmount((value) => {
+                        const v = value.replace(/[,٬]/g, "");
+                        if (key === "back") return v.slice(0, -1);
+                        if (v.length >= 15) return v;
+                        if (key === ".")
+                          return v.includes(".") ? v : (v || "0") + ".";
+                        return v === "0" ? key : v + key;
+                      })
+                    }
+                  />
+                </details>
               </div>
-
-              {/* Mode-specific account pair */}
-              {kind === "income" ? (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="income-from">{t("addIncome.receivedFrom")}</Label>
-                    <Input
-                      id="income-from"
-                      value={receivedFrom}
-                      onChange={(e) => setReceivedFrom(e.target.value)}
-                      placeholder={t("addIncome.receivedFromPlaceholder")}
-                    />
+              <div className="entry-fields">
+                <h3>
+                  {income
+                    ? fa
+                      ? "درآمد کجا ثبت می‌شود؟"
+                      : "Where should this income go?"
+                    : fa
+                      ? "هزینه از کجا پرداخت شد؟"
+                      : "How was this expense paid?"}
+                </h3>
+                {status === "loading" ? (
+                  <PendingSignal label={t("common.loading")} />
+                ) : !available ? (
+                  <div role="alert">
+                    {status === "error" || usingDemoData
+                      ? fa
+                        ? "حساب‌های واقعی در دسترس نیستند."
+                        : "Your accounts couldn’t be loaded."
+                      : fa
+                        ? "برای ثبت این تراکنش حساب دارایی و حساب درآمد یا هزینه لازم است."
+                        : "This business needs an asset account and a " +
+                          (income ? "revenue" : "expense") +
+                          " account to record this transaction."}{" "}
+                    <button type="button" onClick={refetch}>
+                      {t("common.retry")}
+                    </button>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="income-reference">{t("addIncome.reference")}</Label>
+                ) : (
+                  fields.map((f) => (
+                    <label key={f.label}>
+                      {f.label}
+                      <select
+                        value={f.value}
+                        aria-invalid={attempted && !f.value}
+                        onChange={(e) => {
+                          f.change(e.target.value);
+                          setError("");
+                        }}
+                      >
+                        <option value="">{t("addIncome.selectAccount")}</option>
+                        {f.options.map((x) => (
+                          <option key={x.id} value={x.id}>
+                            {x.name}
+                          </option>
+                        ))}
+                      </select>
+                      {attempted && !f.value && (
+                        <small role="alert">{f.error}</small>
+                      )}
+                    </label>
+                  ))
+                )}
+                <h3>{fa ? "جزئیات اختیاری" : "Optional details"}</h3>
+                <label>
+                  {income ? t("addIncome.receivedFrom") : t("addIncome.paidTo")}
+                  <Input
+                    value={receivedFrom}
+                    onChange={(e) => setReceivedFrom(e.target.value)}
+                    placeholder={
+                      income
+                        ? t("addIncome.receivedFromPlaceholder")
+                        : t("addIncome.paidToPlaceholder")
+                    }
+                  />
+                </label>
+                <details>
+                  <summary>
+                    {fa ? "شناسه و یادداشت" : "Reference and note"}
+                    <ChevronDown size={16} />
+                  </summary>
+                  <label>
+                    {t("addIncome.reference")}
                     <Input
-                      id="income-reference"
                       value={reference}
                       onChange={(e) => setReference(e.target.value)}
                       placeholder={t("addIncome.referencePlaceholder")}
                     />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="income-deposit">{t("addIncome.depositAccount")}</Label>
-                    <Select
-                      value={depositAccountId}
-                      onValueChange={setDepositAccountId}
-                      placeholder={t("addIncome.selectAccount")}
-                      options={depositAccounts.map((a) => ({ value: a.id, label: a.name }))}
-                      error={
-                        attempted && incomeDepositInvalid
-                          ? t("addIncome.selectDepositAccountRequired")
-                          : undefined
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="income-rev">{t("addIncome.revenueAccount")}</Label>
-                    <Select
-                      value={revenueAccountId}
-                      onValueChange={setRevenueAccountId}
-                      placeholder={t("addIncome.selectAccount")}
-                      options={revenueAccounts.map((a) => ({ value: a.id, label: a.name }))}
-                      error={
-                        attempted && incomeRevenueInvalid
-                          ? t("addIncome.selectRevenueAccountRequired")
-                          : undefined
-                      }
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="spent-to">{t("addIncome.paidTo")}</Label>
+                  </label>
+                  <label>
+                    {t("addIncome.note")}
                     <Input
-                      id="spent-to"
-                      value={receivedFrom}
-                      onChange={(e) => setReceivedFrom(e.target.value)}
-                      placeholder={t("addIncome.paidToPlaceholder")}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder={t("addIncome.notePlaceholder")}
                     />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="spent-reference">{t("addIncome.reference")}</Label>
-                    <Input
-                      id="spent-reference"
-                      value={reference}
-                      onChange={(e) => setReference(e.target.value)}
-                      placeholder={t("addIncome.referencePlaceholder")}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="spent-expense">{t("addIncome.expenseAccount")}</Label>
-                    <Select
-                      value={expenseAccountId}
-                      onValueChange={setExpenseAccountId}
-                      placeholder={t("addIncome.selectAccount")}
-                      options={expenseAccounts.map((a) => ({ value: a.id, label: a.name }))}
-                      error={
-                        attempted && spentExpenseInvalid
-                          ? t("addIncome.selectExpenseAccountRequired")
-                          : undefined
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="spent-paidfrom">{t("addIncome.paidFrom")}</Label>
-                    <Select
-                      value={paidFromAccountId}
-                      onValueChange={setPaidFromAccountId}
-                      placeholder={t("addIncome.selectAccount")}
-                      options={depositAccounts.map((a) => ({ value: a.id, label: a.name }))}
-                      error={
-                        attempted && spentPaidFromInvalid
-                          ? t("addIncome.selectPaidFromAccountRequired")
-                          : undefined
-                      }
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Note */}
-              <div className="space-y-1.5">
-                <Label htmlFor="income-note">{t("addIncome.note")}</Label>
-                <Input
-                  id="income-note"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder={t("addIncome.notePlaceholder")}
-                />
+                  </label>
+                </details>
               </div>
-
-              {error && !success && (
-                <motion.p
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="text-[12.5px] font-medium text-rose-700"
-                >
-                  {error}
-                </motion.p>
-              )}
-
-              <StatefulButton
-                state={saving ? "loading" : success ? "success" : "idle"}
-                idleLabel={saveLabel}
-                loadingLabel={t("addIncome.saving")}
-                successLabel={successLabel}
-                onClick={success ? undefined : canSave ? handleSave : submitBlocked}
-                disabled={saving}
-                tone={kind === "spent" ? "rose" : "moss"}
-                className="mt-1"
-              />
-            </div>
-          </motion.div>
-        </div>
+            </fieldset>
+          </div>
+          <div className="entry-foot">
+            {error && !success && <p role="alert">{error}</p>}
+            <StatefulButton
+              type="submit"
+              state={saving ? "loading" : success ? "success" : "idle"}
+              idleLabel={income ? saveLabel : fa ? saveLabel : "Record expense"}
+              loadingLabel={t("addIncome.saving")}
+              successLabel={successLabel}
+              disabled={saving || success || !available}
+              tone={accent}
+            />
+          </div>
+        </form>
       )}
-    </AnimatePresence>
+    </dialog>
   );
-}
-
-/** Compact, localized quick-amount label — "1M", "5M", "10M" (or Persian digits). */
-function formatCompact(n: number, locale: "en" | "fa"): string {
-  const suffixes: Array<[number, string]> = [
-    [1_000_000_000, "B"],
-    [1_000_000, "M"],
-    [1_000, "K"],
-  ];
-  for (const [d, s] of suffixes) {
-    if (n >= d && n % d === 0) return `${locale === "fa" ? toFa(n / d) : n / d}${s}`;
-  }
-  return locale === "fa" ? toFa(n) : String(n);
-}
-
-function toFa(n: number): string {
-  return String(n)
-    .split("")
-    .map((c) => (/\d/.test(c) ? "۰۱۲۳۴۵۶۷۸۹"[Number(c)] : c))
-    .join("");
 }

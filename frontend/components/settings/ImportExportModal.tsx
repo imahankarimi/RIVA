@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingSignal } from "../../../design-system/FinancialLoading";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Download, Upload, FileText, FileJson, FileSpreadsheet, FileX, CheckCircle2, AlertTriangle } from "lucide-react";
@@ -8,9 +9,10 @@ import { Chip } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n";
 import { DATE_RANGES, DATE_RANGE_LABEL_KEY, withinDateRange, type DateRange } from "@/lib/dateRange";
-import { toCsv, parseCsvPreview, downloadTextFile } from "@/lib/importExport/csv";
-import { toXml, toTxt, downloadSpreadsheet, downloadPdf, downloadZip } from "@/lib/importExport/formats";
-import { formatCurrency, type BackendCurrency } from "@/lib/currency";
+import { parseCsvPreview } from "@/lib/importExport/csv";
+import { useBusiness } from "@/app/providers";
+import { report } from "../../../design-system/exports/report";
+import { type BackendCurrency } from "@/lib/currency";
 import type { Transaction } from "@/lib/types";
 
 type ExportFormat = "csv" | "json" | "xlsx" | "pdf" | "xml" | "ods" | "txt" | "zip";
@@ -35,11 +37,13 @@ function extensionOf(filename: string): string {
 }
 
 export function ImportExportModal({
+  pending = false,
   open,
   onClose,
   transactions,
   currency,
 }: {
+  pending?: boolean;
   open: boolean;
   onClose: () => void;
   transactions: Transaction[];
@@ -67,7 +71,7 @@ export function ImportExportModal({
 
       <div key={tab} className="riva-state">
         {tab === "export" ? (
-          <ExportPanel transactions={transactions} currency={currency} />
+          pending ? <PendingSignal label={t("common.loading")} /> : <ExportPanel transactions={transactions} currency={currency} />
         ) : (
           <ImportPanel />
         )}
@@ -76,9 +80,22 @@ export function ImportExportModal({
   );
 }
 
-function ExportPanel({ transactions, currency }: { transactions: Transaction[]; currency: BackendCurrency }) {
+function ExportPanel({ transactions }: { transactions: Transaction[]; currency: BackendCurrency }) {
   const { t, locale } = useI18n();
-  const [format, setFormat] = useState<ExportFormat>("csv");
+  const { business } = useBusiness();
+  const [failed, setFailed] = useState(false);
+  const [format, setFormat] = useState<ExportFormat>("pdf");
+  const fa = locale === "fa";
+  const guide = {
+    pdf: fa ? "گزارش صفحه‌بندی شده، تحلیل دسته‌ها و ریز تراکنش‌ها" : "Statement with monthly activity, category analysis and a detailed register",
+    csv: fa ? "جدول UTF-8 با شناسه تراکنش‌ها" : "UTF-8 data with signed amounts and transaction IDs",
+    json: fa ? "داده‌های اصلی برای پردازش نرم‌افزاری" : "Original text and numeric amounts in a structured array",
+    xml: fa ? "تراکنش‌ها و جمع کنترل به تفکیک ارز" : "Transaction records with control totals by currency and status",
+    txt: fa ? "گزارش متنی و خالص تجمعی" : "Plain-text statement with running net movement",
+    xlsx: fa ? "چهار برگه تحلیلی و ریز تراکنش‌ها" : "Excel workbook with overview, register, monthly and category sheets",
+    ods: fa ? "چهار برگه برای لیبره‌آفیس" : "OpenDocument workbook with four sheets for LibreOffice",
+    zip: fa ? "هر هفت قالب به همراه فهرست فایل‌ها" : "All seven formats plus a manifest with totals for reconciliation",
+  };
   const [range, setRange] = useState<DateRange>("all");
   const [result, setResult] = useState<{ filename: string; count: number } | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -86,54 +103,31 @@ function ExportPanel({ transactions, currency }: { transactions: Transaction[]; 
   const scoped = useMemo(() => transactions.filter((tx) => withinDateRange(tx.date, range)), [transactions, range]);
   const activeFormat = EXPORT_FORMATS.find((f) => f.id === format)!;
 
-  const handleExport = useCallback(async () => {
-    if (!activeFormat.available || scoped.length === 0 || exporting) return;
-    const stamp = new Date().toISOString().slice(0, 10);
-    const base = `riva-transactions-${stamp}`;
-    const rows = scoped.map((tx) => ({
-      date: tx.date,
-      description: tx.description,
-      category: tx.category,
-      amount: tx.amount,
-      currency: tx.currency,
-      status: tx.status,
-    }));
-
-    setExporting(true);
+  const scope = t(DATE_RANGE_LABEL_KEY[range]);
+  const preview = useMemo(() => {
+    if (!scoped.length) return null;
     try {
-      let filename = `${base}.${format}`;
-      switch (format) {
-        case "csv":
-          downloadTextFile(filename, toCsv(rows), "text/csv;charset=utf-8");
-          break;
-        case "json":
-          downloadTextFile(filename, JSON.stringify(rows, null, 2), "application/json");
-          break;
-        case "xml":
-          downloadTextFile(filename, toXml(rows), "application/xml;charset=utf-8");
-          break;
-        case "txt":
-          downloadTextFile(filename, toTxt(rows), "text/plain;charset=utf-8");
-          break;
-        case "xlsx":
-          await downloadSpreadsheet(rows, filename, "xlsx");
-          break;
-        case "ods":
-          await downloadSpreadsheet(rows, filename, "ods");
-          break;
-        case "pdf":
-          await downloadPdf(rows, filename, t("importExport.title"));
-          break;
-        case "zip":
-          await downloadZip(rows, base, currency);
-          filename = `${base}.zip`;
-          break;
-      }
+      return report(scoped, {business: business.name, scope, generated: ""});
+    } catch { return null; }
+  }, [business.name, scoped, scope]);
+
+  const handleExport = useCallback(async () => {
+    if (!activeFormat.available || !preview || exporting) return;
+    setExporting(true);
+    setResult(null);
+    setFailed(false);
+    try {
+      const {downloadReport} = await import("@/lib/importExport/formats");
+      const filename = await downloadReport(scoped, {
+        business: business.name, scope, generated: new Date().toISOString(),
+      }, format);
       setResult({ filename, count: scoped.length });
+    } catch {
+      setFailed(true);
     } finally {
       setExporting(false);
     }
-  }, [activeFormat.available, format, scoped, exporting, currency, t]);
+  }, [activeFormat.available, format, scoped, exporting, business.name, scope, preview]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -144,10 +138,11 @@ function ExportPanel({ transactions, currency }: { transactions: Transaction[]; 
             <Chip
               key={f.id}
               active={f.id === format}
-              disabled={!f.available}
+              disabled={exporting || !f.available}
               onClick={() => {
                 if (f.available) {
                   setFormat(f.id);
+                  setFailed(false);
                   setResult(null);
                 }
               }}
@@ -167,8 +162,10 @@ function ExportPanel({ transactions, currency }: { transactions: Transaction[]; 
             <Chip
               key={r}
               active={r === range}
+              disabled={exporting}
               onClick={() => {
                 setRange(r);
+                setFailed(false);
                 setResult(null);
               }}
             >
@@ -178,17 +175,25 @@ function ExportPanel({ transactions, currency }: { transactions: Transaction[]; 
         </div>
       </div>
 
-      <div className="rounded-md border border-line-soft bg-surfaceMuted/50 p-3.5 text-[13px] text-ink-soft">
-        {scoped.length === 0
-          ? t("importExport.nothingToExport")
-          : t("importExport.willExport", {
-              count: scoped.length,
-              total: formatCurrency(
-                scoped.reduce((sum, tx) => sum + tx.amount, 0),
-                currency,
-                locale
-              ),
-            })}
+      <div className="rounded-xl border border-line-soft bg-surfaceMuted/50 p-4 text-[13px] text-ink-soft" aria-live="polite">
+        <p className="font-medium text-ink">{guide[format]}</p>
+        {!scoped.length ? t("importExport.nothingToExport") : preview && (
+          <>
+            <p className="my-2">{scoped.length} {t("nav.transactions")} · <bdi>{preview.period.replace(" to ", " – ")}</bdi></p>
+            {preview.groups.map(g => (
+              <div key={g.currency} className="grid grid-cols-3 gap-2 border-t border-line-soft pt-2 tabular-nums">
+                {[[t("nav.income"),g.money(g.total.income)],[t("nav.expenses"),g.money(g.total.expenses)],[fa?"خالص":"Net",g.money(g.total.net)]].map(([label,value])=>(
+                  <div key={label} className="min-w-0 break-words">
+                    {label} · {g.currency}
+                    <bdi className="block font-semibold text-ink">{value}</bdi>
+                  </div>
+                ))}
+              </div>
+            ))}
+            {preview.groups.some(g=>g.pending.count>0) && <p className="mt-2">{fa?"شامل تراکنش‌های در انتظار":"Totals include pending transactions."}</p>}
+          </>
+        )}
+        {(failed || (scoped.length>0 && !preview)) && <p role="alert" className="mt-2 text-fin-expense">{fa?"فایل ساخته نشد. اطلاعات تراکنش‌ها را بررسی کنید.":"Export failed. Check transaction dates and amounts or try another format."}</p>}
       </div>
 
       {result && (
@@ -202,7 +207,7 @@ function ExportPanel({ transactions, currency }: { transactions: Transaction[]; 
         </motion.div>
       )}
 
-      <Button variant="primary" onClick={handleExport} disabled={scoped.length === 0 || exporting}>
+      <Button variant="primary" onClick={handleExport} disabled={!preview || exporting}>
         <Download size={15} />
         {exporting ? t("common.loading") : t("importExport.exportAction")}
       </Button>

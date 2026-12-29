@@ -1,3 +1,4 @@
+import "./workspace.css";
 import "../../../design-system/internal-motion.css";
 import { WebappShell } from "@/components/webapp/WebappShell";
 

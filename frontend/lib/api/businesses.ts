@@ -24,7 +24,14 @@ function normalizeBusiness(b: BackendBusiness): Business {
 }
 
 function normalizeAccount(a: BackendAccount): Account {
-  return { id: a.id, name: a.name, type: a.account_type, balance: Number(a.balance) };
+  return {
+    id: a.id,
+    code: a.code,
+    name: a.name,
+    type: a.account_type,
+    balance: Number(a.balance),
+    balanceDecimal: typeof a.balance === "string" && /^-?\d+(?:\.\d+)?$/.test(a.balance) ? a.balance : undefined,
+  };
 }
 
 export function listBusinesses(): Promise<Business[]> {

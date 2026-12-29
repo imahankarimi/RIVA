@@ -36,21 +36,31 @@ export function useChatHistory(businessId: string) {
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeMessages, setActiveMessages] = useState<ChatMessage[]>([]);
-  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [historyStatus, setHistoryStatus] = useState<"loading" | "ready" | "error">("loading");
+  const latestRequest = useRef(0);
   const [selectionVersion, setSelectionVersion] = useState(0);
   const [creatingNew, setCreatingNew] = useState(false);
 
   const refresh = useCallback(() => {
     if (!businessId) return;
+    const request = ++latestRequest.current;
+    setHistoryStatus("loading");
     listConversations(businessId)
-      .then(setConversations)
-      .catch(() => setConversations([]));
+      .then(rows => {
+        if (request !== latestRequest.current) return;
+        setConversations(rows);
+        setHistoryStatus("ready");
+      })
+      .catch(() => {
+        if (request === latestRequest.current) setHistoryStatus("error");
+      });
   }, [businessId]);
 
   // Reset/carry over when the business changes. Also restore the last active
   // conversation from localStorage so a refresh reopens the same chat.
   useEffect(() => {
     setSelectionVersion((v) => v + 1);
+    setConversations([]);
     refresh();
     let saved: string | null = null;
     try {
@@ -140,7 +150,8 @@ export function useChatHistory(businessId: string) {
     grouped,
     activeId,
     activeMessages,
-    loadingMessages,
+    historyStatus,
+    refresh,
     creatingNew,
     selectionKey,
     startNew,

@@ -14,7 +14,12 @@ interface Toast {
   duration?: number;
 }
 
+type Notice = Toast & {time:number; read:boolean; scope:string}
 interface ToastContextValue {
+  notices: Notice[];
+  clear:()=>void;
+  readAll:()=>void;
+  record:(message:string,variant:ToastVariant)=>void;
   toast: (message: string, opts?: { variant?: ToastVariant; duration?: number }) => void;
   dismiss: (id: string) => void;
 }
@@ -27,7 +32,13 @@ export function useToast() {
   return ctx;
 }
 
-export function ToastProvider({ children }: { children: React.ReactNode }) {
+export function ToastProvider({ children,scope }: { children: React.ReactNode; scope:string }) {
+ const [history,setHistory]=React.useState<Notice[]>([])
+ React.useEffect(()=>setHistory([]),[scope])
+ const record=React.useCallback((message:string,variant:ToastVariant)=>{
+ const notice={message,variant,scope,id:Math.random().toString(36),time:Date.now(),read:false}
+ setHistory(h=>[notice,...h].slice(0,30))
+ },[scope])
   const [toasts, setToasts] = React.useState<Toast[]>([]);
 
   const dismiss = React.useCallback((id: string) => {
@@ -43,14 +54,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         variant: opts?.variant ?? "default",
         duration: opts?.duration ?? 4000,
       };
-      setToasts((prev) => [...prev, toast]);
+      record(message,toast.variant);setToasts((prev) => [...prev, toast]);
       setTimeout(() => dismiss(id), toast.duration);
     },
-    [dismiss]
+    [dismiss,record]
   );
 
   return (
-    <ToastContext.Provider value={{ toast: addToast, dismiss }}>
+    <ToastContext.Provider value={{ toast: addToast, dismiss,record,notices:history.filter(n=>n.scope===scope),clear:()=>setHistory([]),readAll:()=>setHistory(h=>h.map(n=>({...n,read:true}))) }}>
       {children}
       <ToastContainer toasts={toasts} onDismiss={dismiss} />
     </ToastContext.Provider>

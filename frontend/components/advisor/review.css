@@ -1,0 +1,1046 @@
+.advisor aside .workspace {
+  background: rgb(var(--c-surface-muted) / 0.65);
+  gap: 9px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.advisor aside .workspace:hover {
+  background: var(--tint);
+}
+.advisor aside .workspace span {
+  white-space: nowrap;
+  line-height: 1.55;
+}
+.advisor aside .workspace > svg {
+  color: var(--muted);
+}
+.advisor.compact aside .workspace {
+  padding-inline: 2px;
+  gap: 0;
+  background: transparent;
+}
+.advisor dialog:has(.workspace-details) {
+  margin: auto;
+  width: min(452px, calc(100% - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-raised);
+  border: 1px solid var(--line);
+  translate: none;
+  transition-property: none;
+  opacity: 0;
+}
+.advisor dialog[open]:has(.workspace-details) {
+  opacity: 1;
+}
+.advisor dialog:has(.workspace-details) .drawer-body {
+  min-height: 0;
+  padding: 22px;
+}
+.advisor dialog:has(.workspace-details) .drawer-body > .between:first-child {
+  margin: 0 0 22px;
+  padding: 0 0 14px;
+}
+.advisor .workspace-details {
+  & h2,
+  & h3,
+  & p,
+  & small {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  & h2 {
+    font-size: 22px;
+  }
+  & h3 {
+    font-size: 14px;
+  }
+  & .workspace-id,
+  & .demo-note,
+  & button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  & .workspace-id svg {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-md);
+    padding: 10px;
+    background: rgb(var(--c-sidebar-accent));
+    color: rgb(var(--c-sidebar-accent-foreground));
+  }
+  & .workspace-id small {
+    color: rgb(var(--c-sidebar-accent-foreground));
+    font-weight: 600;
+  }
+  & > p {
+    margin: 8px 0 0 56px;
+  }
+  & dl {
+    padding: 18px 0;
+    display: grid;
+    gap: 10px;
+    font-size: 13px;
+  }
+  & dl div {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: 8px;
+  }
+  & dt {
+    color: var(--muted);
+  }
+  & dd {
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  & .demo-note {
+    background: rgb(var(--c-surface-muted));
+    padding: 14px;
+    align-items: start;
+    border-radius: var(--r-md);
+    margin-bottom: 14px;
+  }
+  & .demo-note svg,
+  & button > svg:first-child {
+    color: var(--accent);
+  }
+  & p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  & button {
+    width: 100%;
+    padding: 13px 8px;
+    border-radius: var(--r-md);
+  }
+  & button svg:last-child {
+    margin-left: auto;
+    color: var(--muted);
+  }
+  & button:hover {
+    background: var(--tint);
+  }
+}
+.advisor .review {
+  --teal: rgb(var(--c-sidebar-accent-foreground));
+  & .review-filters {
+    display: grid;
+    grid-template-columns: minmax(230px, 2fr) repeat(3, minmax(146px, 1fr));
+    gap: 14px;
+  }
+  & label {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  & label div {
+    position: relative;
+  }
+  & label svg {
+    position: absolute;
+    left: 13px;
+    top: 13px;
+  }
+  & input[type="search"],
+  & select {
+    margin: 0;
+    height: 42px;
+    width: 100%;
+    max-width: none;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background-color: var(--panel);
+    font-size: 14px;
+    color: rgb(var(--c-ink));
+  }
+  & input[type="search"] {
+    padding-left: 38px;
+    cursor: text;
+  }
+  & .review-count {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 18px 0 10px;
+  }
+  & .review-count button,
+  & .review-link,
+  & .review-actions button {
+    color: var(--accent);
+    font-size: 13px;
+    gap: 6px;
+    font-weight: 600;
+  }
+  & .finding,
+  & .nothing {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+  }
+  & .nothing {
+    padding: 48px 18px;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  & .nothing svg {
+    color: var(--accent);
+  }
+  & .finding {
+    --tone: var(--accent);
+  }
+  & .finding[data-kind="Opportunity"] {
+    --tone: var(--teal);
+  }
+  & .finding[data-kind="Risk"],
+  & .finding[data-kind="Anomaly"] {
+    --tone: light-dark(#985211, #f8b961);
+  }
+  & .review-list {
+    display: grid;
+    gap: 12px;
+  }
+  & .finding-head {
+    display: grid;
+    grid-template-columns: 1fr minmax(200px, 24%) 20px;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    padding: 18px 24px;
+  }
+  & .finding-head:hover {
+    background: rgb(var(--c-surface-muted) / 0.55);
+  }
+  & .finding-head:focus-visible {
+    outline-offset: -3px;
+  }
+  & .finding-head h3 {
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 600;
+    margin: 5px 0 0;
+    letter-spacing: -0.012em;
+  }
+  & .finding-head > svg {
+    color: var(--muted);
+    transition: transform var(--dur-base) var(--ease-riva);
+  }
+  & .finding-head[aria-expanded="true"] > svg {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+  & .finding-head {
+    position: relative;
+    isolation: isolate;
+  }
+  & .finding-head::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--tone) 7%, transparent),
+      transparent
+    );
+  }
+  & .finding-head[aria-expanded="true"]::before {
+    opacity: 1;
+  }
+  & .finding-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  & .finding-meta span:first-child {
+    color: var(--tone);
+    font-weight: 600;
+    border-right: 1px solid var(--line);
+    padding-right: 10px;
+  }
+  & .finding-meta em {
+    font-style: normal;
+    padding: 2px 8px;
+    background: var(--tint);
+    border-radius: var(--r-pill);
+    color: var(--accent);
+  }
+  & .finding-value {
+    text-align: right;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+  & .finding-value small {
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+  & .finding-body {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px 36px;
+    padding: 20px 24px;
+  }
+  & .finding-body h4 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  & .finding-body p {
+    margin: 6px 0 12px;
+    max-width: 70ch;
+    line-height: 1.6;
+    color: rgb(var(--c-ink-soft));
+  }
+  & .plan-link {
+    padding: 10px 14px;
+    width: 100%;
+    color: var(--accent);
+    background: var(--tint);
+    border-radius: var(--r-md);
+  }
+  & .plan-link:hover {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  & .plan-link svg:last-child {
+    margin-left: auto;
+  }
+  & .review-actions {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  & .review-actions button:hover,
+  & .review-link:hover {
+    text-decoration: underline;
+  }
+}
+@container (max-width:850px) {
+  .advisor .review .review-filters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .advisor .review label:first-child {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:660px) {
+  .advisor .review {
+    & .review-filters {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    & .review-filters label:first-child {
+      grid-column: 1/-1;
+    }
+    & label:last-child {
+      grid-column: 1/-1;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+    & .finding-head {
+      grid-template-columns: 1fr 18px;
+      gap: 10px;
+      padding: 16px;
+    }
+    & .finding-head > svg {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    & .finding-value {
+      grid-column: 1/-1;
+      text-align: left;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 18px;
+    }
+    & .finding-body {
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+    & input[type="search"] {
+      font-size: 16px;
+    }
+    & .review-actions {
+      gap: 4px 16px;
+    }
+    & .review-actions button,
+    & .review-link {
+      min-height: 38px;
+    }
+  }
+}
+
+/* Only the disclosure track changes layout. The inner clip keeps padding
+   and keyboard targets contained throughout a reversal. */
+.advisor .finding-reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.advisor .finding-reveal[aria-hidden="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.advisor .finding-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.advisor .review-filters label:focus-within > span,
+.advisor .review-filters label:focus-within svg {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor {
+    & .finding-reveal {
+      transition:
+        grid-template-rows var(--dur-base) var(--ease-riva),
+        opacity 190ms var(--ease-reveal);
+    }
+    & .finding-reveal[aria-hidden="true"] {
+      transition-duration: var(--dur-base), 120ms;
+    }
+    & .finding-body {
+      transition: transform 210ms var(--ease-riva);
+    }
+    & .finding-reveal[aria-hidden="true"] .finding-body {
+      transform: translateY(-5px);
+    }
+    & .finding-head::before,
+    & .finding-head > svg {
+      transition:
+        opacity 180ms var(--ease-reveal),
+        transform 210ms var(--ease-riva),
+        color var(--dur-fast);
+    }
+    & .review :is(button, input, select),
+    & aside button.workspace,
+    & dialog:has(.workspace-details) :is(button, a) {
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-riva);
+    }
+    & .review .finding-head:active {
+      scale: 1;
+      background-color: var(--tint);
+    }
+    & .review .finding-head:active h3 {
+      translate: 2px 0;
+    }
+    & .review .finding-head h3,
+    & .review-filters :is(span, svg),
+    & .workspace i,
+    & :is(.review-actions, .workspace-details) button > svg:last-child,
+    & .plan-link svg:last-child,
+    & .review-link svg {
+      transition:
+        translate var(--dur-fast) var(--ease-riva),
+        color var(--dur-fast),
+        scale var(--dur-fast) var(--ease-riva);
+    }
+    &
+      :is(.review-actions, .workspace-details)
+      button:is(:hover, :focus-visible)
+      > svg:last-child,
+    & .plan-link:is(:hover, :focus-visible) svg:last-child {
+      translate: 3px 0;
+    }
+    & .review-link:is(:hover, :focus-visible) svg {
+      translate: 2px -2px;
+    }
+    & .workspace:is(:hover, :focus-visible) i {
+      scale: 1.05;
+    }
+    & .workspace:active i {
+      scale: 0.97;
+    }
+    & .review-filters select:has(option:not(:first-child):checked) {
+      border-color: var(--accent);
+    }
+    & .review-list,
+    & .review .nothing {
+      animation: review-settle 190ms var(--ease-riva);
+    }
+    & .review-count [role="status"] > span,
+    & .review-state {
+      display: inline-block;
+      animation: review-settle var(--dur-fast) var(--ease-riva);
+    }
+    &:has(.review) > dialog[open] {
+      transition-duration: var(--dur-base);
+    }
+    & dialog:has(.workspace-details) {
+      --workspace-time: var(--dur-fast);
+      transition:
+        opacity var(--workspace-time) var(--ease-reveal),
+        transform var(--workspace-time) var(--ease-riva),
+        display var(--workspace-time) allow-discrete,
+        overlay var(--workspace-time) allow-discrete;
+      transform: translateY(5px) scale(0.99);
+    }
+    & dialog[open]:has(.workspace-details) {
+      --workspace-time: var(--dur-base);
+      transition-duration: var(--workspace-time);
+      transform: none;
+    }
+    & dialog:has(.workspace-details) .drawer-body {
+      animation: none;
+    }
+    & dialog:has(.workspace-details)::backdrop {
+      transition-duration: var(--workspace-time);
+    }
+    @starting-style {
+      & dialog[open]:has(.workspace-details) {
+        opacity: 0;
+        transform: translateY(9px) scale(0.983);
+      }
+    }
+  }
+}
+@keyframes review-settle {
+  from {
+    opacity: 0.62;
+    translate: 0 3px;
+  }
+}
+.advisor .review .finding-search {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.finding-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.advisor .finding-search button {
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+@container (max-width:850px) {
+  .advisor .review .finding-search {
+    grid-column: 1/-1;
+  }
+}
+.review-count button {
+  white-space: nowrap;
+}
+.advisor .review {
+  & .review-kinds {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    margin-bottom: 14px;
+    padding: 5px;
+    gap: 4px;
+    border-radius: var(--r-lg);
+    background: rgb(var(--c-surface-muted) / 0.72);
+  }
+  & .review-kinds button {
+    padding: 10px 4px;
+    justify-content: center;
+    gap: 7px;
+    color: rgb(var(--c-ink-soft));
+    position: relative;
+    font-size: 13px;
+    border-radius: var(--r-md);
+  }
+  & .review-kinds b {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  & .review-kinds b {
+    border-radius: var(--r-pill);
+    padding: 1px 6px;
+    background: var(--line);
+  }
+  & .review-kinds button:hover {
+    background: var(--tint);
+  }
+  & .review-kinds button {
+    isolation: isolate;
+  }
+  & .review-kinds button[aria-pressed="true"] {
+    color: var(--accent);
+  }
+  & .category-selection {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(120deg, var(--tint), transparent), var(--panel);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      var(--shadow-raised);
+  }
+  & .review-kinds button[aria-pressed="true"] b {
+    background: var(--tint);
+    color: inherit;
+  }
+  & .review-filters {
+    grid-template-columns: 1fr 170px 170px;
+  }
+  & .finding-body {
+    grid-template-columns: minmax(205px, 0.95fr) 1.38fr 1.08fr;
+    gap: 18px 26px;
+  }
+  & .proof {
+    margin: 0;
+    align-self: center;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  & .proof figcaption {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  & .proof-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 10px;
+  }
+  & .proof-row div {
+    width: 100%;
+    background: var(--line);
+    border-radius: 8px;
+    position: relative;
+  }
+  & .proof-row .signed:after {
+    content: "";
+    position: absolute;
+    inset: -4px auto -4px 50%;
+    width: 1px;
+    background: currentColor;
+  }
+  & .proof i {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+  }
+  & .proof-grid {
+    display: grid;
+    gap: 4px;
+    margin: 10px 0;
+  }
+  & .proof-grid i {
+    height: 11px;
+  }
+  & .share {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .share svg {
+    width: 38%;
+  }
+  & .share figcaption {
+    margin: 0;
+  }
+  & .finding:has([aria-expanded="true"]) {
+    border-color: color-mix(in srgb, var(--tone) 34%, var(--line));
+    box-shadow: var(--shadow-raised);
+  }
+}
+@container (max-width:980px) {
+  .advisor .review .review-kinds {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .advisor .review .finding-body {
+    grid-template-columns: 1fr 1.5fr;
+  }
+  .advisor .review .finding-body > div:nth-child(3) {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:850px) {
+  .advisor .review .review-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .advisor .review .review-filters label:last-child {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+  }
+}
+@container (max-width:660px) {
+  .advisor .review .finding-body {
+    grid-template-columns: 100%;
+  }
+  .advisor .review .review-kinds {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor .review-kinds button svg {
+    transition: transform 0.2s ease;
+  }
+  .advisor .review-kinds button:hover svg {
+    transform: translateY(-2px);
+  }
+  .advisor .finding-reveal[aria-hidden="false"] .proof i {
+    animation: advisor-fill 0.42s var(--ease-reveal) backwards;
+  }
+  .advisor .finding-reveal[aria-hidden="false"] .share circle:last-of-type {
+    animation: atlas-share 0.52s var(--ease-reveal);
+  }
+  @keyframes atlas-share {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
+}
+
+.advisor .review {
+  & .finding-search label,
+  & .review-filters label > span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  & .finding-head > div:first-child {
+    position: relative;
+    padding-inline-start: 60px;
+    text-align: start;
+  }
+  & .finding-symbol {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tone) 20%, transparent);
+    border-radius: var(--r-lg);
+  }
+  & .finding-head[aria-expanded="true"] :is(h3, .finding-value) {
+    color: rgb(var(--c-ink));
+  }
+  & .finding-head[aria-expanded="true"] {
+    border-bottom: 1px solid var(--line);
+  }
+  & .finding-head > svg {
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+    border-radius: 50%;
+    background: rgb(var(--c-surface-muted));
+  }
+  & .finding-body > div:nth-child(3) {
+    padding-inline-start: 22px;
+    border-inline-start: 1px solid var(--line);
+  }
+  & .margin-trend {
+    align-self: start;
+    width: 100%;
+    max-width: 360px;
+  }
+  & .margin-trend :is(figcaption, div) {
+    display: flex;
+    justify-content: space-between;
+  }
+  & .margin-trend figcaption strong {
+    margin: 0;
+    font-size: 13px;
+    line-height: inherit;
+    font-weight: 600;
+  }
+  & .margin-trend div {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  & .margin-trend svg {
+    width: 100%;
+    display: block;
+  }
+  & .margin-trend :is(svg, strong) {
+    color: var(--tone);
+  }
+}
+@container (max-width:980px) {
+  .advisor .review .finding-body > div:nth-child(3) {
+    padding-inline-start: 0;
+    border: none;
+  }
+}
+@container (max-width:660px) {
+  .advisor .review {
+    & .finding-symbol {
+      display: none;
+    }
+    & .finding-head > div:first-child {
+      padding: 0;
+    }
+    & .finding-head {
+      grid-template-columns: 1fr 30px;
+    }
+    & .review-kinds button {
+      gap: 4px;
+      font-size: 12px;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor .finding-reveal[aria-hidden="false"] .trend-trace {
+    animation: margin-draw 850ms var(--ease-reveal) 90ms backwards;
+  }
+  .advisor .finding-head[aria-expanded="true"] .finding-symbol {
+    animation: finding-focus 440ms var(--ease-reveal);
+  }
+  @keyframes margin-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes finding-focus {
+    from {
+      scale: 0.8;
+      opacity: 0.5;
+    }
+    65% {
+      scale: 1.06;
+    }
+  }
+}
+
+.advisor .review {
+  & .finding {
+    position: relative;
+    background: var(--panel);
+  }
+  & .finding:has([aria-expanded="true"]) {
+    background:
+      radial-gradient(
+        ellipse at 0% 5%,
+        color-mix(in srgb, var(--tone) 9%, transparent),
+        transparent 49%
+      ),
+      linear-gradient(125deg, transparent 48%, var(--tint)), var(--panel);
+  }
+  & .finding-head[aria-expanded="true"]::before {
+    background: linear-gradient(
+      105deg,
+      transparent,
+      color-mix(in srgb, var(--tone) 6%, transparent)
+    );
+  }
+  & .finding-head[aria-expanded="true"] h3 {
+    font-size: clamp(18px, 1.65cqw, 23px);
+    letter-spacing: -0.025em;
+  }
+  & .finding-head[aria-expanded="true"] .finding-value {
+    font-size: 27px;
+  }
+  & .finding-head > svg {
+    justify-self: end;
+  }
+  & .evidence-preview {
+    display: none;
+    color: var(--tone);
+  }
+  & .finding-body {
+    align-items: start;
+  }
+  & .margin-trend {
+    position: relative;
+    isolation: isolate;
+    padding: 14px 14px 6px;
+    background: color-mix(in srgb, var(--panel) 70%, transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    max-width: 440px;
+  }
+  & .margin-trend figcaption {
+    margin: 0;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  & .margin-trend output {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 23px;
+    letter-spacing: -0.03em;
+    margin-block: 3px 6px;
+  }
+  & .margin-trend output span {
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  & .margin-trend button {
+    justify-content: center;
+    padding: 0;
+    height: 34px;
+    flex: 1;
+    color: inherit;
+    font-size: 12px;
+    border-radius: var(--r-sm);
+  }
+  & .margin-trend button[data-current="true"] {
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 12%, transparent);
+  }
+  & .expense-share {
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    color: var(--muted);
+    gap: 8px;
+    margin-block: 16px;
+  }
+  & .expense-share b {
+    color: var(--tone);
+  }
+  & .expense-share div {
+    width: 100%;
+    border-radius: 3px;
+    background: var(--line);
+    mask: repeating-linear-gradient(
+      90deg,
+      black 0 calc(2% - 2px),
+      transparent calc(2% - 2px) 2%
+    );
+  }
+  & .expense-share i {
+    width: 69%;
+    display: block;
+    height: 15px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--tone) 42%, transparent),
+      var(--tone)
+    );
+    transform-origin: left;
+  }
+  & .review-actions {
+    align-items: center;
+  }
+  & .review-actions .finding-goal {
+    color: rgb(var(--c-ink));
+    margin-inline-end: auto;
+    flex-wrap: wrap;
+    text-align: start;
+    padding: 6px 0;
+  }
+  & .finding-goal svg {
+    color: var(--accent);
+  }
+  & .finding-goal span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  & .review-actions button:last-child {
+    background: var(--tint);
+    padding: 10px 14px;
+    border-radius: var(--r-md);
+  }
+}
+@container (min-width:981px) {
+  .advisor .review {
+    & .finding-head[aria-expanded="false"] {
+      grid-template-columns: 1fr 84px minmax(175px, 17%) 30px;
+    }
+    & .finding-head[aria-expanded="false"] .evidence-preview {
+      display: block;
+    }
+    & .finding-body {
+      grid-template-columns: 1fr 1.16fr 1fr;
+    }
+  }
+}
+@container (max-width:980px) {
+  .advisor .review .review-actions .finding-goal {
+    width: 100%;
+  }
+}
+@container (max-width:660px) {
+  .advisor .review {
+    & .margin-trend button {
+      height: 42px;
+    }
+    & .finding-goal span {
+      order: 1;
+      width: 100%;
+      padding-inline-start: 23px;
+    }
+    & .finding-head[aria-expanded="true"] .finding-value {
+      font-size: 21px;
+    }
+    & .review-actions {
+      gap: 10px;
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .advisor .review .margin-trend button {
+    position: relative;
+  }
+  .advisor .review .margin-trend button::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: auto;
+    aspect-ratio: 44/94;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor .review {
+    & .margin-cursor {
+      transition: transform 240ms var(--ease-reveal);
+    }
+    & .margin-cursor circle {
+      transition: cy 240ms var(--ease-reveal);
+    }
+    & .finding-reveal[aria-hidden="false"] .expense-share i {
+      animation: advisor-fill 650ms var(--ease-reveal) 180ms backwards;
+    }
+    & .finding-reveal[aria-hidden="false"] .finding-body > div {
+      animation: review-settle 320ms var(--ease-reveal) 90ms backwards;
+    }
+    & .finding-reveal[aria-hidden="false"] .finding-body > div:nth-child(3) {
+      animation-delay: 160ms;
+    }
+    & .finding {
+      transition: border-color 220ms ease;
+    }
+    & .finding:hover {
+      border-color: color-mix(in srgb, var(--tone) 45%, var(--line));
+    }
+    & .margin-trend output {
+      animation: review-settle 180ms var(--ease-reveal);
+    }
+  }
+}

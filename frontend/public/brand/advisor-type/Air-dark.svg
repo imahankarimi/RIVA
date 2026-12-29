@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832.999" height="147" viewBox="0 0 832.999 147" role="img" aria-label="RIVA Advisor">
+  <path id="riva-symbol" fill="#FFFFFF" fill-rule="evenodd" d="M76.176 0 L0 76.172 L70.84 146.999 L98.37 119.471 L53.505 74.608 L96.417 31.698 L143.822 79.102 L104.593 118.332 L133.272 147 L202.819 77.466 L125.35 0 Z M77.561 2.273 L86.915 2.273 L153.753 69.111 L146.103 76.761 L77.561 8.881 Z"/>
+  <g id="advisor" fill="#FFFFFF" fill-rule="evenodd" transform="translate(253.819 22) scale(0.98)">
+    <path transform="translate(0 0)" d="M0 100L47 0H58L105 100H96L82 70H23L9 100Z M26 63H79L52.5 6Z"/>
+    <path transform="translate(122 0)" d="M70 0H78V100H70V83C64 95 53 102 38 102C16 102 0 87 0 65C0 44 16 28 38 28Q60 28 70 47Z M70 65C70 48 57 35 39 35S8 48 8 65S21 95 39 95S70 82 70 65Z"/>
+    <path transform="translate(219 0)" d="M0 30H9L39 93H40L70 30H79L45 100H34Z"/>
+    <path transform="translate(320 0)" d="M0 30H8V100H0Z M-1 6A5 5 0 1 0 9 6A5 5 0 1 0 -1 6Z"/>
+    <path transform="translate(354 0)" d="M0 80H8C9 90 18 95 33 95C47 95 57 91 57 81C57 72 50 71 31 68C12 65 2 62 2 49C2 36 14 28 32 28C50 28 62 35 63 49H55Q53 35 32 35C18 35 10 40 10 48C10 57 17 58 34 61C53 64 65 67 65 81C65 95 52 102 33 102C13 102 1 94 0 80Z"/>
+    <path transform="translate(439 0)" d="M39 28C62 28 78 44 78 65S62 102 39 102S0 86 0 65S16 28 39 28Z M39 35C21 35 8 48 8 65S21 95 39 95S70 82 70 65S57 35 39 35Z"/>
+    <path transform="translate(542 0)" d="M0 30H8V48Q18 27 47 29V37C21 36 8 50 8 73V100H0Z"/>
+  </g>
+</svg>

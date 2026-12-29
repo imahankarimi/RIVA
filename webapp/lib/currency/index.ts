@@ -39,12 +39,29 @@ function toPersianDigits(input: string): string {
  * TOMAN (fa):    ۲,۰۰۰,۰۰۰ تومان    USD:         $2,000.00
  */
 export function formatCurrency(
-  amount: number,
+  amount: number | string,
   currency: BackendCurrency,
   locale: Locale,
   opts: { signed?: boolean } = {}
 ): string {
-  const sign = opts.signed && amount !== 0 ? (amount > 0 ? "+" : "−") : "";
+  if (typeof amount === "string") {
+    // Decimal strings from the ledger retain all digits, including values above Number.MAX_SAFE_INTEGER.
+    const negative = amount.startsWith("-");
+    const [whole = "0", fraction = ""] = amount.replace(/^-/, "").split(".");
+    const wholeUnit = currency === "IRR" || currency === "TOMAN";
+    const places = wholeUnit ? 0 : 2;
+    const scale = 10n ** BigInt(places);
+    const minor = BigInt(whole) * scale + BigInt(fraction.padEnd(places, "0").slice(0, places) || "0");
+    const rounded = minor + (Number(fraction[places] ?? "0") >= 5 ? 1n : 0n);
+    const integral = (rounded / scale).toLocaleString("en-US");
+    const decimal = places ? `.${(rounded % scale).toString().padStart(places, "0")}` : "";
+    const display = `${integral}${decimal}`;
+    const digits = locale === "fa" ? toPersianDigits(display) : display;
+    const meta = CURRENCY_META[currency];
+    const prefix = negative && rounded !== 0n ? "−" : opts.signed && rounded !== 0n ? "+" : "";
+    return wholeUnit ? `${prefix}${digits} ${locale === "fa" ? meta.nameFa : currency}` : `${prefix}${meta.symbol ?? ""}${digits}`;
+  }
+  const sign = amount < 0 ? "−" : opts.signed && amount > 0 ? "+" : "";
   const magnitude = Math.abs(amount);
   const meta = CURRENCY_META[currency];
 

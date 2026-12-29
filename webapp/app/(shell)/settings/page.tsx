@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   User, Shield, Palette, Globe, HardDrive, ChevronRight, Lock, Plus,
@@ -53,7 +53,7 @@ function SectionCard({
   return (
     <motion.div
       variants={staggerItem}
-      initial="hidden"
+      initial={false}
       animate="show"
       className={cn("rounded-xl border border-line bg-surface shadow-subtle transition-all duration-240 hover:shadow-card hover:border-signal-200/50 dark:hover:border-signal-800/40", className)}
     >
@@ -131,7 +131,7 @@ function ProfileTab() {
   };
 
   return (
-    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
       <SectionCard title={t("settings.profile")} description={user?.email}>
         <div className="flex items-center gap-4">
           <Avatar name={displayName || user?.email} size="lg" className="h-16 w-16 text-lg" />
@@ -260,7 +260,7 @@ function BusinessTab() {
   };
 
   return (
-    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
       <SectionCard title={t("settings.baseCurrency")} description={t("settings.currencyLockedBody")}>
         <div className="flex items-center gap-3 rounded-lg border border-line bg-surfaceMuted/50 px-4 py-3">
           <span className="text-[20px]">{currentMeta.flag}</span>
@@ -320,7 +320,7 @@ function AITab() {
   const { showAccountingTermsByDefault, setShowAccountingTermsByDefault } = usePreferences();
   const { t } = useI18n();
   return (
-    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
       <SectionCard title={t("settings.aiPreferences")}>
         <div className="space-y-1">
           {[
@@ -350,7 +350,7 @@ function AppearanceTab() {
   ];
 
   return (
-    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
       <SectionCard title={t("settings.appearance")}>
         <div className="grid gap-3 sm:grid-cols-3">
           {options.map(({ id, icon: Icon, label }) => (
@@ -373,7 +373,7 @@ function AppearanceTab() {
 function LanguageTab() {
   const { t, locale, setLocale } = useI18n();
   return (
-    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
       <SectionCard title={t("settings.language")}>
         <div className="grid gap-3 sm:grid-cols-2">
           {(Object.keys(localeMeta) as Locale[]).map((l) => (
@@ -396,14 +396,14 @@ function LanguageTab() {
 function DataTab() {
   const { t } = useI18n();
   const { business } = useBusiness();
-  const { transactions } = useTransactions(business?.id ?? null);
+  const { transactions, status: transactionStatus } = useTransactions(business?.id ?? null);
   const [importExportOpen, setImportExportOpen] = useState(false);
   return (
-    <motion.div variants={staggerContainer(0.025)} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
       <SectionCard title={t("importExport.title")} description={t("settings.dataBody")}>
         <Button variant="outline" onClick={() => setImportExportOpen(true)} className="gap-2"><HardDrive size={14} />{t("importExport.title")}</Button>
       </SectionCard>
-      <ImportExportModal open={importExportOpen} onClose={() => setImportExportOpen(false)} transactions={transactions} currency={business.currency} />
+      <ImportExportModal pending={transactionStatus === "loading"} open={importExportOpen} onClose={() => setImportExportOpen(false)} transactions={transactions} currency={business.currency} />
     </motion.div>
   );
 }
@@ -415,6 +415,15 @@ export default function SettingsPage() {
   const { logout } = useAuth();
   const { isGuest } = usePreview();
   const [activeTab, setActiveTab] = useState<TabId>("profile");
+  useEffect(() => {
+    function readTab() {
+      const match = TABS.find(tab => tab.id === location.hash.slice(1));
+      setActiveTab(match?.id ?? "profile");
+    }
+    readTab();
+    window.addEventListener("hashchange", readTab);
+    return () => window.removeEventListener("hashchange", readTab);
+  }, []);
 
   if (isGuest) {
     return (
@@ -443,15 +452,15 @@ export default function SettingsPage() {
     <div className="mx-auto w-full max-w-content px-4 pb-8 pt-4 sm:px-6 sm:pt-5">
       <WebappHeader title={t("settings.title")} icon={User} />
 
-      <div className="mt-6 flex flex-col gap-5 md:flex-row md:gap-6">
+      <div className="settings-frame mt-6 flex flex-col gap-5 lg:flex-row lg:gap-6">
         {/* Desktop/tablet: vertical tab nav */}
-        <nav className="hidden w-52 shrink-0 md:flex md:flex-col gap-1">
+        <nav className="hidden w-52 shrink-0 lg:flex lg:flex-col gap-1">
           {TABS.map((tab) => {
             const Icon = tabIcons[tab.id];
             return (
               <button
                 key={tab.id}
-                aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}
+                aria-pressed={activeTab === tab.id} onClick={() => { location.hash = tab.id; }}
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 text-left",
                   activeTab === tab.id
@@ -475,13 +484,13 @@ export default function SettingsPage() {
         </nav>
 
         {/* Mobile: horizontal tab bar */}
-        <div className="flex gap-1 overflow-x-auto pb-1 md:hidden scrollbar-none">
+        <div className="flex gap-1 overflow-x-auto pb-1 lg:hidden scrollbar-none">
           {TABS.map((tab) => {
             const Icon = tabIcons[tab.id];
             return (
               <button
                 key={tab.id}
-                aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}
+                aria-pressed={activeTab === tab.id} onClick={() => { location.hash = tab.id; }}
                 className={cn(
                   "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium transition-colors whitespace-nowrap",
                   activeTab === tab.id

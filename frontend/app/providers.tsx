@@ -211,7 +211,7 @@ interface BusinessContextValue {
 const BusinessContext = createContext<BusinessContextValue | null>(null);
 
 function BusinessProvider({ children }: { children: React.ReactNode }) {
-  const { business, businesses, switchBusiness, addBusiness, removeBusiness, updateCurrentBusiness } = useAuth();
+  const { user, business, businesses, switchBusiness, addBusiness, removeBusiness, updateCurrentBusiness } = useAuth();
 
   const value = useMemo<BusinessContextValue>(
     () => ({
@@ -227,7 +227,7 @@ function BusinessProvider({ children }: { children: React.ReactNode }) {
     [business, businesses, switchBusiness, addBusiness, removeBusiness, updateCurrentBusiness]
   );
 
-  return <BusinessContext.Provider value={value}>{children}</BusinessContext.Provider>;
+  return <BusinessContext.Provider value={value}><ToastProvider scope={JSON.stringify([user?.id,business?.id])}>{children}</ToastProvider></BusinessContext.Provider>;
 }
 
 export function useBusiness() {
@@ -249,7 +249,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <I18nProvider>
           <AuthProvider>
             <BusinessProvider>
-              <ToastProvider><LoadingProvider>{children}</LoadingProvider></ToastProvider>
+              <LoadingProvider>{children}</LoadingProvider>
             </BusinessProvider>
           </AuthProvider>
         </I18nProvider>

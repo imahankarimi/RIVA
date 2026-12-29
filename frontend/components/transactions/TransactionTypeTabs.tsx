@@ -52,6 +52,14 @@ export function TransactionTypeTabs({
             role="radio"
             aria-checked={active}
             tabIndex={active ? 0 : -1}
+            onKeyDown={e=>{
+              if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+                e.preventDefault();
+                const other = e.currentTarget.parentElement?.querySelector<HTMLButtonElement>('[aria-checked="false"]');
+                other?.click();
+                other?.focus()
+              }
+            }}
             onClick={() => onChange(opt.key)}
             className={cn(
               "relative z-10 flex h-9 items-center justify-center rounded-md text-[13.5px] font-medium",

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Drawer } from "@/components/webapp/SessionNavigation";
+import { useContext } from "react";
 import { AssistantChatView } from "@/components/chat/AssistantChatView";
 import { ConversationSidebar } from "@/components/chat/ConversationSidebar";
 import { useChatHistory } from "@/lib/hooks/useChatHistory";
@@ -25,28 +26,22 @@ export default function AssistantPage() {
 }
 
 function AssistantWorkspace({ businessId }: { businessId: string }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const {open:sidebarOpen, toggle} = useContext(Drawer);
   const history = useChatHistory(businessId);
-
-  // Expose toggle function to Top Bar via window
-  useEffect(() => {
-    (window as any).__assistantToggleSidebar = () => setSidebarOpen((prev) => !prev);
-    return () => {
-      delete (window as any).__assistantToggleSidebar;
-    };
-  }, []);
 
   return (
     <div className="flex h-full overflow-hidden bg-paper">
       {/* Conversation Sidebar - ChatGPT style */}
       <ConversationSidebar
         grouped={history.grouped}
+        historyStatus={history.historyStatus}
+        retry={history.refresh}
         activeId={history.activeId}
         onSelect={history.selectConversation}
         onNew={history.startNew}
         onRemove={history.removeConversation}
         isOpen={sidebarOpen}
-        onToggle={() => setSidebarOpen(!sidebarOpen)}
+        onToggle={toggle}
       />
 
       {/* Main Chat Area */}

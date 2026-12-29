@@ -1,0 +1,289 @@
+.finance-panel {
+  padding: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgb(var(--c-ink));
+}
+.finance-heading {
+  margin-bottom: 16px;
+  gap: 8px;
+}
+.finance-panel h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.finance-panel h2 {
+  font-size: clamp(22px, 6cqw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.finance-panel a {
+  font-size: 13px;
+  color: var(--riva-interaction);
+}
+.finance-panel a:hover {
+  text-decoration: underline;
+}
+.finance-link {
+  display: block;
+  padding-top: 14px;
+}
+.finance-rows {
+  max-height: 340px;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin-top: 10px;
+}
+.finance-rows > div,
+.finance-rows > details > summary,
+.flow-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 8px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgb(var(--c-line-soft));
+}
+.finance-rows bdi,
+.flow-line bdi {
+  text-align: end;
+  font-weight: 550;
+}
+.finance-panel summary {
+  cursor: pointer;
+  list-style: none;
+}
+.finance-panel summary::-webkit-details-marker {
+  display: none;
+}
+.finance-panel summary:hover,
+.finance-panel details[open] > summary {
+  color: var(--riva-interaction);
+}
+.finance-panel progress {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 100px;
+  overflow: hidden;
+  background: rgb(var(--c-surface-muted));
+  accent-color: rgb(var(--c-sidebar-accent-foreground));
+}
+.finance-panel progress::-webkit-progress-bar {
+  background: rgb(var(--c-surface-muted));
+}
+.finance-panel progress::-webkit-progress-value {
+  background: rgb(var(--c-sidebar-accent-foreground));
+  border-radius: 100px;
+}
+.finance-panel p {
+  padding: 10px 0;
+  color: rgb(var(--c-ink-soft));
+  font-size: 13px;
+}
+.finance-panel select {
+  font-size: 13px;
+}
+.finance-heading select {
+  width: auto;
+  max-width: 100%;
+}
+.finance-panel summary > span:first-child:after {
+  content: " ＋";
+  font-size: 11px;
+  color: var(--riva-interaction);
+}
+.finance-panel details[open] > summary > span:first-child:after {
+  content: " −";
+}
+.finance-panel summary > span:first-child small {
+  display: inline;
+}
+.finance-panel .finance-rows summary > span small {
+  display: block;
+}
+.finance-panel .finance-rows summary > span:has(small):after {
+  display: none;
+}
+.finance-rows > details > summary:has(small) bdi:after {
+  content: " ⌄";
+  color: var(--riva-interaction);
+}
+.range-nav,
+.range-presets,
+.range-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  margin: 10px 0;
+}
+.riva-range :is(.range-nav, .range-presets, .range-actions) button {
+  display: flex;
+  width: auto;
+  min-height: 38px;
+  align-items: center;
+  gap: 3px;
+  padding: 6px;
+  border-radius: 10px;
+}
+.range-presets button {
+  flex: 1;
+  justify-content: center;
+  background: rgb(var(--c-surface-muted));
+}
+.range-actions {
+  justify-content: flex-end;
+  border-top: 1px solid rgb(var(--c-line));
+  padding-top: 12px;
+}
+.range-actions span {
+  margin-inline-end: auto;
+}
+.riva-range .range-actions button:last-child {
+  padding-inline: 20px;
+  background: rgb(var(--c-ink));
+  color: rgb(var(--c-surface));
+}
+.riva-range button:disabled {
+  opacity: 0.5;
+}
+.riva-range button:enabled:hover {
+  box-shadow: inset 0 0 0 1px var(--riva-interaction);
+}
+.health-report .score-story {
+  display: grid;
+  align-self: stretch;
+  align-items: center;
+  gap: 4%;
+  padding: 6px;
+  border-radius: 18px;
+  color: #fffaf0;
+  background:
+    radial-gradient(ellipse at 18% 70%, #143b48 0%, transparent 58%),
+    linear-gradient(112deg, #0e273b, #091729 85%);
+  box-shadow: inset 0 0 0 1px #91bec527;
+}
+.health-dial {
+  width: 100%;
+  max-width: 230px;
+  justify-self: center;
+}
+.health-layout {
+  display:grid;
+  grid-template-columns: minmax(160px, 40%) minmax(0,1fr);
+  gap: clamp(14px, 4cqw, 28px);
+  align-items:center;
+}
+.health-report .finance-rows {margin:0;max-height:226px}
+.health-report .finance-rows > details > summary {
+  padding: 11px 0;
+  gap:6px;
+  font-size:13px;
+  border:0;
+}
+.health-report summary b{font-weight:550;white-space:nowrap}
+.health-report progress{height:5px}
+.health-report .finance-link {padding:6px 0 12px}
+@container(max-width:395px) {
+  .health-layout {grid-template-columns:1fr;gap:6px}
+  .health-dial {max-width:164px}
+  .health-report .finance-rows {max-height:none}
+  .health-report .finance-rows > details > summary {padding:9px 0}
+}
+.expense-ribbon {
+  grid-column: 1/-1;
+  background: rgb(var(--c-surface-muted));
+  border-radius: 8px;
+  overflow: hidden;
+}
+.expense-ribbon i {
+  display: block;
+  height: 10px;
+  border-radius: 8px;
+  background-image: linear-gradient(90deg, transparent, #ffffff28);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .expense-ribbon i,
+  .health-report progress {
+    animation: riva-fill 0.38s var(--ease-reveal);
+    transform-origin: left;
+  }
+}
+.flow-details {
+  font-size: 13px;
+  color: rgb(var(--c-ink-soft));
+}
+.flow-details summary {
+  cursor: pointer;
+  color: var(--riva-interaction);
+}
+.monthly-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+
+/* Use the plot area for exact amounts, keeping the disclosure in place. */
+.overview-grid .flow-details {
+  position: relative;
+}
+.overview-grid .monthly-list {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  inset-inline: 0;
+  height: 158px;
+  overflow: auto;
+  scrollbar-width: thin;
+  font-variant-numeric: tabular-nums;
+}
+.overview-grid .flow-plot:has(+ details[open]) {
+  visibility: hidden;
+}
+
+@media (min-width: 1024px) {
+  .overview-grid
+    :is(
+      [data-cash-flow-entrance],
+      [data-visual="cash"],
+      .health-report,
+      [data-visual="movement"],
+      .spending-panel
+    ) {
+    height: 100%;
+  }
+  .overview-grid [data-visual="cash"] [data-slot="card-content"] {
+    flex: 1;
+    position: relative;
+    min-height: 190px;
+  }
+  .overview-grid [data-visual="cash"] [data-slot="chart"] {
+    position: absolute;
+    inset: 0 16px;
+    width: auto;
+    height: 100%;
+  }
+  .overview-grid .spending-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .overview-grid .spending-panel .finance-rows {
+    flex: 1 0 220px;
+    display: flex;
+    flex-direction: column;
+  }
+  .overview-grid .spending-panel .finance-rows > details {
+    flex: 1;
+    display: grid;
+    align-content: center;
+  }
+  .overview-grid .spending-panel .finance-rows:has(> details[open]) > details {
+    flex: none;
+  }
+}

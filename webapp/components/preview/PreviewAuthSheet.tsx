@@ -10,8 +10,7 @@ import { usePreview } from "./PreviewProvider";
 /**
  * Contextual authentication, presented as a mobile bottom sheet.
  *
- * It reuses the existing AuthScreen (same form, validation, API calls, Google
- * placeholder, password recovery) — only the presentation frame is new. The
+ * It reuses the existing AuthScreen (same form, validation, API calls, password recovery) — only the presentation frame is new. The
  * guest never leaves the section they were exploring.
  */
 export function PreviewAuthSheet() {
@@ -59,15 +58,15 @@ export function PreviewAuthSheet() {
             animate={{ y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { y: "100%" }}
             transition={{ type: "spring", stiffness: 340, damping: 34 }}
-            className="liquid-glass-auth-sheet relative z-10 flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] shadow-raised md:max-h-[88vh] md:rounded-[28px]"
+            className="riva-auth-sheet relative z-10 flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] shadow-raised md:max-h-[88vh] md:rounded-[28px]"
           >
             <div className="relative z-20 flex h-11 shrink-0 items-center justify-center px-4">
-              <span aria-hidden className="h-1.5 w-12 rounded-full bg-warm-white/25 md:hidden" />
+              <span aria-hidden className="h-1.5 w-12 rounded-full bg-[rgb(var(--c-brand-steel-blue)/.3)] md:hidden" />
               <button
                 type="button"
                 onClick={() => closeAuthPrompt()}
                 aria-label={t("common.close")}
-                className="absolute end-3 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-warm-white/10 text-warm-white/70 transition-colors hover:bg-warm-white/15 hover:text-warm-white"
+                className="absolute end-3 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-[rgb(var(--c-brand-steel-blue)/.12)] text-[rgb(var(--c-brand-warm-ivory))] transition-colors hover:bg-[rgb(var(--c-brand-steel-blue)/.22)]"
               >
                 <X size={16} strokeWidth={2.2} />
               </button>

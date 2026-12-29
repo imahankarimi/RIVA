@@ -196,82 +196,72 @@ def summarize_entry(entry: JournalEntry) -> dict:
     return {"category": "Other", "amount": Decimal("0")}
 
 
+def accounts_with_balances(db: Session, business_id: str):
+    """Read metadata and debit-normal balances in one consistent snapshot."""
+    accounts = db.query(Account).filter(Account.business_id == business_id).order_by(Account.code)
+    if db.get_bind().dialect.name == "sqlite":
+        # SQLite SUM uses binary floats. Keep Decimal arithmetic for this adapter.
+        from sqlalchemy.orm import joinedload
+        for account in accounts.options(joinedload(Account.journal_lines)):
+            net = sum((line.debit - line.credit for line in account.journal_lines), Decimal(0))
+            yield account, net if account.account_type in _DEBIT_NORMAL_TYPES else -net
+        return
+
+    net = sa.func.coalesce(sa.func.sum(JournalLine.debit - JournalLine.credit), 0)
+    for account, value in accounts.add_columns(net).outerjoin(Account.journal_lines).group_by(Account.id):
+        yield account, value if account.account_type in _DEBIT_NORMAL_TYPES else -value
+
+
 def compute_account_balances(db: Session, business_id: str) -> dict[str, Decimal]:
-    """Net balance per account, derived from posted journal lines.
-
-    This is the single source of truth for "what does this account hold" —
-    used by the accounts list, the dashboard, and the AI assistant's Q&A —
-    so none of them can silently drift out of sync with each other.
-
-    PERFORMANCE: Uses eager loading to prevent N+1 queries. For 1000 concurrent
-    users, this reduces database round-trips from O(accounts * lines) to O(1).
-    """
-    from sqlalchemy.orm import joinedload
-
-    # Eager load journal lines to prevent N+1 queries
-    accounts = (
-        db.query(Account)
-        .filter(Account.business_id == business_id)
-        .options(joinedload(Account.journal_lines))
-        .all()
-    )
-    balances: dict[str, Decimal] = {account.id: Decimal("0") for account in accounts}
-
-    for account in accounts:
-        net = Decimal("0")
-        for line in account.journal_lines:
-            if account.account_type in _DEBIT_NORMAL_TYPES:
-                net += line.debit - line.credit
-            else:
-                net += line.credit - line.debit
-        balances[account.id] = net
-
-    return balances
+    return {account.id: value for account, value in accounts_with_balances(db, business_id)}
 
 
 def compute_overview(db: Session, business_id: str) -> dict:
-    """Aggregate balance/revenue/expenses/cash-flow + recent transactions.
-
-    Shared by the /overview endpoint, the accounts endpoint, and the AI
-    assistant's question-answering — real numbers everywhere, computed once.
-
-    PERFORMANCE: Eager loads lines and accounts to prevent N+1 queries.
-    """
+    """Aggregate all postings but hydrate only the five most recent entries."""
     from sqlalchemy.orm import joinedload
 
-    entries = (
-        db.query(JournalEntry)
-        .filter(JournalEntry.business_id == business_id)
-        .options(
-            joinedload(JournalEntry.lines).joinedload(JournalLine.account)
-        )
-        .order_by(JournalEntry.transaction_date.desc())
-        .all()
-    )
+    entries = (db.query(JournalEntry)
+               .filter(JournalEntry.business_id == business_id)
+               .options(joinedload(JournalEntry.lines).joinedload(JournalLine.account))
+               .order_by(JournalEntry.transaction_date.desc(), JournalEntry.id.desc()))
+    if db.get_bind().dialect.name == "sqlite":
+        rows = entries.all()
+        balance = revenue = expenses = Decimal(0)
+        for entry in rows:
+            for line in entry.lines:
+                if not line.account:
+                    continue
+                kind = line.account.account_type
+                net = line.debit - line.credit
+                if kind in ("asset", "liability"):
+                    balance += net
+                elif kind == "revenue":
+                    revenue -= net
+                elif kind == "expense":
+                    expenses += net
+        recent = rows[:5]
+    else:
+        # Keep totals and details in the same statement under READ COMMITTED.
+        net = JournalLine.debit - JournalLine.credit
 
-    revenue = Decimal("0")
-    expenses = Decimal("0")
-    balance = Decimal("0")
-    cash_flow = Decimal("0")
+        def total(*kinds):
+            return sa.func.coalesce(sa.func.sum(net).filter(Account.account_type.in_(kinds)), 0)
+
+        totals = (db.query(total("asset", "liability").label("balance"),
+                           (-total("revenue")).label("revenue"),
+                           total("expense").label("expenses"))
+                  .select_from(JournalLine)
+                  .join(JournalLine.journal_entry).join(JournalLine.account)
+                  .filter(JournalEntry.business_id == business_id, Account.business_id == business_id)
+                  .cte("ledger_totals").prefix_with("MATERIALIZED", dialect="postgresql"))
+        results = (entries.join(totals, sa.true())
+                   .add_columns(totals.c.balance, totals.c.revenue, totals.c.expenses)
+                   .limit(5).all())
+        balance, revenue, expenses = results[0][1:] if results else (Decimal(0),) * 3
+        recent = [row[0] for row in results]
 
     recent_transactions = []
-
-    for entry in entries:
-        for line in entry.lines:
-            if not line.account:
-                continue
-            account_type = line.account.account_type
-
-            if account_type == "revenue":
-                revenue += line.credit - line.debit
-            elif account_type == "expense":
-                expenses += line.debit - line.credit
-            elif account_type == "asset":
-                balance += line.debit - line.credit
-                cash_flow += line.debit - line.credit
-            elif account_type == "liability":
-                balance -= line.credit - line.debit
-
+    for entry in recent:
         summary = summarize_entry(entry)
 
         recent_transactions.append(
@@ -291,5 +281,5 @@ def compute_overview(db: Session, business_id: str) -> dict:
         "revenue": revenue,
         "expenses": expenses,
         "cash_flow": revenue - expenses,
-        "recent_transactions": recent_transactions[:5],
+        "recent_transactions": recent_transactions,
     }

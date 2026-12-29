@@ -80,6 +80,50 @@ class ApiFlowTests(unittest.TestCase):
         self.biz_id = body["business"]["id"]
         self.headers = {"Authorization": f"Bearer {self.token}"}
 
+    def test_advisor_is_private_and_prevents_lost_updates(self):
+        path = f"/api/businesses/{self.biz_id}/advisor"
+        self.assertIn(self.client.get(path).status_code, (401, 403))
+        result = self.client.get(path, headers=self.headers)
+        self.assertEqual(result.status_code, 200)
+        self.assertIn("no-store", result.headers["cache-control"])
+        self.assertEqual(result.json()["months"], [])
+        state = result.json()["workspace"]
+        state["items"].append({"kind": "goal", "id": str(uuid.uuid4()), "title": "QA goal"})
+        state["scenarios"] = [{"name": "QA scenario", "sales": 10, "cost": -5}]
+        saved = self.client.put(path, headers=self.headers, json=state)
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(self.client.put(path, headers=self.headers, json=state).status_code, 409)
+        self.assertEqual(self.client.get(path, headers=self.headers).json()["workspace"], saved.json())
+        self.assertEqual(self.client.put(path, headers=self.headers, json={"items": [{"kind": "goal"}]}).status_code, 422)
+        self.assertEqual(self.client.get(f"/api/businesses/{uuid.uuid4()}/advisor", headers=self.headers).status_code, 404)
+
+        bad = {**saved.json(), "scenarios": [{"name": "Invalid", "sales": 0, "cost": -101}]}
+        self.assertEqual(self.client.put(path, headers=self.headers, json=bad).status_code, 422)
+        other = self.client.post("/api/businesses", headers=self.headers, json={
+            "name": "Another workspace", "language": "en", "base_currency": "EUR"
+        }).json()["id"]
+        other_path = f"/api/businesses/{other}/advisor"
+        second = self.client.get(other_path, headers=self.headers).json()["workspace"]
+        self.assertFalse(second["items"])
+        self.assertFalse(second["scenarios"])
+        self.assertEqual(second["revision"], 0)
+
+    def test_create_account_validates_and_does_not_post(self):
+        path = f"/api/businesses/{self.biz_id}/accounts"
+        body = {"name": "  Petty cash  ", "account_type": "asset"}
+        created = self.client.post(path, headers=self.headers, json=body)
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["name"], "Petty cash")
+        self.assertEqual(float(created.json()["balance"]), 0)
+        self.assertEqual(self.client.post(path, headers=self.headers, json={
+            **body, "name": "PETTY CASH"}).status_code, 409)
+        self.assertEqual(self.client.post(path, headers=self.headers, json={
+            **body, "balance": 500}).status_code, 422)
+        self.assertEqual(self.client.post(path, headers=self.headers, json={
+            **body, "name": "   "}).status_code, 422)
+        self.assertEqual(self.client.get(f"/api/businesses/{self.biz_id}/transactions",
+                                         headers=self.headers).json(), [])
+
     def _new_conversation(self):
         r = self.client.post(f"/api/businesses/{self.biz_id}/conversations", headers=self.headers)
         self.assertEqual(r.status_code, 201)

@@ -586,3 +586,14 @@ class UserSession(Base):
     __table_args__ = (
         UniqueConstraint("current_jti", name="uq_user_sessions_current_jti"),
     )
+
+class AdvisorWorkspace(Base):
+    """Private planning state. No journal entries or derived amounts are cached."""
+    __tablename__ = "advisor_workspaces"
+    business_id: Mapped[str] = mapped_column(ForeignKey("businesses.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    revision: Mapped[int] = mapped_column(nullable=False)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
+
+# Register the planning tables in the shared SQLAlchemy metadata.
+from planning_models import Budget, Goal, GoalEvent, Debt, DebtPayment  # noqa: E402,F401

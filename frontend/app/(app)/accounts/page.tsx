@@ -1,37 +1,20 @@
 "use client";
 
+import { FinancialLoading, RefreshLine } from "../../../../design-system/FinancialLoading";
 import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
 
 import { motion } from "framer-motion";
 import { Topbar } from "@/components/layout/Topbar";
 import { AccountsGrid } from "@/components/accounts/AccountsGrid";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { useI18n } from "@/lib/i18n";
 import { useBusiness } from "@/app/providers";
 import { useAccounts } from "@/lib/hooks/useAccounts";
 
-function AccountsSkeleton() {
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-[72px]" />
-        ))}
-      </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-[168px]" />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function AccountsPage() {
   const { t } = useI18n();
   const { business } = useBusiness();
-  const { accounts, status, error, usingDemoData, refetch } = useAccounts(business?.id ?? null);
+  const { accounts, refreshing, status, error, usingDemoData, refetch } = useAccounts(business?.id ?? null);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -44,13 +27,14 @@ export default function AccountsPage() {
           transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
           className="space-y-4"
         >
+          {refreshing && <RefreshLine label={t("common.loading")} />}
           {usingDemoData && status !== "loading" && (
             <p className="rounded-md bg-amber-100 px-3 py-2 text-[12px] font-medium text-amber-700">
               {t("common.demoDataNotice")}
             </p>
           )}
 
-          {status === "loading" && <AccountsSkeleton />}
+          {status === "loading" && <FinancialLoading view="accounts" t={t} />}
 
           {status === "error" && (
             <ErrorState
@@ -66,7 +50,7 @@ export default function AccountsPage() {
           )}
 
           {status !== "loading" && status !== "error" && accounts.length > 0 && (
-            <AccountsGrid internal accounts={accounts} currency={business.currency} />
+            <div className="riva-data-ready"><AccountsGrid internal accounts={accounts} currency={business.currency} /></div>
           )}
         </motion.div>
       </div>

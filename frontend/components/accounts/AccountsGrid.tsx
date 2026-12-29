@@ -4,7 +4,7 @@ import { DURATION, EASE_REVEAL, STAGGER_SECONDS } from "@/lib/motion/tokens";
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
+import { AccountLedger, AccountComposer } from "./AccountLedger";
 import {
   Wallet,
   Landmark,
@@ -95,6 +95,111 @@ export function AccountsGrid({
       }, 1800);
     }, 1300);
   }
+
+  const linkAccount = (
+          <Card
+            className={cn(
+              internal ? "bg-transparent shadow-none ring-0" : "flex min-h-[180px] items-center justify-center border-2 border-dashed ring-0 transition-colors",
+              !internal && step === "idle" && "cursor-pointer hover:border-primary/40 hover:bg-muted/30"
+            )}
+          >
+            <CardContent className={internal ? "mx-auto max-w-lg p-0" : "flex w-full flex-col items-center justify-center"}>
+              <AnimatePresence mode="wait">
+                {step === "idle" && (
+                  <motion.button
+                    key="idle"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    onClick={() => setStep("form")}
+                    className={internal ? "mx-auto flex items-center gap-2 rounded-lg px-4 py-3 text-ink-soft hover:bg-muted" : "flex flex-col items-center gap-2 text-muted-foreground"}
+                  >
+                    <div className={internal ? "" : "flex size-10 items-center justify-center rounded-full bg-muted"}>
+                      <Plus className="size-5" />
+                    </div>
+                    <span className="text-sm font-medium">{t("accounts.linkNew")}</span>
+                  </motion.button>
+                )}
+
+                {step === "form" && (
+                  <motion.div
+                    key="form"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex w-full flex-col gap-3"
+                  >
+                    {internal && <p className="text-sm text-ink-soft">{t("accounts.linkDemo")}</p>}
+                    <Input
+                      aria-label={t("accounts.accountNamePlaceholder")}
+                      placeholder={t("accounts.accountNamePlaceholder")}
+                      value={draftName}
+                      onChange={(e) => setDraftName(e.target.value)}
+                    />
+                    <div className="flex flex-wrap gap-1.5">
+                      {(["asset", "liability", "equity", "expense"] as const).map((type) => {
+                        const meta = TYPE_META[type];
+                        return (
+                          <button
+                            key={type}
+                            aria-pressed={internal ? draftType === type : undefined}
+                            onClick={() => setDraftType(type)}
+                            className={cn(
+                              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                              draftType === type
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted text-muted-foreground hover:bg-muted/80"
+                            )}
+                          >
+                            {t(meta.labelKey)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <Button className="h-9 gap-2 text-xs" onClick={handleConnect}>
+                      <Plus className="size-3.5" />
+                      {t("accounts.addAccount")}
+                    </Button>
+                    {internal && <button className="py-2 text-sm" onClick={() => setStep("idle")}>{t("common.cancel")}</button>}
+                  </motion.div>
+                )}
+
+                {step === "loading" && (
+                  <motion.div key="loading" initial={internal ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={internal ? { opacity: 0 } : undefined} className="flex flex-col items-center gap-3 text-muted-foreground">
+                    <Loader2 className="size-8 animate-spin" />
+                    <p className="text-sm">{t("accounts.connecting")}</p>
+                  </motion.div>
+                )}
+
+                {step === "success" && (
+                  <motion.div
+                    key="success"
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="flex flex-col items-center gap-2"
+                  >
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    >
+                      <Check className="size-10 text-moss-500" />
+                    </motion.div>
+                    <p className="text-sm font-semibold">{t("accounts.connected")}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </CardContent>
+          </Card>
+  );
+
+  if (internal) return (
+    <>
+      <AccountLedger accounts={accounts} currency={currency} total={stats.total} types={TYPE_META} />
+      <AccountComposer types={TYPE_META} currency={currency} />
+    </>
+  );
 
   const isPositive = stats.total >= 0;
 
@@ -207,98 +312,7 @@ export function AccountsGrid({
           })}
 
           {/* Link new account (demo) */}
-          <Card
-            className={cn(
-              "flex min-h-[180px] items-center justify-center border-2 border-dashed ring-0 transition-colors",
-              step === "idle" && "cursor-pointer hover:border-primary/40 hover:bg-muted/30"
-            )}
-          >
-            <CardContent className="flex w-full flex-col items-center justify-center">
-              <AnimatePresence mode="wait">
-                {step === "idle" && (
-                  <motion.button
-                    key="idle"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={() => setStep("form")}
-                    className="flex flex-col items-center gap-2 text-muted-foreground"
-                  >
-                    <div className="flex size-10 items-center justify-center rounded-full bg-muted">
-                      <Plus className="size-5" />
-                    </div>
-                    <span className="text-sm font-medium">{t("accounts.linkNew")}</span>
-                  </motion.button>
-                )}
-
-                {step === "form" && (
-                  <motion.div
-                    key="form"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex w-full flex-col gap-3"
-                  >
-                    <Input
-                      placeholder={t("accounts.accountNamePlaceholder")}
-                      value={draftName}
-                      onChange={(e) => setDraftName(e.target.value)}
-                    />
-                    <div className="flex flex-wrap gap-1.5">
-                      {(["asset", "liability", "equity", "expense"] as const).map((type) => {
-                        const meta = TYPE_META[type];
-                        return (
-                          <button
-                            key={type}
-                            aria-pressed={internal ? draftType === type : undefined}
-                            onClick={() => setDraftType(type)}
-                            className={cn(
-                              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                              draftType === type
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted text-muted-foreground hover:bg-muted/80"
-                            )}
-                          >
-                            {t(meta.labelKey)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <Button className="h-9 gap-2 text-xs" onClick={handleConnect}>
-                      <Plus className="size-3.5" />
-                      {t("accounts.addAccount")}
-                    </Button>
-                  </motion.div>
-                )}
-
-                {step === "loading" && (
-                  <motion.div key="loading" initial={internal ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={internal ? { opacity: 0 } : undefined} className="flex flex-col items-center gap-3 text-muted-foreground">
-                    <Loader2 className="size-8 animate-spin" />
-                    <p className="text-sm">{t("accounts.connecting")}</p>
-                  </motion.div>
-                )}
-
-                {step === "success" && (
-                  <motion.div
-                    key="success"
-                    initial={{ scale: 0.6, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="flex flex-col items-center gap-2"
-                  >
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    >
-                      <Check className="size-10 text-moss-500" />
-                    </motion.div>
-                    <p className="text-sm font-semibold">{t("accounts.connected")}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </CardContent>
-          </Card>
+          {linkAccount}
         </div>
       )}
     </div>

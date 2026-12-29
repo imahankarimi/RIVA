@@ -1,0 +1,262 @@
+.advisor .advisor-page .forecast-tools {
+  max-width: none;
+  grid-template-columns: 1fr 1fr minmax(280px, 1fr);
+  align-items: end;
+}
+.advisor .outlook-period > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 3px;
+  margin-top: 5px;
+  border: 1px solid var(--line);
+}
+.advisor .outlook-period button {
+  justify-content: center;
+  min-height: 36px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.advisor .outlook-period button:is(:hover, [aria-pressed="true"]) {
+  color: var(--accent);
+  background: var(--tint);
+}
+.advisor section.outlook {
+  --outlook-alt: light-dark(#a9520c, #ffb269);
+  background:
+    radial-gradient(ellipse at 90% 0%, var(--tint), transparent 55%),
+    var(--panel);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.advisor .outlook-caption {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  color: rgb(var(--c-ink-soft));
+}
+.advisor .outlook-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 12px 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.advisor .outlook-metrics button {
+  display: grid;
+  gap: 4px;
+  padding: 14px 20px;
+  position: relative;
+  text-align: start;
+  border-radius: 12px 12px 0 0;
+}
+.advisor .outlook-metrics button:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--accent);
+  scale: 0 1;
+}
+.advisor .outlook-metrics button[aria-pressed="true"]:after {
+  scale: 1;
+}
+.advisor .outlook-metrics button:is(:hover, [aria-pressed="true"]) {
+  background: linear-gradient(transparent, var(--tint));
+  color: var(--accent);
+}
+.advisor .outlook-metrics strong,
+.advisor .outlook-gap strong {
+  font-size: clamp(18px, 2.1cqw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.advisor .outlook-metrics svg {
+  width: 100%;
+  height: 34px;
+  margin-top: 6px;
+}
+.advisor .outlook-heading,
+.advisor .outlook-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.advisor .outlook-key,
+.advisor .outlook-gap {
+  font-size: 12px;
+  color: rgb(var(--c-ink-soft));
+}
+.advisor .outlook-key {
+  justify-content: start;
+  margin-top: 8px;
+}
+.advisor .outlook-key span:before {
+  content: "";
+  display: inline-block;
+  width: 21px;
+  border-top: 3px solid var(--accent);
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.advisor .outlook-key span:nth-child(2):before {
+  border-color: var(--green);
+  border-top-style: dashed;
+}
+.advisor .outlook-key span:last-child:before {
+  border-color: var(--outlook-alt);
+  border-top-style: dotted;
+}
+.advisor .outlook-gap {
+  display: grid;
+  text-align: end;
+}
+.advisor .outlook-gap strong {
+  color: inherit;
+}
+.advisor .outlook-table table {
+  width: 100%;
+  text-align: right;
+  font-size: 13px;
+  table-layout: fixed;
+}
+.advisor .outlook-table :is(td, th) {
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.advisor .outlook-table th:first-child {
+  text-align: left;
+  width: 16%;
+}
+.advisor .outlook-table td:first-of-type {
+  color: var(--green);
+}
+.advisor .outlook-table td:nth-of-type(2) {
+  color: var(--outlook-alt);
+}
+@container (max-width:780px) {
+  .advisor .advisor-page .forecast-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+  .advisor .outlook-period {
+    grid-column: 1/-1;
+  }
+  .advisor .outlook-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .advisor .outlook-metrics button {
+    padding: 9px;
+  }
+  .advisor .outlook-gap {
+    text-align: start;
+  }
+  .advisor .outlook-table table {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor .outlook-metrics svg {
+    animation: advisor-trace 0.55s var(--ease-reveal);
+  }
+  .advisor .outlook-metrics button:after {
+    transition: scale 0.22s var(--ease-reveal);
+  }
+  .advisor .outlook-table {
+    animation: advisor-enter 0.22s var(--ease-reveal);
+  }
+}
+.advisor .outlook-tip {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: var(--shadow-raised);
+  font-size: 12px;
+  max-width: min(235px, 58vw);
+  white-space: normal;
+}
+.advisor .outlook-tip div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+.advisor .outlook-tip > b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.advisor .outlook-tip div {
+  align-items: baseline;
+  gap: 3px 20px;
+}
+.advisor .outlook-tip i {
+  display: inline-block;
+  background: var(--accent);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-inline-end: 6px;
+}
+.advisor .outlook-tip .tip-value {
+  margin-inline-start: auto;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: end;
+}
+.advisor .scenario-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px 40px;
+  margin-block: 22px;
+}
+.advisor .scenario-controls label {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  font-size: 13px;
+}
+.advisor .scenario-controls output {
+  text-align: center;
+  padding: 4px 8px;
+  min-width: 56px;
+  background: var(--tint);
+  border-radius: 7px;
+}
+.advisor .scenario-controls small {
+  color: var(--muted);
+  font-size: 12px;
+  &:last-child { justify-self: end; }
+}
+.advisor .scenario-controls label input[type="range"] {
+  grid-column: 1 / -1;
+  direction: ltr;
+  margin: 4px 0 0;
+  height: 32px;
+  background-repeat: no-repeat;
+  background-color: transparent;
+}
+.advisor .scenario-studio label.receipt-delay {
+  justify-content: space-between;
+  padding-block: 16px;
+  border-block: 1px solid var(--line);
+}
+.advisor .scenario-studio form.row {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.advisor .scenario-studio form.row input {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+@media (max-width: 540px) {
+  .advisor .scenario-studio form.row > * {
+    width: 100%;
+    max-width: none;
+    justify-content: center;
+  }
+}
+.advisor .scenario-controls label { direction: ltr; }

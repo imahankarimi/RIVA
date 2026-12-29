@@ -24,7 +24,14 @@ function normalizeBusiness(b: BackendBusiness): Business {
 }
 
 function normalizeAccount(a: BackendAccount): Account {
-  return { id: a.id, name: a.name, type: a.account_type, balance: Number(a.balance) };
+  return {
+    id: a.id,
+    code: a.code,
+    name: a.name,
+    type: a.account_type,
+    balance: Number(a.balance),
+    balanceDecimal: typeof a.balance === "string" && /^-?\d+(?:\.\d+)?$/.test(a.balance) ? a.balance : undefined,
+  };
 }
 
 export function listBusinesses(): Promise<Business[]> {
@@ -58,8 +65,14 @@ export function switchBusiness(businessId: string) {
   });
 }
 
-export function getBusinessAccounts(businessId: string): Promise<Account[]> {
-  return apiRequest<BackendAccount[]>(`/api/businesses/${businessId}/accounts`).then((rows) =>
+export function createLedgerAccount(businessId: string, name: string, account_type: Account["type"]) {
+  return apiRequest<BackendAccount>(`/api/businesses/${businessId}/accounts`, {
+    method: "POST", body: { name, account_type },
+  }).then(normalizeAccount);
+}
+
+export function getBusinessAccounts(businessId: string, signal?: AbortSignal): Promise<Account[]> {
+  return apiRequest<BackendAccount[]>(`/api/businesses/${businessId}/accounts`, { signal }).then((rows) =>
     rows.map(normalizeAccount)
   );
 }

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Welcome to RIVA</title>
+<!--[if mso]>
+<style>
+  table, td, a, p, h1, h2, h3, div, span { font-family: Arial, Helvetica, sans-serif !important; }
+</style>
+<![endif]-->
+<style>
+  html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+  body { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+  img { border: 0; line-height: 100%; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+  a { text-decoration: none; }
+  .ExternalClass { width: 100%; }
+  .ExternalClass, .ExternalClass p, .ExternalClass span, .ExternalClass td, .ExternalClass div { line-height: 100%; }
+  @media screen and (max-width: 620px) {
+    .container { width: 100% !important; max-width: 100% !important; }
+    .px { padding-left: 28px !important; padding-right: 28px !important; }
+    .pad-t { padding-top: 40px !important; }
+    .pad-b { padding-bottom: 40px !important; }
+    .logo-img { width: 176px !important; height: 44px !important; }
+    .hero-title { font-size: 32px !important; line-height: 38px !important; }
+    .hero-sub { font-size: 17px !important; line-height: 25px !important; }
+    .quote-text { font-size: 21px !important; line-height: 30px !important; }
+    .section-title { font-size: 21px !important; line-height: 30px !important; }
+    .btn a { padding-left: 34px !important; padding-right: 34px !important; }
+    .foot-logo { width: 132px !important; height: 33px !important; }
+  }
+  /* ===================== DARK MODE OVERLAY =====================
+     Light design below is unchanged; these rules only apply when the
+     client reports a dark colour scheme (Gmail app, Apple Mail, Outlook). */
+
+  .dm-logo-dark { display: none !important; }
+
+  @media (prefers-color-scheme: dark) {
+    .dm-page { background-color: #0A0F15 !important; }
+    .dm-card-surface { background-color: #111923 !important; }
+    .dm-warm { background-color: #0D141C !important; }
+    .dm-navy { background-color: #0A121C !important; }
+
+    .dm-title { color: #F4F3EE !important; }
+    .dm-body { color: #C2CCD6 !important; }
+    .dm-muted { color: #A2B0BE !important; }
+    .dm-accent { color: #A9BAC8 !important; }
+    .dm-quote { color: #F7F7F3 !important; }
+    .dm-soft { color: #8B99A8 !important; }
+    .dm-faint { color: #778594 !important; }
+    .dm-label { color: #93A8BA !important; }
+    .dm-label-soft { color: #8DA2B4 !important; }
+
+    .dm-rule { background-color: #24313F !important; }
+    .dm-dot { background-color: #C8C4B8 !important; }
+    .dm-bd { border-top-color: #24313F !important; }
+    .dm-bd-strong { border-top-color: #3A4C5E !important; }
+    .dm-flink { border-bottom-color: #33475A !important; }
+
+    .dm-btn-cell { background-color: #F4F3EE !important; }
+    .dm-btn-link { color: #0A121C !important; }
+
+    .dm-logo-light { display: none !important; }
+    .dm-logo-dark { display: block !important; }
+  }
+
+  /* Outlook.com dark mode (data-ogsc instead of media queries) */
+  [data-ogsb] .dm-page { background-color: #0A0F15 !important; }
+  [data-ogsb] .dm-card-surface { background-color: #111923 !important; }
+  [data-ogsb] .dm-warm { background-color: #0D141C !important; }
+  [data-ogsb] .dm-navy { background-color: #0A121C !important; }
+  [data-ogsb] .dm-btn-cell { background-color: #F4F3EE !important; }
+  [data-ogsc] .dm-page { background-color: #0A0F15 !important; }
+  [data-ogsc] .dm-card-surface { background-color: #111923 !important; }
+  [data-ogsc] .dm-warm { background-color: #0D141C !important; }
+  [data-ogsc] .dm-navy { background-color: #0A121C !important; }
+  [data-ogsc] .dm-title { color: #F4F3EE !important; }
+  [data-ogsc] .dm-body { color: #C2CCD6 !important; }
+  [data-ogsc] .dm-muted { color: #A2B0BE !important; }
+  [data-ogsc] .dm-accent { color: #A9BAC8 !important; }
+  [data-ogsc] .dm-quote { color: #F7F7F3 !important; }
+  [data-ogsc] .dm-soft { color: #8B99A8 !important; }
+  [data-ogsc] .dm-faint { color: #778594 !important; }
+  [data-ogsc] .dm-label { color: #93A8BA !important; }
+  [data-ogsc] .dm-label-soft { color: #8DA2B4 !important; }
+  [data-ogsc] .dm-rule { background-color: #24313F !important; }
+  [data-ogsc] .dm-bd { border-top-color: #24313F !important; }
+  [data-ogsc] .dm-bd-strong { border-top-color: #3A4C5E !important; }
+  [data-ogsc] .dm-flink { border-bottom-color: #33475A !important; }
+  [data-ogsc] .dm-btn-cell { background-color: #F4F3EE !important; }
+  [data-ogsc] .dm-btn-link { color: #0A121C !important; }
+  [data-ogsc] .dm-logo-light { display: none !important; }
+  [data-ogsc] .dm-logo-dark { display: block !important; }
+
+  /* Hardening for Gmail / Apple Mail automatic recolouring */
+  a[x-apple-data-detectors] {
+    color: inherit !important;
+    text-decoration: none !important;
+    font-size: inherit !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+  }
+  u + #body a { color: inherit !important; text-decoration: none !important; }
+  #MessageViewBody a { color: inherit !important; text-decoration: none !important; }
+</style>
+</head>
+<body id="body" class="dm-page" style="margin:0; padding:0; background-color:#E9E7DF;">
+
+<!-- ===================== PREHEADER ===================== -->
+<div style="display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
+  See beyond the numbers. Your RIVA workspace is ready. Financial intelligence for your business.
+  &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+</div>
+
+<!-- ===================== PAGE ===================== -->
+<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="dm-page" style="background-color:#E9E7DF;">
+  <tr>
+    <td align="center" style="padding:0;">
+
+      <!--[if mso]><table role="presentation" width="600" border="0" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+      <table role="presentation" class="container dm-card-surface" width="600" border="0" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; background-color:#FFFFFF;">
+
+        <!-- ===================== HEADER / BRAND SYSTEM ===================== -->
+        <tr>
+          <td bgcolor="#101C2C" class="dm-navy" style="background-color:#101C2C; padding:0;">
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="#101C2C" style="background-color:#101C2C;">
+              <tr>
+                <td height="2" style="height:2px; line-height:2px; font-size:1px; background-color:#71879B;">&nbsp;</td>
+              </tr>
+              <tr>
+                <td class="px" align="center" style="padding:48px 40px 42px 40px;">
+                  <!-- Official RIVA lockup, dark-surface edition -->
+                  <a href="https://theriva.ir" target="_blank" style="display:inline-block; line-height:0;">
+                    <img class="logo-img" src="https://raw.githubusercontent.com/imahankarimi/RIVA/main/RIVA-Brand-Assets/01-Primary-Logo/Dark/riva-logo-dark.png" width="212" height="53" alt="RIVA" style="display:block; width:212px; height:53px; margin:0 auto;">
+                  </a>
+                  <div style="height:30px; line-height:30px; font-size:1px;">&nbsp;</div>
+                  <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
+                    <tr>
+                      <td class="dm-rule" height="1" width="44" style="height:1px; width:44px; line-height:1px; font-size:1px; background-color:#3C5064;">&nbsp;</td>
+                    </tr>
+                  </table>
+                  <div style="height:18px; line-height:18px; font-size:1px;">&nbsp;</div>
+                  <div class="dm-label-soft" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:9px; line-height:14px; letter-spacing:4.4px; color:#8DA2B4; text-transform:uppercase; padding-left:4.4px;">
+                    Financial Intelligence
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- ===================== HERO ===================== -->
+        <tr>
+          <td bgcolor="#F7F7F3" class="px pad-t pad-b dm-warm" align="center" style="background-color:#F7F7F3; padding:60px 52px 56px 52px;">
+
+            <p class="dm-label" style="margin:0; padding:0 0 20px 0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:14px; letter-spacing:3.6px; color:#71879B; text-transform:uppercase; padding-left:3.6px;">
+              Welcome to RIVA
+            </p>
+
+            <h1 class="hero-title dm-title" style="margin:0; padding:0; font-family:Georgia, 'Times New Roman', Times, serif; font-size:44px; line-height:52px; font-weight:400; color:#101C2C; letter-spacing:-0.5px;">
+              See beyond the numbers.
+            </h1>
+
+            <div style="height:28px; line-height:28px; font-size:1px;">&nbsp;</div>
+            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
+              <tr>
+                <td class="dm-rule" height="1" width="36" style="height:1px; width:36px; line-height:1px; font-size:1px; background-color:#CFCCC0;">&nbsp;</td>
+                <td width="10" style="width:10px; font-size:1px; line-height:1px;">&nbsp;</td>
+                <td class="dm-dot" width="4" height="4" style="width:4px; height:4px; line-height:4px; font-size:1px; background-color:#101C2C; border-radius:2px;">&nbsp;</td>
+                <td width="10" style="width:10px; font-size:1px; line-height:1px;">&nbsp;</td>
+                <td class="dm-rule" height="1" width="36" style="height:1px; width:36px; line-height:1px; font-size:1px; background-color:#CFCCC0;">&nbsp;</td>
+              </tr>
+            </table>
+            <div style="height:28px; line-height:28px; font-size:1px;">&nbsp;</div>
+
+            <p class="hero-sub dm-accent" style="margin:0; padding:0; font-family:Georgia, 'Times New Roman', Times, serif; font-size:20px; line-height:29px; font-style:italic; color:#5A6F82; letter-spacing:0.2px;">
+              Your business. Understood.
+            </p>
+
+            <div style="height:32px; line-height:32px; font-size:1px;">&nbsp;</div>
+
+            <p class="dm-body" style="margin:0 auto; padding:0; max-width:432px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:15px; line-height:27px; color:#3F4A56; letter-spacing:0.1px;">
+              RIVA is a financial intelligence platform. It reads your numbers as one coherent whole, so you can see where your business stands, understand why, and decide what comes next.
+            </p>
+
+          </td>
+        </tr>
+
+        <!-- ===================== HAIRLINE ===================== -->
+        <tr>
+          <td class="dm-card-surface" style="padding:0; background-color:#FFFFFF;">
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+              <tr><td class="dm-rule" height="1" style="height:1px; line-height:1px; font-size:1px; background-color:#E7E4DB;">&nbsp;</td></tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- ===================== WHAT THAT MEANS ===================== -->
+        <tr>
+          <td bgcolor="#FFFFFF" class="px dm-card-surface" style="background-color:#FFFFFF; padding:50px 52px 10px 52px;">
+            <p class="dm-label" style="margin:0 0 16px 0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:14px; letter-spacing:3.2px; color:#71879B; text-transform:uppercase;">
+              What that means
+            </p>
+            <p class="section-title dm-title" style="margin:0; font-family:Georgia, 'Times New Roman', Times, serif; font-size:24px; line-height:34px; color:#101C2C;">
+              Less noise. A clearer picture of what is actually happening.
+            </p>
+          </td>
+        </tr>
+
+        <!-- ===================== THREE POINTS ===================== -->
+        <tr>
+          <td bgcolor="#FFFFFF" class="px dm-card-surface" style="background-color:#FFFFFF; padding:34px 52px 50px 52px;">
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+              <tr>
+                <td class="dm-bd-strong" style="padding:22px 0 24px 0; border-top:1px solid #101C2C;">
+                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td width="48" valign="top" style="width:48px; padding-top:3px;">
+                        <div class="dm-label" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:16px; letter-spacing:1.6px; color:#71879B;">01</div>
+                      </td>
+                      <td valign="top">
+                        <div class="dm-title" style="font-family:Georgia, 'Times New Roman', Times, serif; font-size:19px; line-height:27px; color:#101C2C;">Understand your position</div>
+                        <div style="height:7px; line-height:7px; font-size:1px;">&nbsp;</div>
+                        <div class="dm-muted" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:24px; color:#5C6774;">
+                          Your financial position, read as one coherent whole rather than scattered reports.
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td class="dm-bd" style="padding:22px 0 24px 0; border-top:1px solid #E2DFD6;">
+                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td width="48" valign="top" style="width:48px; padding-top:3px;">
+                        <div class="dm-label" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:16px; letter-spacing:1.6px; color:#71879B;">02</div>
+                      </td>
+                      <td valign="top">
+                        <div class="dm-title" style="font-family:Georgia, 'Times New Roman', Times, serif; font-size:19px; line-height:27px; color:#101C2C;">Find what matters</div>
+                        <div style="height:7px; line-height:7px; font-size:1px;">&nbsp;</div>
+                        <div class="dm-muted" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:24px; color:#5C6774;">
+                          Meaningful insights surfaced from your accounting data, not a wall of dashboards.
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td class="dm-bd" style="padding:22px 0 0 0; border-top:1px solid #E2DFD6;">
+                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td width="48" valign="top" style="width:48px; padding-top:3px;">
+                        <div class="dm-label" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:16px; letter-spacing:1.6px; color:#71879B;">03</div>
+                      </td>
+                      <td valign="top">
+                        <div class="dm-title" style="font-family:Georgia, 'Times New Roman', Times, serif; font-size:19px; line-height:27px; color:#101C2C;">Decide with confidence</div>
+                        <div style="height:7px; line-height:7px; font-size:1px;">&nbsp;</div>
+                        <div class="dm-muted" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:24px; color:#5C6774;">
+                          Informed decisions built on evidence you can trace back to the source.
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- ===================== STATEMENT BAND ===================== -->
+        <tr>
+          <td bgcolor="#101C2C" class="px dm-navy" align="center" style="background-color:#101C2C; padding:54px 52px 50px 52px;">
+            <div style="font-family:Georgia, 'Times New Roman', Times, serif; font-size:40px; line-height:28px; color:#3E5266; letter-spacing:0;">&ldquo;</div>
+            <div style="height:10px; line-height:10px; font-size:1px;">&nbsp;</div>
+            <p class="quote-text dm-quote" style="margin:0; padding:0; font-family:Georgia, 'Times New Roman', Times, serif; font-size:26px; line-height:38px; color:#F7F7F3; letter-spacing:0.1px;">
+              Clarity is not more data. It is the right number, at the right moment.
+            </p>
+            <div style="height:30px; line-height:30px; font-size:1px;">&nbsp;</div>
+            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
+              <tr><td class="dm-rule" height="1" width="32" style="height:1px; width:32px; line-height:1px; font-size:1px; background-color:#71879B;">&nbsp;</td></tr>
+            </table>
+            <div style="height:22px; line-height:22px; font-size:1px;">&nbsp;</div>
+            <p class="dm-label-soft" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:9px; line-height:14px; letter-spacing:3.2px; color:#8DA2B4; text-transform:uppercase;">
+              Records &nbsp;&middot;&nbsp; Intelligence &nbsp;&middot;&nbsp; Visibility
+            </p>
+          </td>
+        </tr>
+
+        <!-- ===================== CTA ===================== -->
+        <tr>
+          <td bgcolor="#F7F7F3" class="px pad-t pad-b dm-warm" align="center" style="background-color:#F7F7F3; padding:54px 52px 56px 52px;">
+
+            <p class="dm-title" style="margin:0; padding:0 0 9px 0; font-family:Georgia, 'Times New Roman', Times, serif; font-size:23px; line-height:33px; color:#101C2C;">
+              Your workspace is ready.
+            </p>
+            <p class="dm-muted" style="margin:0; padding:0 0 32px 0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:24px; color:#5C6774;">
+              Open RIVA and see your business as it truly stands.
+            </p>
+
+            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" class="btn">
+              <tr>
+                <td class="dm-btn-cell" align="center" bgcolor="#101C2C" style="background-color:#101C2C; border-radius:2px; mso-padding-alt:18px 52px;">
+                  <a class="dm-btn-link" href="https://app.theriva.ir" target="_blank" style="display:inline-block; padding:18px 52px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:14px; font-weight:600; letter-spacing:3px; color:#F7F7F3; text-decoration:none; border-radius:2px;">
+                    OPEN RIVA
+                  </a>
+                </td>
+              </tr>
+            </table>
+
+            <div style="height:34px; line-height:34px; font-size:1px;">&nbsp;</div>
+
+            <p class="dm-accent" style="margin:0; padding:0; font-family:Georgia, 'Times New Roman', Times, serif; font-size:15px; line-height:24px; font-style:italic; color:#5A6F82;">
+              Your business. Understood.
+            </p>
+
+          </td>
+        </tr>
+
+        <!-- ===================== FOOTER ===================== -->
+        <tr>
+          <td bgcolor="#FFFFFF" class="px dm-card-surface" align="center" style="background-color:#FFFFFF; padding:44px 52px 46px 52px;">
+
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+              <tr><td class="dm-rule" height="1" style="height:1px; line-height:1px; font-size:1px; background-color:#E7E4DB;">&nbsp;</td></tr>
+            </table>
+
+            <div style="height:34px; line-height:34px; font-size:1px;">&nbsp;</div>
+
+            <a href="https://theriva.ir" target="_blank" style="display:inline-block; line-height:0;">
+              <img class="foot-logo dm-logo-light" src="https://raw.githubusercontent.com/imahankarimi/RIVA/main/RIVA-Brand-Assets/01-Primary-Logo/Light/riva-logo-light.png" width="150" height="38" alt="RIVA" style="display:block; width:150px; height:38px; margin:0 auto;">
+              <img class="foot-logo dm-logo-dark" src="https://raw.githubusercontent.com/imahankarimi/RIVA/main/RIVA-Brand-Assets/01-Primary-Logo/Dark/riva-logo-dark.png" width="150" height="38" alt="RIVA" style="display:none; width:150px; height:38px; margin:0 auto;">
+            </a>
+
+            <div style="height:20px; line-height:20px; font-size:1px;">&nbsp;</div>
+
+            <p class="dm-label" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:9px; line-height:15px; letter-spacing:2.6px; color:#71879B; text-transform:uppercase;">
+              AI-powered Financial Intelligence
+            </p>
+
+            <div style="height:26px; line-height:26px; font-size:1px;">&nbsp;</div>
+
+            <p class="dm-soft" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; line-height:20px; color:#7F8994;">
+              <a href="https://theriva.ir" target="_blank" class="dm-flink" style="color:#5A6F82; text-decoration:none; border-bottom:1px solid #D8D5CA;">theriva.ir</a>
+              &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+              <a href="https://app.theriva.ir" target="_blank" class="dm-flink" style="color:#5A6F82; text-decoration:none; border-bottom:1px solid #D8D5CA;">app.theriva.ir</a>
+            </p>
+
+            <div style="height:22px; line-height:22px; font-size:1px;">&nbsp;</div>
+
+            <p class="dm-faint" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:18px; color:#98A1AA;">
+              You are receiving this email because you created a RIVA account.
+            </p>
+            <p class="dm-faint" style="margin:4px 0 0 0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:18px; color:#98A1AA;">
+              &copy; 2026 RIVA. All rights reserved.
+            </p>
+
+          </td>
+        </tr>
+
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+
+      <!-- outer bottom breathing room -->
+      <div style="height:40px; line-height:40px; font-size:1px;">&nbsp;</div>
+
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>

@@ -40,26 +40,22 @@ export function AdvisorIntro() {
       observer.observe(heading);
       observer.observe(target);
 
-      // Keep every pre-zoom cue at its original scroll offset on both layouts.
-      const zoomStart = .315;
-      const finalDistance = .85;
-      const duration = zoomStart + (1 - zoomStart) * finalDistance;
-      section.style.setProperty("--duration", String(duration));
       const ease = gsap.parseEase("power2.inOut");
       const phase = (value: number, start: number, end: number) =>
         gsap.utils.clamp(0, 1, (value - start) / (end - start));
       const render = ({ progress }: ScrollTrigger) => {
-        const elapsed = progress * duration;
-        const time = elapsed <= zoomStart ? elapsed : zoomStart + (elapsed - zoomStart) / finalDistance;
+        // Reserve the first quarter for centering before Lenis's two overlapping ranges.
+        const time = progress;
+        const enter = phase(time, .27, 1);
         section.style.setProperty("--fade", String(ease(phase(time, .035, .18))));
         section.style.setProperty("--move", String(ease(phase(time, .085, .27))));
-        section.style.setProperty("--zoom", String(ease(phase(time, zoomStart, .6))));
-        section.style.setProperty("--fill", String(phase(time, .545, 1)));
+        section.style.setProperty("--zoom", String(phase(enter, 0, .6)));
+        section.style.setProperty("--fill", String(phase(enter, .545, 1)));
       };
       const trigger = ScrollTrigger.create({
         trigger: section,
         start: "top -50%",
-        end: "bottom bottom",
+        end: () => "+=" + (section.offsetHeight - heading.parentElement!.offsetHeight - innerHeight / 2),
         onUpdate: render,
         onRefresh: render,
       });

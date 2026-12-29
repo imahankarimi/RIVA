@@ -1,0 +1,19 @@
+/* Glisse owns lift, drag, refraction and settling. Keep the actual links
+   readable even while the library swaps between its two optical copies.
+   The controller writes inline mask layers during every drag frame. */
+.riva-tabbar > .lg-tab-labels:not([aria-hidden]) {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  z-index: 3;
+}
+.riva-tabbar.lg-tab-bar .lg-tab[data-selected] > .lg-tab-face {
+  color: var(--lg-tab-selected);
+}
+.riva-tabbar .lg-tab-copy { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .riva-tabbar .lg-tab-lens {
+    transform: translateX(calc(var(--lg-tab-width) * var(--lg-index))) !important;
+  }
+  .riva-tabbar .lg-tab, .riva-tabbar .lg-tab-lens { transition: none; }
+}

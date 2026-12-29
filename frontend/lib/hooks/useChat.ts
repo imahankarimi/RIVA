@@ -31,6 +31,8 @@ export function useChat(
   onConversationId: (id: string) => void,
   selectionKey?: string
 ) {
+  const [historyStatus, setHistoryStatus] = useState<"loading" | "ready" | "error">(conversationId ? "loading" : "ready");
+  const [attempt, retryMessages] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [aiState, setAiState] = useState<"idle" | "thinking" | "submitting">("idle");
 
@@ -62,23 +64,27 @@ export function useChat(
         setMessages([]);
         setAiState("idle");
         let cancelled = false;
+        setHistoryStatus("loading");
         getConversationMessages(targetId)
           .then((rows) => {
-            if (!cancelled) setMessages(normalizeMessages(rows));
+            if (cancelled) return;
+            setMessages(normalizeMessages(rows));
+            setHistoryStatus("ready");
           })
           .catch(() => {
-            if (!cancelled) setMessages([]);
+            if (!cancelled) setHistoryStatus("error");
           });
         return () => {
           cancelled = true;
         };
       }
+      setHistoryStatus("ready");
       // New conversation (no ID yet) - clear messages
       setMessages([]);
       setAiState("idle");
     }
     prevSelectionKey.current = key;
-  }, [selectionKey, conversationId]);
+  }, [selectionKey, conversationId, attempt]);
 
   const pushMessage = useCallback((msg: ChatMessage) => {
     setMessages((prev) => [...prev, msg]);
@@ -231,5 +237,5 @@ export function useChat(
     [messages, businessId, activeConversationId, applyResponse, pushMessage]
   );
 
-  return { messages, aiState, sendMessage, confirmTransaction, cancelTransaction, selectChoice };
+  return { historyStatus, retryHistory: () => retryMessages(n => n + 1), messages, aiState, sendMessage, confirmTransaction, cancelTransaction, selectChoice };
 }

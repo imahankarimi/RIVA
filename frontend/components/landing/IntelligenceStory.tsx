@@ -1,129 +1,159 @@
-import { AskRiva } from "./AskRiva";
+import { useState } from "react";
+import Image from "next/image";
+import { ArrowUpRight, FileSpreadsheet, Landmark, Network } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { books as b, costs, invoices, lanes, usd } from "./northstar";
 import s from "./IntelligenceStory.module.css";
 
-type Row = [string,number,string?];
-function Lines({rows,plot=false,allocate=false}:{rows:Row[];plot?:boolean;allocate?:boolean}){
-  return <dl>{rows.map(([name,value,sign])=>
-    <div key={name} data-line="">
-      <dt>{name}{allocate&&<span data-allocation="">{invoices.find(r=>r.id===name)?.open?"○":"✓"}</span>}</dt><dd dir="ltr">{sign}{usd(value)}</dd>
-      {plot && <i style={{width:value/b.expenses*100+"%"}}/>}
-    </div>)}</dl>;
+const sources = [
+  ["QuickBooks", "quickbooks"], ["Xero", "xero"], ["FreshBooks", ""],
+  ["Shopify", "shopify"], ["WooCommerce", "woocommerce"], ["Amazon", "amazon"],
+  ["Stripe", "stripe"], ["PayPal", "paypal"], ["Square", "square"],
+  ["Microsoft Excel", "microsoftexcel"], ["Google Sheets", "googlesheets"], ["CSV / File Import", ""],
+  ["Gusto", "gusto"], ["Bank Connections", ""], ["Open Banking", ""],
+] as const;
+const symbols: Partial<Record<typeof sources[number][0], typeof FileSpreadsheet>> = { "CSV / File Import": FileSpreadsheet, "Bank Connections": Landmark, "Open Banking": Network };
+
+// Independent examples, never presented as connected customer records.
+const outputs = [
+  {
+    title: ["Financial Insights", "بینش‌های مالی"],
+    question: ["How much of each sale do we keep?", "چه سهمی از فروش به سود تبدیل می‌شود؟"],
+    value: "25%", trend: [10,17,6,20,23,25],
+    finding: ["June profit margin, up from 10% in January.", "حاشیه سود ژوئن، در مقایسه با ۱۰٪ در ژانویه."],
+    action: ["Check which products drove the margin gain before changing prices.", "پیش از تغییر قیمت، محصولات مؤثر در رشد حاشیه سود را بررسی کنید."],
+  },
+  {
+    title: ["Cash Flow Intelligence", "تحلیل جریان نقدی"],
+    question: ["Why did cash fall in March?", "چرا نقدینگی در مارس کاهش یافت؟"],
+    value: "−$1,000", trend: [2,5,-1],
+    finding: ["March cash flow. Collections trailed sales by $3,000.", "جریان نقدی مارس. دریافتی‌ها ۳ هزار دلار کمتر از فروش بود."],
+    action: ["Review outstanding invoices and follow up on overdue payments.", "فاکتورهای باز را بررسی و مطالبات معوق را پیگیری کنید."],
+  },
+  {
+    title: ["Revenue Opportunities", "فرصت‌های درآمدی"],
+    question: ["Which customers are due to reorder?", "زمان سفارش مجدد کدام مشتریان رسیده است؟"],
+    value: "18", trend: [3,5,6,4,9,12,18],
+    finding: ["Repeat buyers past their usual reorder date.", "مشتری ثابت از زمان معمول سفارش مجدد گذشته‌اند."],
+    action: ["Start with the highest-value buyers who missed a reorder.", "ابتدا مشتریان باارزشی را پیگیری کنید که سفارش مجدد نداده‌اند."],
+  },
+  {
+    title: ["Risk Detection", "شناسایی ریسک"],
+    question: ["How dependent are we on one customer?", "چقدر به یک مشتری وابسته‌ایم؟"],
+    value: "42%", trend: [42,58],
+    finding: ["Share of revenue from your largest customer.", "۴۲٪ درآمد از یک مشتری تأمین می‌شود."],
+    action: ["Test whether cash reserves could cover a late payment from this buyer.", "بررسی کنید آیا ذخیره نقدی برای تأخیر پرداخت این مشتری کافی است."],
+  },
+  {
+    title: ["Forecasts & Predictions", "پیش‌بینی‌ها"],
+    question: ["How long could our cash reserves last?", "ذخیره نقدی ما تا چه مدت کافی است؟"],
+    value: "6 mo", trend: [60,50,40,30,20,10,0],
+    finding: ["$60,000 in cash at $10,000 net outflow per month.", "۶۰ هزار دلار نقد با خروج خالص ماهانه ۱۰ هزار دلار."],
+    action: ["Review recurring costs before committing to another monthly expense.", "پیش از تعهد جدید، هزینه‌های ماهانه را بررسی کنید."],
+  },
+  {
+    title: ["Financial Reports", "گزارش‌های مالی"],
+    question: ["How did quarterly profit change?", "سود فصلی چه تغییری کرد؟"],
+    value: "$30,000", trend: [11,30],
+    finding: ["Second-quarter profit, up from $11,000 in Q1.", "سود فصل دوم در مقایسه با ۱۱ هزار دلار در فصل اول."],
+    action: ["Separate one-off sales from recurring income before setting next quarter’s budget.", "پیش از بودجه‌بندی فصل بعد، درآمدهای تکرارشونده را از فروش موردی جدا کنید."],
+  },
+] as const;
+
+function Miniature({ index }: { index: number }) {
+  const values: readonly number[] = outputs[index]!.trend;
+  const max = Math.max(...values);
+  const min = Math.min(0,...values);
+  const y = (v:number) => 31 - (v-min)/(max-min)*27;
+  const points = values.map((v,i)=>`${2+i*96/(values.length-1)},${y(v)}`).join(" ");
+  return <svg className={s.mini} viewBox="0 0 100 35" aria-hidden>
+    {index===3 ? <>
+      <rect x="1" y="12" width="98" height="11" rx="3" fill="currentColor" opacity=".22"/>
+      <rect x="1" y="12" width="41" height="11" rx="3" fill="currentColor"/>
+    </> : index===2 || index===5 ? values.map((v,i)=>
+      <rect key={i} x={i*100/values.length+2} y={y(v)} width={100/values.length-4}
+        height={32-y(v)} rx="2" fill="currentColor" opacity={i===values.length-1?1:.48}/>)
+    : <>
+      <path d={`M2 ${y(0)} H98`} stroke="currentColor" opacity=".35"/>
+      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2"
+        strokeLinejoin="round" strokeDasharray={index===4?"5 4":undefined}/>
+      <circle cx="98" cy={y(values[values.length-1]!)} r="2.6" fill="currentColor"/>
+    </>}
+  </svg>;
 }
 
-export function IntelligenceStory(){
-  const fa=useI18n().dir==="rtl";
-  const l=(en:string,ir:string)=>fa?ir:en;
-  const titles=[
-    l("April’s records","اسناد آوریل"),
-    l("Group the records","دسته‌بندی اسناد"),
-    l("Match each payment","تطبیق پرداخت‌ها"),
-    l("Separate profit from cash","تفکیک سود و وجه نقد"),
-    l("Check the bank balance","بررسی مانده بانک"),
-    l("Monthly summary","خلاصه ماهانه"),
-    l("Operating expenses","هزینه‌های عملیاتی"),
-    l("Cash and open balances","وجه نقد و مانده‌ها"),
-    l("Executive note","یادداشت مدیریت"),
-    l("Ask RIVA","از ریوا بپرسید"),
-  ];
-  const revenue=l("Revenue","درآمد"),expenses=l("Total expenses","کل هزینه‌ها");
-  const profit=l("Operating profit","سود عملیاتی"),opening=l("Opening cash","وجه نقد اول دوره");
-  const closing=l("Closing cash","وجه نقد پایان دوره"),ar=l("Accounts receivable","حساب‌های دریافتنی");
-  const ap=l("Accounts payable","حساب‌های پرداختنی"),receipts=l("Customer receipts","دریافتی مشتریان");
-  const paid=l("Expense payments","پرداخت هزینه‌ها"),sales=l("Sales invoices","فاکتورهای فروش");
-  const bank=l("Bank statement","صورت‌حساب بانک");
-  const costsRows:Row[]=costs.map(([en,ir,n])=>[l(en,ir),n]);
-  const sourceCosts:Row[]=costsRows.map(([name,value],i)=>[
-    [l("Payroll · PAY-04","حقوق · PAY-04"),l("Contractor · C-04","پیمانکار · C-04")][i]??name,value
-  ]);
-  const cash:Row[]=[[opening,b.opening],[receipts,b.receipts,"+"],[paid,b.payments,"−"],[closing,b.closing],
-    [l("Bank difference","مغایرت بانک"),b.difference]];
-  const inputs:[string,string,Row[],number][]=[
-    [sales,"INV",invoices.map(r=>[r.id,r.amount]),b.revenue],
-    [receipts,"RCPT-04",[[l("Prior invoices","مطالبات قبل"),b.prior],[l("April invoices","فروش آوریل"),b.collected]],b.receipts],
-    [l("Bills & payroll","قبوض و حقوق"),"EXP-04",sourceCosts,b.expenses],
-    [bank,"BANK-04",cash.slice(0,3),b.bank],
-  ];
-  const matches=[
-    [invoices[0]!.id,invoices[0]!.amount,l("Receipt","دریافت"),invoices[0]!.amount],
-    [l("6 paid invoices","۶ فاکتور تسویه"),b.collected,l("April receipts","وصول آوریل"),b.collected],
-    [l("Prior + April","قبل و آوریل"),b.receipts,l("Bank deposits","واریز بانک"),b.receipts],
-    [l("Contractor · C-04","پیمانکار · C-04"),b.contractorBill,l("Bank payment","پرداخت بانک"),b.contractorPaid],
-  ] as const;
-  const note=l(
-    `Northstar Studio generated ${usd(b.revenue)} in revenue during April 2026 and recognized ${usd(b.expenses)} in operating expenses, resulting in ${usd(b.profit)} in operating profit. Cash increased from ${usd(b.opening)} to ${usd(b.closing)}, with the closing balance fully reconciled against the supplied bank records. Outstanding receivables total ${usd(b.receivable)}, while contractor payables stand at ${usd(b.payable)}.`,
-    "در آوریل ۲۰۲۶ درآمد نورث‌استار ۴۸٬۰۰۰ دلار و هزینه‌های عملیاتی ۳۲٬۴۰۰ دلار بود. سود عملیاتی به ۱۵٬۶۰۰ دلار رسید. وجه نقد از ۱۸٬۴۰۰ به ۲۶٬۵۰۰ دلار افزایش یافت و با مانده بانک مطابقت داشت. مطالبات مشتریان ۱۵٬۰۰۰ دلار و بدهی به پیمانکاران ۱٬۵۰۰ دلار است.");
-  const balances=<div className={s.balances}>
-    <p>{ar}<bdi dir="ltr">{usd(b.receivable)}</bdi></p>
-    <code dir="ltr">{usd(b.prior)} + {usd(b.revenue)} − {usd(b.receipts)}</code>
-    <small>INV-102 + INV-104</small>
-    <p>{ap}<bdi dir="ltr">{usd(b.payable)}</bdi></p>
-    <code dir="ltr">{usd(b.contractorBill)} − {usd(b.contractorPaid)}</code>
-    <small>{l("Unpaid contractor balance","مانده بدهی پیمانکار")}</small>
-  </div>;
-  return <section id="riva-ai" aria-label="RIVA AI · Northstar Studio" className={s.track}>
-    <div className={s.stage}>
-      <canvas data-core="" aria-hidden className={s.world}/>
-      <div className={s.title}>
-        <strong>Northstar Studio</strong>
-        <span>{l("Fictional example · April 2026 · Accrual · USD","مثال فرضی · آوریل ۲۰۲۶ · تعهدی · دلار")}</span>
+function Streams({ selected }: { selected: number }) {
+  // Six 9% rows, plus 22% for the expanded finding and 24% for Advisor.
+  const ports = outputs.map((_,i)=>4.5+9*i+(i>selected?22:i===selected?11:0));
+  return <svg className={s.streams} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+    {[10,30,50,70,90,...ports,88].map((y,i) => {
+      const input = i < 5;
+      const port = 50 + (i - (input ? 2 : 8)) * (input ? 5 : 4);
+      const d = input
+        ? `M0 ${y} C24 ${y} 20 ${port} 50 ${port}`
+        : `M50 ${port} C80 ${port} 76 ${y} 100 ${y}`;
+      return <g key={i} className={i===11 ? s.gold : i===selected+5 ? s.active : undefined}>
+        <path d={d} pathLength="100" />
+        <path d={d} pathLength="100" className={s.pulse}
+          style={{animationDelay:`-${(i*1.71+1.2)%5}s`, animationDuration:`${4.8+i%3*.65}s`}} />
+      </g>;
+    })}
+  </svg>;
+}
+
+export function IntelligenceStory() {
+  const fa = useI18n().dir === "rtl";
+  const [selected, select] = useState(0);
+  const example = outputs[selected]!;
+  return <section id="riva-ai" aria-labelledby="connect-title" className={s.section}>
+    <div className={s.content}>
+      <div className={s.intro}>
+        <h2 id="connect-title"><span>{fa ? "همه چیز را متصل کنید." : "Connect Everything."}</span>{" "}
+          {fa ? "تمام کسب‌وکارتان را در یک نگاه روشن ببینید." : "Bring Your Entire Business Into One Clear View."}</h2>
+        <p>{fa ? "همه بخش‌های کسب‌وکارتان را در یک اکوسیستم هوشمند گرد هم بیاورید. با هوش مصنوعی ریوا، داده‌های پراکنده به منبعی یکپارچه برای شفافیت، بینش عمیق‌تر و تصمیم‌های هوشمندانه‌تر تبدیل می‌شوند." : "Bring every part of your business into one intelligent ecosystem. Powered by RIVA AI, disconnected data becomes a unified source of clarity, deeper insights, and smarter business decisions."}</p>
       </div>
-      {titles.map((title,i)=><div className={s.copy} key={i} data-copy="">
-        <small>RIVA AI　/　{String(i+1).padStart(2,"0")}　</small>
-        {i===9 ? <>
-          <h2 className={s.askTitle}><span>{l("Your business has answers.","کسب‌وکار شما پاسخ دارد.")}{" "}<br/>{title}{fa?"": "."}</span></h2>
-          <div className={s.askLead}>{l("Go beyond reports. Ask questions. Understand every number.","فراتر از گزارش‌ها بروید. بپرسید و هر عدد را درک کنید.")}</div>
-        </> : <h2><span>{title}</span></h2>}
-      </div>)}
-      <div className={s.bundle} data-bundle="">
-        {inputs.map(([name,id,rows,total],i)=><article key={id} data-slip="">
-          <header><span>{name}</span><code>{id} · 04/26</code></header>
-          <Lines rows={rows} allocate={i===0}/>
-          <footer><span>{i===3?closing:l("Total","جمع")}</span><bdi dir="ltr">{usd(total)}</bdi></footer>
-        </article>)}
-      </div>
-      <div className={s.key} data-key="">{l("✓ Paid　○ Open　·　Sample allocation","✓ وصول‌شده　○ باز　·　نمونه تخصیص")}</div>
-      <div className={s.matches} data-sheet="">
-        <h3>{l("Sample payment allocation","نمونه تخصیص پرداخت‌ها")}</h3>
-        {matches.map(([from,n,to,m],i)=><div key={from} data-pair="">
-          <div>{from}<bdi dir="ltr">{usd(n)}</bdi></div>
-          <i/><div>{to}<bdi dir="ltr">{usd(m)}</bdi></div>
-          {i===0&&<small>{l("One of six paid April invoices","یکی از شش فاکتور تسویه‌شده")}</small>}
-          {i===2&&<small dir="ltr">{usd(b.prior)} + {usd(b.collected)} = {usd(b.receipts)}</small>}
-          {i===3&&<small>{l("Still payable","مانده پرداختنی")}　{usd(b.payable)}</small>}
-        </div>)}
-        <p>{l("Still due","مانده دریافتنی")}　<bdi>INV-102 + INV-104 = {usd(b.receivable)}</bdi></p>
-      </div>
-      <div className={s.labels} data-chart="">
-        {[sales,receipts,expenses,paid].map((name,i)=><div key={name} data-lane="">{name}　<bdi dir="ltr">{usd(lanes[i]!)}</bdi></div>)}
-        <div className={s.equations}>
-          <p>{l("Expenses paid","هزینه‌های پرداخت‌شده")} <bdi dir="ltr">{usd(b.expenses)} − {usd(b.payable)} = {usd(b.payments)}</bdi></p>
-          <p>{profit} <bdi dir="ltr">{usd(b.revenue)} − {usd(b.expenses)} = {usd(b.profit)}</bdi></p>
-          <p>{l("Cash increase","افزایش نقدی")} <bdi dir="ltr">{usd(b.receipts)} − {usd(b.payments)} = {usd(b.closing-b.opening)}</bdi></p>
+      <div className={s.map} dir="ltr">
+        <div className={s.sources}>
+          <h3>{fa ? "منابع داده در برنامه توسعه" : "Planned data sources"}</h3>
+          <ul>{sources.map(([name, slug]) => {
+            const Icon = symbols[name];
+            return <li key={name}>
+              {slug ? <Image unoptimized src={`/sources/${slug}.svg`} alt="" width={32} height={32} />
+                : Icon && <Icon aria-hidden />}
+              <span>{name}</span>
+            </li>;
+          })}</ul>
+        </div>
+        <Streams selected={selected}/>
+        <div className={s.core}>
+          <Image unoptimized src="/brand/riva-logo-dark.svg" width={180} height={45} alt="RIVA"/>
+          <span>{fa ? "هوش مالی" : "Financial intelligence"}</span>
+        </div>
+        <div className={s.results} role="group" aria-labelledby="outputs-title" aria-describedby="output-help" dir={fa ? "rtl" : "ltr"}>
+          <p className="sr-only" id="output-help">{fa ? "برای دیدن یک پرسش نمونه، موضوع را انتخاب کنید." : "Select an output to see a sample finding, an Advisor recommendation and a question for RIVA AI."}</p>
+          <h3 id="outputs-title">{fa ? "نتایج هوشمند" : "Intelligent outputs"}</h3>
+          <small className={s.sample}>{fa ? "نمونه" : "Examples"}</small>
+          {outputs.map((item, i) => {
+            const active = selected === i;
+            return <button type="button" key={item.title[0]} aria-pressed={active}
+              aria-controls="riva-question output-advice" aria-label={active ? undefined : item.title[fa?1:0]} onClick={()=>select(i)}>
+              <span className={s.name}>{item.title[fa?1:0]}</span>
+              <Miniature index={i}/>
+              {active && <span className={s.finding}>
+                <bdi>{item.value}</bdi>
+                <span><span className={s.mobileSample}>{fa ? "مثال · " : "Example · "}</span>{item.finding[fa?1:0]}</span>
+              </span>}
+            </button>;
+          })}
+          <a className={s.advisor} href="#advisor">
+            <strong>RIVA Advisor<ArrowUpRight aria-hidden /></strong>
+            <span id="output-advice">{example.action[fa?1:0]}</span>
+          </a>
         </div>
       </div>
-      <div className={s.review} data-sheet="">
-        <h3>{l("Cash reconciliation","تطبیق بانک")}</h3>
-        <Lines rows={[...cash.slice(0,4),[bank,b.bank],cash[4]!]}/>
-        <p>{l("Calculated cash matches the bank statement.","مانده محاسبه‌شده با صورت‌حساب بانکی مطابقت دارد.")}</p>
+      <div className={s.question} id="riva-question" aria-live="polite">
+        <span>{fa ? "نمونه پرسش از ریوا" : "Ask RIVA AI"}</span>
+        <p>{example.question[fa?1:0]}</p>
       </div>
-      <article className={s.report} data-report="">
-        <header><b>Northstar Studio</b><span>{l("Sample accounting summary","خلاصه حسابداری نمونه")}</span></header>
-        <small>{l("April 2026　/　Accrual basis　/　USD","آوریل ۲۰۲۶　/　تعهدی　/　دلار")}</small>
-        {[
-          <Lines key="summary" rows={[[revenue,b.revenue],[expenses,b.expenses],[profit,b.profit],[opening,b.opening],[closing,b.closing],[ar,b.receivable],[ap,b.payable]]}/>,
-          <div key="expenses"><Lines plot rows={costsRows}/><footer>{expenses}<bdi dir="ltr">{usd(b.expenses)}</bdi></footer>
-            <small>{l("C-04 · Contractors","C-04 · پیمانکاران")}　<bdi dir="ltr">{usd(b.contractorPaid)} + {usd(b.payable)} = {usd(b.contractorBill)}</bdi></small>
-            <small>{l("Paid + outstanding","پرداخت‌شده + پرداختنی")}</small>
-          </div>,
-          <div key="cash"><Lines rows={cash}/>{balances}</div>,
-          <div key="note"><p className={s.note}>{note}</p><small>{l("Illustrative management summary only.","صرفاً نمونه گزارش مدیریتی")}</small></div>
-        ].map((content,i)=><div data-page="" key={i}><h3>{titles[i+5]}<code>0{i+1} / 04</code></h3>{content}</div>)}
-      </article>
-      <AskRiva fa={fa}/>
-      <div className={s.transfers} aria-hidden data-transfers=""/>
-      <div className={s.rule} aria-hidden><i data-progress=""/></div>
     </div>
   </section>;
 }

@@ -379,7 +379,7 @@ textarea {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(96, 125, 148, 0.3) 0%, transparent 70%);
   filter: blur(100px);
-  animation: pulse 15s ease-in-out infinite;
+  animation: riva-ambient-pulse 15s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -394,7 +394,7 @@ textarea {
   }
 }
 
-@keyframes pulse {
+@keyframes riva-ambient-pulse {
   0%, 100% {
     opacity: 0.5;
     transform: translate(-50%, -50%) scale(1);

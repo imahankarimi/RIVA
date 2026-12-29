@@ -7,5 +7,5 @@ export function AnimatedNumber({ value, format, className }: {
   className?: string;
 }) {
   const amount = format(value);
-  return <span className={className}><span key={amount} className="riva-value">{amount}</span></span>;
+  return <span className={className}><span className="riva-value">{amount}</span></span>;
 }

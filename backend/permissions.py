@@ -59,6 +59,9 @@ class Permission(str, Enum):
     READ_OVERVIEW = "read_overview"
     EXPORT_REPORTS = "export_reports"
 
+    READ_PLANNING = "read_planning"
+    WRITE_PLANNING = "write_planning"
+
     # Conversations (all roles can read/create; writes follow financial permissions)
     READ_CONVERSATIONS = "read_conversations"
     CREATE_CONVERSATION = "create_conversation"
@@ -73,12 +76,14 @@ _ROLE_PERMISSIONS: dict[Role, set[Permission]] = {
         Permission.UPDATE_BUSINESS_SETTINGS,
         Permission.UPDATE_BUSINESS_CONTEXT,
         Permission.MANAGE_MEMBERS,
+        Permission.WRITE_PLANNING,
         Permission.CREATE_JOURNAL_ENTRY,
         Permission.UPDATE_JOURNAL_ENTRY,
         Permission.DELETE_JOURNAL_ENTRY,
         Permission.CONFIRM_AI_TRANSACTION,
         Permission.READ_ACCOUNTS,
         Permission.READ_TRANSACTIONS,
+        Permission.READ_PLANNING,
         Permission.READ_REPORTS,
         Permission.READ_OVERVIEW,
         Permission.EXPORT_REPORTS,
@@ -88,11 +93,13 @@ _ROLE_PERMISSIONS: dict[Role, set[Permission]] = {
     },
     Role.ACCOUNTANT: {
         # Accountants can work with financial data but not administer the business
+        Permission.WRITE_PLANNING,
         Permission.CREATE_JOURNAL_ENTRY,
         Permission.UPDATE_JOURNAL_ENTRY,
         Permission.CONFIRM_AI_TRANSACTION,
         Permission.READ_ACCOUNTS,
         Permission.READ_TRANSACTIONS,
+        Permission.READ_PLANNING,
         Permission.READ_REPORTS,
         Permission.READ_OVERVIEW,
         Permission.EXPORT_REPORTS,
@@ -104,6 +111,7 @@ _ROLE_PERMISSIONS: dict[Role, set[Permission]] = {
         # Viewers can only read
         Permission.READ_ACCOUNTS,
         Permission.READ_TRANSACTIONS,
+        Permission.READ_PLANNING,
         Permission.READ_REPORTS,
         Permission.READ_OVERVIEW,
         Permission.EXPORT_REPORTS,

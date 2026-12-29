@@ -12,7 +12,7 @@ interface AnimatedCardProps extends HTMLMotionProps<"div"> {
 
 /**
  * The standard card surface used across dashboard/reports/accounts:
- * fades up on mount, lifts subtly on hover when interactive.
+ * lifts subtly on hover when interactive.
  * Composes with the existing `Card` styling — pass the same className.
  */
 export function AnimatedCard({
@@ -24,7 +24,6 @@ export function AnimatedCard({
 }: AnimatedCardProps) {
   const reduced = useReducedMotion();
   const variants: Variants = {
-    hidden: { opacity: 0, y: 8 },
     show: { opacity: 1, y: 0, transition: { duration: DURATION.entrance, ease: EASE_REVEAL, delay } },
     hover: { scale: 1.01, y: -1, transition: SPRING_SOFT },
     tap: { scale: 0.98 },
@@ -33,7 +32,7 @@ export function AnimatedCard({
   return (
     <motion.div
       variants={variants}
-      initial={reduced ? false : "hidden"}
+      initial={false}
       animate="show"
       whileHover={interactive && !reduced ? "hover" : undefined}
       whileTap={interactive && !reduced ? "tap" : undefined}

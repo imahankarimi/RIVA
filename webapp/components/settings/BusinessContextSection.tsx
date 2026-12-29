@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingSignal } from "../../../design-system/FinancialLoading";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ScanLine } from "lucide-react";
@@ -14,6 +15,8 @@ export function BusinessContextSection() {
   const { t } = useI18n();
   const { business } = useBusiness();
   const [context, setContext] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -21,18 +24,20 @@ export function BusinessContextSection() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setFailed(false);
+    setSaved(false);
     getBusinessContext(business.id)
       .then((res) => {
         if (!cancelled) setContext(res.context ?? "");
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) setFailed(true); })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [business.id]);
+  }, [business.id, attempt]);
 
   const save = async () => {
     setSaving(true);
@@ -63,18 +68,27 @@ export function BusinessContextSection() {
         </div>
       </div>
 
+      {loading || failed ? (
+        <div className="mt-4 grid min-h-36 place-items-center">
+          {loading ? <PendingSignal label={t("common.loading")} /> : (
+            <button type="button" className="p-3 text-sm text-ink" onClick={() => retry(n => n + 1)}>
+              {t("businessContext.loadError")} · {t("common.retry")}
+            </button>
+          )}
+        </div>
+      ) : (
       <Textarea
         value={context}
         onChange={(e) => setContext(e.target.value)}
         placeholder={t("businessContext.placeholder")}
-        disabled={loading}
         rows={5}
         maxLength={4000}
         className="mt-4 px-3.5 py-3 text-[13.5px] leading-6"
       />
+      )}
 
       <div className="mt-3 flex items-center gap-3">
-        <Button size="sm" onClick={save} disabled={loading || saving}>
+        <Button size="sm" onClick={save} disabled={loading || failed || saving}>
           {saving ? t("addIncome.saving") : t("businessContext.save")}
         </Button>
         {saved && (

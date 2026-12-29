@@ -1,0 +1,406 @@
+/* Full-page authentication. The contextual sign-in sheet uses auth.css. */
+.riva-auth:not(.riva-auth-embedded) {
+  --auth-navy: rgb(var(--c-brand-deep-navy));
+  --auth-steel: rgb(var(--c-brand-steel-blue));
+  --auth-slate: rgb(var(--c-brand-slate-blue));
+  --auth-error: var(--auth-ink);
+  --auth-panel-time: 900ms;
+  --auth-panel-ease: cubic-bezier(.22,.9,.32,1);
+  --auth-direction: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(16px, 2.7vh, 36px) clamp(20px, 4vw, 64px);
+  background: var(--auth-ground);
+}
+[dir="rtl"] .riva-auth:not(.riva-auth-embedded) { --auth-direction: -1; }
+.riva-auth-atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+/* Motion adapted from Carlton Turusida's Aurora Auth (github.com/carltonturusida/aurora-auth).
+   Use feathered gradients instead of large animated blur filters. */
+.riva-auth-ambient-light {
+  position: absolute; width: min(760px, 110vw); aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--auth-steel), transparent);
+  opacity: .46; animation: riva-auth-ambient 18s ease-in-out infinite;
+}
+.riva-auth-ambient-light:first-child { top: -25%; left: -16%; }
+.riva-auth-ambient-light:nth-child(2) { bottom: -30%; right: -14%; animation-delay: -6s; }
+.riva-auth-ambient-light:nth-child(3) { top: 16%; left: 32%; opacity: .35; animation-delay: -12s; }
+.riva-auth-ambient-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgb(var(--c-brand-steel-blue) / .065) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--c-brand-steel-blue) / .065) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 50% 50%, rgb(var(--c-brand-deep-ink)) 10%, transparent 76%);
+}
+.riva-auth-particle {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--auth-ink); opacity: .35;
+  box-shadow: 0 0 8px rgb(var(--c-brand-steel-blue) / .65);
+  animation: riva-auth-particle linear infinite;
+}
+@keyframes riva-auth-ambient {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%     { transform: translate(40px,-30px) scale(1.08); }
+  66%     { transform: translate(-30px,40px) scale(0.95); }
+}
+@keyframes riva-auth-particle {
+  from { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: .8; }
+  to   { transform: translateY(-110vh) translateX(40px); opacity: 0; }
+}
+
+.riva-auth:not(.riva-auth-embedded) .riva-auth-frame {
+  --auth-pointer-x: 0px;
+  --auth-pointer-y: 0px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 1100px);
+  min-height: min(690px, calc(100svh - 2 * clamp(16px, 2.7vh, 36px)));
+  overflow: clip;
+  border-radius: 28px;
+  border-color: rgb(var(--c-brand-steel-blue) / .32);
+  background: radial-gradient(ellipse at 50% 0%, rgb(var(--c-brand-steel-blue) / .12), transparent 62%), linear-gradient(148deg, var(--auth-navy), var(--auth-ground) 60%);
+  box-shadow: 0 34px 100px rgb(var(--c-brand-deep-ink) / .55), inset 0 1px rgb(var(--c-brand-warm-ivory) / .065);
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-frame::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(600px circle at var(--glow-x, -600px) var(--glow-y, -600px),
+    rgb(var(--c-brand-steel-blue) / .18), transparent 40%);
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-content {
+  grid-area: 1 / 1;
+  width: 50%; min-width: 0; z-index: 1;
+  justify-self: start;
+  grid-template-rows: auto 1fr;
+  gap: 24px;
+  padding: 38px clamp(35px, 4.5vw, 66px);
+  transform: translateX(0);
+  transition: transform var(--auth-panel-time) var(--auth-panel-ease);
+}
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-content { transform: translateX(calc(100% * var(--auth-direction))); }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-gallery {
+  grid-area: 1 / 1;
+  width: 52%;
+  justify-self: end;
+  z-index: 2;
+  align-self: stretch;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  overflow: visible;
+  padding: 38px 44px 42px 74px;
+  transform: translateX(0);
+  transition: transform var(--auth-panel-time) var(--auth-panel-ease), padding var(--auth-panel-time) var(--auth-panel-ease);
+}
+[dir="rtl"] .riva-auth:not(.riva-auth-embedded) .riva-auth-gallery { padding-inline: 74px 44px; }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-gallery { transform: translateX(calc(-92.3077% * var(--auth-direction))); padding-inline: 44px 74px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-gallery::before,
+.riva-auth:not(.riva-auth-embedded) .riva-auth-gallery::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0;
+  border-start-start-radius: 25% 60%; border-end-start-radius: 25% 60%;
+  border-start-end-radius: 0; border-end-end-radius: 0;
+  transition: border-radius var(--auth-panel-time) var(--auth-panel-ease), transform var(--auth-panel-time) var(--auth-panel-ease);
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-gallery::before {
+  background: linear-gradient(155deg, var(--auth-steel), var(--auth-slate) 17%, var(--auth-navy) 67%);
+  transform: translateX(calc(-5px * var(--auth-direction)));
+  opacity: .73;
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-gallery::after {
+  background: radial-gradient(ellipse at 50% 35%, rgb(var(--c-brand-steel-blue) / .58), transparent 62%),
+    linear-gradient(154deg, color-mix(in srgb, var(--auth-navy) 63%, var(--auth-steel)), var(--auth-navy) 64%, var(--auth-ground));
+  box-shadow: inset 1px 0 rgb(var(--c-brand-warm-ivory) / .11), 0 18px 60px rgb(var(--c-brand-deep-ink) / .35);
+}
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-gallery::before,
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-gallery::after { border-start-start-radius: 0; border-end-start-radius: 0; border-start-end-radius: 25% 60%; border-end-end-radius: 25% 60%; }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-gallery::before { transform: translateX(calc(5px * var(--auth-direction))); }
+.riva-auth-masthead {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  width: min(100%, 390px);
+  gap: 24px;
+}
+.riva-auth-masthead::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--c-brand-warm-ivory) / .36), transparent);
+}
+[dir="rtl"] .riva-auth-masthead::after { transform: scaleX(-1); }
+.riva-auth-logo { display: block; width: clamp(136px, 13vw, 152px); height: auto; color: var(--auth-ink); }
+.riva-auth-masthead .riva-auth-brand { border-radius: 4px; outline-offset: 6px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-art { margin: 0 -18px; min-height: 260px; position: relative; overflow: visible; }
+.riva-auth-scene { position: absolute; width: 100%; max-width: 490px; aspect-ratio: 1.13; isolation: isolate; transform: translate3d(var(--auth-pointer-x), var(--auth-pointer-y), 0); transition: transform 600ms var(--ease-riva); }
+.riva-auth-scene-orbit { position: absolute; border: 1px solid rgb(var(--c-brand-steel-blue) / .32); border-radius: 50%; z-index: -1; transition: transform var(--auth-panel-time) var(--auth-panel-ease); }
+.riva-auth-scene-orbit-outer { inset: 10% 9%; transform: rotate(-24deg) scaleY(.88); border-inline-end-color: rgb(var(--c-brand-warm-ivory) / .48); }
+.riva-auth-scene-orbit-inner { inset: 15% 17%; transform: rotate(27deg) scaleY(.9); border-block-start-color: rgb(var(--c-brand-warm-ivory) / .3); }
+.riva-auth[data-mode="signup"] .riva-auth-scene-orbit-outer { transform: rotate(22deg) scaleY(.95); }
+.riva-auth[data-mode="signup"] .riva-auth-scene-orbit-inner { transform: rotate(-30deg) scaleY(.8); }
+.riva-auth-scene-floor { position: absolute; z-index: -1; inset: 68% 12% 6%; border-radius: 50%; background: radial-gradient(ellipse, rgb(var(--c-brand-deep-ink) / .75), transparent 67%); transform: scaleY(.65); }
+.riva-auth-composition { position: absolute; inset: 0; transition: opacity 240ms ease, transform var(--auth-panel-time) var(--auth-panel-ease), visibility 240ms; }
+.riva-auth-composition-login { opacity: 1; visibility: visible; transform: scale(1) translateY(0); transition-delay: 160ms, 0ms, 0ms; }
+.riva-auth-composition-signup { opacity: 0; visibility: hidden; transform: scale(.85) translateY(22px) rotate(5deg); }
+.riva-auth[data-mode="signup"] .riva-auth-composition-login { opacity: 0; visibility: hidden; transform: scale(.78) translateY(25px) rotate(-8deg); transition-delay: 0ms; }
+.riva-auth[data-mode="signup"] .riva-auth-composition-signup { opacity: 1; visibility: visible; transform: scale(1) translateY(0); transition-delay: 160ms, 0ms, 0ms; }
+.riva-auth-device { position: absolute; background-repeat: no-repeat; background-size: contain; background-position: center; filter: drop-shadow(0 18px 20px rgb(var(--c-brand-deep-ink) / .45)); animation: riva-auth-device-drift 4.8s ease-in-out both; }
+.riva-auth-device-login { inset: 12% 1% 10%; background-image: url('/brand/auth-login-device.webp'); }
+.riva-auth-device-signup { inset: 9% 7% 7%; background-image: url('/brand/auth-signup-device.webp'); animation-delay: -.6s; }
+/* The device arrives first, followed by its detached interface layers. */
+.riva-auth-device { transition: translate 700ms var(--auth-panel-ease), scale 700ms var(--auth-panel-ease); }
+.riva-auth-composition-signup .riva-auth-device { translate: 0 24px; scale: .86; }
+.riva-auth[data-mode="signup"] .riva-auth-composition-login .riva-auth-device { translate: 0 -18px; scale: .86; }
+.riva-auth[data-mode="signup"] .riva-auth-composition-signup .riva-auth-device { translate: 0 0; scale: 1; }
+@keyframes riva-auth-device-drift { from { transform: translateY(2px) rotate(-1.5deg); } to { transform: translateY(-9px) rotate(1deg); } }
+.riva-auth-float {
+  position: absolute; display: grid; gap: 9px; padding: 13px;
+  min-width: 100px; color: var(--auth-navy); border-radius: 11px;
+  background: var(--auth-ink); border: 1px solid rgb(var(--c-brand-steel-blue) / .45);
+  box-shadow: 0 12px 24px rgb(var(--c-brand-deep-ink) / .37), inset 0 1px rgb(var(--c-brand-warm-ivory) / .7);
+  animation: riva-auth-card-drift 4.5s ease-in-out both;
+}
+.riva-auth-float > span:first-child { font-size: 11px; font-weight: 600; line-height: 1.2; }
+.riva-auth-float-ledger { width: 32%; inset-inline-start: 2%; inset-block-start: 12%; --card-rotation: -9deg; }
+.riva-auth-float-accounts { width: 36%; inset-inline-end: 0; inset-block-start: 16%; --card-rotation: 7deg; animation-delay: -.4s; }
+.riva-auth-float-signal, .riva-auth-float-growth { min-width: 0; width: 34%; grid-template-columns: 35% 1fr; align-items: center; gap: 8px; padding: 11px; }
+.riva-auth-float-signal { inset-inline-end: 0; inset-block-end: 19%; --card-rotation: 7deg; animation-delay: -.6s; }
+.riva-auth-float-growth { inset-inline-start: 0; inset-block-end: 20%; --card-rotation: -7deg; animation-delay: -.7s; }
+.riva-auth-float { transition: translate 640ms var(--ease-riva), opacity 380ms ease; }
+.riva-auth-composition-signup .riva-auth-float { opacity: 0; translate: 0 28px; }
+.riva-auth[data-mode="signup"] .riva-auth-composition-login .riva-auth-float { opacity: 0; translate: 0 -24px; }
+.riva-auth[data-mode="signup"] .riva-auth-composition-signup .riva-auth-float { opacity: 1; translate: 0 0; transition-delay: 130ms; }
+.riva-auth[data-mode="signup"] .riva-auth-composition-signup .riva-auth-float-growth { transition-delay: 220ms; }
+@keyframes riva-auth-card-drift { from { transform: translate3d(0, -4px, 0) rotate(var(--card-rotation)); } to { transform: translate3d(0, 9px, 0) rotate(calc(var(--card-rotation) + 3deg)); } }
+.riva-auth-mini-chart { height: 35px; display: flex; align-items: end; gap: 4px; }
+.riva-auth-mini-chart i, .riva-auth-mini-bars i { flex: 1; background: var(--auth-slate); border-radius: 2px 2px 0 0; }
+.riva-auth-mini-chart i:nth-child(2n) { opacity: .66; }
+.riva-auth-mini-ring { width: 100%; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--auth-navy) 0 52%, var(--auth-steel) 52% 82%, rgb(var(--c-brand-steel-blue) / .34) 82%); mask-image: radial-gradient(circle, transparent 45%, rgb(var(--c-brand-deep-ink)) 48%); }
+.riva-auth-float-signal > div, .riva-auth-float-growth > div { display: grid; gap: 6px; }
+.riva-auth-float-signal > div i, .riva-auth-float-growth > div i, .riva-auth-mini-rows i { display: block; height: 5px; background: rgb(var(--c-brand-steel-blue) / .7); border-radius: 4px; }
+.riva-auth-float-signal > div i:last-child, .riva-auth-float-growth > div i:last-child { width: 62%; opacity: .55; }
+.riva-auth-mini-rows { display: grid; gap: 9px; }
+.riva-auth-mini-rows i { height: 7px; background: linear-gradient(90deg, var(--auth-slate) 12%, transparent 12% 18%, rgb(var(--c-brand-steel-blue) / .38) 18% 68%, transparent 68% 80%, var(--auth-steel) 80%); }
+.riva-auth-mini-bars { display: flex; height: 30px; gap: 3px; align-items: end; }
+.riva-auth-mini-bars i:nth-child(1) { height: 33%; }
+.riva-auth-mini-bars i:nth-child(2) { height: 60%; }
+.riva-auth-mini-bars i:nth-child(3) { height: 50%; }
+.riva-auth-mini-bars i:nth-child(4) { height: 100%; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-gallery-copy { display: grid; min-width: 0; padding-block-end: 14px; text-align: center; }
+.riva-auth-scene-copy { grid-area: 1 / 1; align-self: end; transition: transform var(--auth-panel-time) var(--auth-panel-ease), opacity var(--auth-panel-time) var(--auth-panel-ease); }
+.riva-auth-scene-copy-login { --side: var(--auth-direction); }
+.riva-auth-scene-copy-signup { --side: calc(-1 * var(--auth-direction)); }
+.riva-auth-scene-copy[aria-hidden="true"] { transform: translateX(calc(100% * var(--side))); opacity: 0; pointer-events: none; }
+.riva-auth-scene-copy p { transition: transform .7s ease, opacity .7s ease, filter .7s ease; }
+.riva-auth-scene-copy p + p { transition-delay: .08s; }
+.riva-auth-scene-copy[aria-hidden="true"] p { transform: translateX(calc(-120% * var(--auth-direction))); opacity: 0; filter: blur(10px); }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-gallery-title { font-size: clamp(33px, 3.4vw, 47px); font-weight: 500; line-height: 1.02; letter-spacing: -.04em; max-width: 100%; margin-inline: auto; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-gallery-caption { margin: 13px auto 0; font-size: 15px; max-width: 38ch; color: var(--auth-muted); }
+
+.riva-auth:not(.riva-auth-embedded) .riva-auth-form-shell { max-width: 390px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-heading { margin-block-end: 30px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-heading h1 { font-size: clamp(36px, 3.8vw, 53px); font-weight: 700; letter-spacing: -.025em; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-heading p { max-width: 35ch; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field input:focus,
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field select:focus { background: rgb(var(--c-brand-steel-blue) / .12); }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-submit { position: relative; overflow: hidden; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-submit::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg, transparent 30%, rgb(var(--c-brand-warm-ivory) / .35) 50%, transparent 70%); transform: translateX(-100%); transition: transform .7s ease; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-submit:hover:not(:disabled)::before { transform: translateX(100%); }
+.riva-auth-mode-link { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px; margin-block-start: 26px; font-size: 14px; color: var(--auth-muted); }
+.riva-auth-mode-link button { align-self: stretch; min-height: 44px; padding: 0 5px; font-weight: 600; color: var(--auth-ink); text-underline-offset: 4px; }
+.riva-auth-mode-link button { position: relative; }
+.riva-auth-mode-link button::after {
+  content: ""; position: absolute; inset: auto 5px 8px; height: 1px;
+  background: linear-gradient(90deg, var(--auth-ink), var(--auth-steel));
+  transform: scaleX(0); transform-origin: right; transition: transform .45s var(--auth-panel-ease);
+}
+.riva-auth-mode-link button:is(:hover,:focus-visible)::after { transform: scaleX(1); transform-origin: left; }
+.riva-auth-password-policy { display: grid; gap: 5px; margin-block-start: 0; }
+.riva-auth-password-meter { display: flex; height: 4px; border-radius: 9px; background: rgb(var(--c-brand-steel-blue) / .23); }
+.riva-auth-password-meter i {
+  border-radius: inherit; background: linear-gradient(90deg, var(--auth-steel), var(--auth-ink));
+  filter: drop-shadow(0 0 8px var(--auth-steel)); transition: width .45s var(--auth-panel-ease);
+}
+.riva-auth-password-policy .riva-auth-password-hint { margin: 0; }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-heading { margin-block-end: 18px; }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-heading h1 { font-size: clamp(32px, 3.2vw, 44px); }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-content { padding-block: 27px; gap: 16px; }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-field { gap: 5px; }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-submit { margin-block-start: 17px; }
+/* Aurora's form box and its staggered children move independently. */
+.riva-auth:not(.riva-auth-embedded) {
+  --form-x: calc(-100% * var(--auth-direction));
+  --form-y: 0%;
+  --item-x: calc(-120% * var(--auth-direction));
+}
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) {
+  --offset: 18;
+  --form-x: calc(100% * var(--auth-direction));
+  --item-x: calc(120% * var(--auth-direction));
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-center { animation: riva-auth-box-in var(--auth-panel-time) var(--auth-panel-ease) backwards; }
+@keyframes riva-auth-box-in { from { opacity: 0; transform: translate(var(--form-x), var(--form-y)); } }
+.riva-auth:not(.riva-auth-embedded) :is(.riva-auth-heading h1 > span, .riva-auth-heading > p, .riva-auth-fields > *, .riva-auth-submit, .riva-auth-mode-link) {
+  animation: riva-auth-form-in .7s ease calc(80ms * (var(--step, 0) + var(--offset, 0))) backwards;
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-center:focus-within:not(:has(h1:focus)) :is(.riva-auth-heading > *, .riva-auth-heading h1 span, .riva-auth-fields > *, .riva-auth-submit, .riva-auth-mode-link) { animation-duration: 0s; animation-delay: 0s; }
+.riva-auth-fields > :first-child { --step: 1; }
+.riva-auth-fields > :nth-child(2) { --step: 2; }
+.riva-auth-fields > :nth-child(3) { --step: 3; }
+.riva-auth-fields > :nth-child(4), .riva-auth-submit { --step: 4; }
+.riva-auth-fields > :nth-child(5) { --step: 5; }
+.riva-auth-fields > :nth-child(n+6), .riva-auth[data-mode="signup"] .riva-auth-submit { --step: 6; }
+.riva-auth-mode-link { --step: 7; }
+.riva-auth[data-mode="signup"] .riva-auth-mode-link { --step: 8; }
+/* Finite decorative movement can settle without an on-screen pause control. */
+.riva-auth:not([data-mode="signup"]) .riva-auth-composition-signup :is(.riva-auth-device, .riva-auth-float),
+.riva-auth[data-mode="signup"] .riva-auth-composition-login :is(.riva-auth-device, .riva-auth-float) { animation-name: none; }
+.riva-auth:not([data-mode="signup"]) .riva-auth-composition-signup .riva-auth-float,
+.riva-auth[data-mode="signup"] .riva-auth-composition-login .riva-auth-float { transform: rotate(var(--card-rotation)); }
+
+@keyframes riva-auth-form-in {
+  from { opacity: 0; transform: translateX(var(--item-x)); filter: blur(10px); }
+  to { opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+/* Aurora-inspired form controls: the label floats at focus or after entry,
+   with a fixed trailing icon, a pill action, and a compact recovery row. */
+.riva-auth:not(.riva-auth-embedded) .riva-auth-form-shell { --auth-control-height: 56px; }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-form-shell { --auth-control-height: 49px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-heading h1 > span { background: linear-gradient(110deg, var(--auth-ink) 8%, var(--auth-steel) 100%); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-heading p { font-size: 15px; letter-spacing: .01em; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-fields { gap: 18px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field { position: relative; gap: 7px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field-heading { display: contents; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field > label,
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field-heading > label {
+  position: absolute; z-index: 3; inset-inline-start: 16px; top: calc(var(--auth-control-height) / 2);
+  max-width: calc(100% - 88px); transform: translateY(-50%); background: transparent;
+  padding-inline: 3px; border-radius: 4px; font-size: 16px; font-weight: 400;
+  color: var(--auth-muted); pointer-events: none;
+  transition: top .25s ease, color .25s ease, font-size .25s ease, background .25s ease;
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field:has(input:focus, input:not(:placeholder-shown), select) > label,
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field:has(input:focus, input:not(:placeholder-shown)) .riva-auth-field-heading > label {
+  top: 0; font-size: 12px; font-weight: 500; background: var(--auth-navy); color: var(--auth-ink);
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field input,
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field select {
+  min-height: var(--auth-control-height); height: var(--auth-control-height); border-radius: 13px;
+  padding-inline: 19px 48px; background: rgb(var(--c-brand-steel-blue) / .085);
+  border-color: rgb(var(--c-brand-steel-blue) / .32);
+  transition: background 230ms ease, border-color 230ms ease, box-shadow 230ms ease;
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field input::placeholder { opacity: 0; transition: opacity 180ms ease; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field input:focus::placeholder { opacity: .65; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-field input[aria-invalid="true"] { border-color: var(--auth-error); }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-control .riva-auth-input-icon { inset-inline-start: auto; inset-inline-end: 17px; color: var(--auth-muted); }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-control:focus-within .riva-auth-input-icon { color: var(--auth-ink); }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-password .riva-auth-input-icon { inset-inline-end: 50px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-password input { padding-inline-end: 82px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-select .riva-auth-input-icon { display: none; }
+[dir="rtl"] .riva-auth:not(.riva-auth-embedded) .riva-auth-control input[dir="ltr"] { padding-left: 48px; padding-right: 19px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-aux { display: flex; justify-content: flex-end; margin-block-start: -8px; }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-forgot { min-height: 34px; font-size: 14px; color: var(--auth-muted); }
+.riva-auth:not(.riva-auth-embedded) .riva-auth-submit {
+  border-radius: 999px; min-height: 56px; margin-block-start: 20px; font-weight: 600; font-size: 16px;
+  color: var(--auth-ground); border-color: rgb(var(--c-brand-warm-ivory) / .42);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--auth-ink) 90%, var(--auth-steel)), color-mix(in srgb, var(--auth-ink) 42%, var(--auth-steel)), var(--auth-ink));
+  background-size: 200% 100%;
+  transition: transform .25s ease, box-shadow .25s ease, background-position .8s ease;
+  box-shadow: 0 12px 30px rgb(var(--c-brand-steel-blue) / .22), inset 0 1px 0 rgb(var(--c-brand-warm-ivory) / .16);
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-submit:hover:not(:disabled) {
+  transform: translateY(-2px); background-position: 100% 50%;
+  box-shadow: 0 14px 32px rgb(var(--c-brand-steel-blue) / .3);
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-mode-link button { color: color-mix(in srgb, var(--auth-steel) 35%, var(--auth-ink)); }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-fields { gap: 16px; }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-mode-link { margin-block-start: 12px; }
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-field input,
+.riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-field select { min-height: var(--auth-control-height); }
+
+@media (min-width: 861px) and (max-height: 790px) {
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-content { padding-block: 16px; gap: 10px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-heading { margin-block-end: 13px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-heading h1 { font-size: 37px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-heading p { margin-block-start: 4px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-form-shell { --auth-control-height: 46px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-fields { gap: 13px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-field { gap: 4px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-field input,
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-field select { min-height: var(--auth-control-height); padding-block: 8px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-submit { min-height: 49px; margin-block-start: 13px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-mode-link { margin-block-start: 3px; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-gallery { padding-block: 27px 32px; }
+}
+
+@media (max-width: 1000px) {
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-frame { min-height: min(660px, calc(100svh - 2 * clamp(16px, 2.7vh, 36px))); }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-gallery { padding-inline: 48px 27px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-gallery { padding-inline: 27px 48px; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-content { padding-inline: 28px; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-gallery-title { font-size: 36px; }
+}
+@media (max-width: 860px) {
+  .riva-auth:not(.riva-auth-embedded) {
+    display: grid; align-items: safe center; padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    --form-x: 0%; --form-y: -100%;
+  }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) { --form-x: 0%; --form-y: 100%; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-frame {
+    width: 100%; max-width: 760px; min-height: 600px; overflow: hidden;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+    border-radius: 22px;
+    background: radial-gradient(ellipse at 7% 7%, rgb(var(--c-brand-steel-blue) / .30), transparent 59%),
+      radial-gradient(ellipse at 94% 95%, rgb(var(--c-brand-slate-blue) / .29), transparent 61%),
+      linear-gradient(155deg, var(--auth-navy), var(--auth-ground) 64%);
+    box-shadow: 0 24px 60px rgb(var(--c-brand-deep-ink) / .4), 0 0 32px rgb(var(--c-brand-steel-blue) / .12), inset 0 1px rgb(var(--c-brand-warm-ivory) / .07);
+  }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-gallery { display: none; }
+  .riva-auth-masthead { max-width: 340px; gap: 20px; }
+  .riva-auth-logo { width: clamp(120px, 35vw, 140px); }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-frame::after { display: none; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-content,
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-content {
+    grid-area: 1 / 1; width: 100%; min-width: 0; transform: none; transition: none;
+    grid-template-rows: auto minmax(0, 1fr); align-items: stretch;
+    gap: 24px; padding: 26px 24px 32px; align-self: stretch;
+  }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-form-shell { max-width: 340px; --auth-control-height: 54px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-form-shell { --auth-control-height: 48px; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-heading { margin-block-end: 25px; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-heading h1,
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-heading h1 { font-size: 34px; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-heading p { font-size: 14px; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-field input,
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-field select { font-size: 16px; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-fields { gap: 18px; }
+  .riva-auth[data-mode="signup"]:not(.riva-auth-embedded) .riva-auth-fields { gap: 14px; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-submit { min-height: 54px; }
+}
+@media (max-width: 600px) {
+  .riva-auth-particle:nth-of-type(n + 19) { display: none; }
+}
+.riva-auth:not(.riva-auth-embedded) .riva-auth-submit:hover:active:not(:disabled) { transform: translateY(0); }
+/* The old form exits in its own snapshot without duplicating live inputs. */
+html:has(.riva-auth:not(.riva-auth-embedded))::view-transition-old(root) { display: none; }
+html:has(.riva-auth:not(.riva-auth-embedded))::view-transition-new(root) { animation: none; }
+html:has(.riva-auth:not(.riva-auth-embedded))::view-transition { pointer-events: none; }
+::view-transition-old(riva-login), ::view-transition-old(riva-register) {
+  animation: riva-exit .9s cubic-bezier(.22,.9,.32,1) both;
+}
+::view-transition-old(riva-login), [dir="rtl"]::view-transition-old(riva-register) { --exit: -100%; }
+::view-transition-old(riva-register), [dir="rtl"]::view-transition-old(riva-login) { --exit: 100%; }
+@keyframes riva-exit { to { opacity: 0; filter: blur(10px); transform: translateX(var(--exit)); } }
+@media (max-width: 860px) {
+  ::view-transition-old(riva-login), ::view-transition-old(riva-register) { animation-name: riva-exit-mobile; }
+}
+@keyframes riva-exit-mobile { to { opacity: 0; filter: blur(10px); transform: translateY(var(--exit)); } }
+@media (prefers-reduced-motion: reduce) {
+  .riva-auth:not(.riva-auth-embedded) *, .riva-auth:not(.riva-auth-embedded) *::before, .riva-auth:not(.riva-auth-embedded) *::after { animation: none !important; transition: none !important; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-scene { transform: none; }
+  .riva-auth:not(.riva-auth-embedded) .riva-auth-float { transform: rotate(var(--card-rotation)); }
+}

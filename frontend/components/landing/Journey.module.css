@@ -71,33 +71,60 @@
  from {opacity:0;scale:.965;translate:0 12px}
  to {opacity:1;scale:1;translate:0 0}
 }
-.hero {position:relative;background:radial-gradient(ellipse at 82% 30%,rgb(var(--c-brand-bright-cyan)/.17),transparent 54%),radial-gradient(ellipse at 12% 64%,rgb(var(--c-brand-electric-blue)/.10),transparent 54%)}
-.intro {width:min(100%,1800px);margin:auto;padding:108px var(--gutter) 60px;min-height:100svh;display:grid;grid-template-columns:55% 45%;align-items:center}
+.hero {background:radial-gradient(ellipse at 76% 34%,rgb(var(--c-brand-bright-cyan)/.105),transparent 54%)}
+.intro {width:min(100%,1800px);margin:auto;padding:100px var(--gutter) 48px;min-height:100svh;display:grid;grid-template-columns:49% 51%;align-items:center}
 .statement {position:relative;z-index:3}
-.hero h1 {font-size:min(6.65vw,125px,12svh);font-weight:500;line-height:.98;letter-spacing:-.063em}
-.hero h1>span:first-child {display:inline-block;max-width:5.7em}
+@media(prefers-reduced-motion:no-preference){
+ .statement:not(:focus-within) {
+   opacity:calc(1 - var(--hero-exit,0));
+   translate:0 calc(var(--hero-lift,0) * -70px);
+   scale:calc(1 - var(--hero-lift,0) * .08);
+ }
+}
+.hero h1 {font-size:min(4.78vw,86px);font-weight:525;line-height:1.04;letter-spacing:-.062em}
 .emphasis {color:rgb(var(--c-primary-soft-fg))}
 :global(.dark) .emphasis {color:rgb(var(--c-brand-bright-cyan))}
-.hero h1+p {width:min(37vw,475px);margin-top:30px;font-size:clamp(16px,1.25vw,20px);line-height:1.55}
-.actions {margin-top:32px;display:flex;gap:14px 28px;align-items:center;flex-wrap:wrap}
+.hero h1+p {max-width:min(36vw,490px);margin-top:26px;font-size:clamp(16px,1.3vw,20px);line-height:1.55;text-wrap:pretty}
+.actions {margin-top:32px;display:flex;gap:12px 26px;align-items:center;flex-wrap:wrap}
+.actions a:focus-visible {outline:2px solid rgb(var(--c-ink));outline-offset:5px}
 .actions>a+a {font-weight:500;font-size:14px;padding-block:12px;border-bottom:1px solid rgb(var(--c-border-strong))}
+.actions>a+a:hover {border-color:currentColor}
+.actions a:active {opacity:.75}
 .actions span {display:inline-block;transition:transform .25s}
 .actions a:hover span {transform:translateY(3px)}
-.anchor {width:100%;aspect-ratio:1;max-height:76svh;background:url(/instrument-logo.webp) center/contain no-repeat}
-.page:has(.instrument[data-ready]) .anchor {background-image:none}
-.page[dir=rtl] h1 {font-size:min(5.15vw,91px);line-height:1.3}
-.page[dir=rtl] h1>span:first-child {max-width:none}
+.anchor {position:relative;aspect-ratio:1;width:100%;pointer-events:none}
+.anchor canvas,.anchor svg {position:absolute;width:118%;height:100%;left:-9%;top:0}
+/* Keep one viewport origin throughout. Only the backing size and compositor
+   translation change when the last particle returns to the artwork. */
+@media (prefers-reduced-motion:no-preference) {
+ .anchor:not([data-burst]) canvas {
+   position:fixed;left:0;top:0;
+   width:var(--art-width,100%);height:var(--art-height,100%);
+   translate:var(--art-x,0px) var(--art-y,0px);
+ }
+}
+.anchor[data-burst] {z-index:40}
+.anchor[data-burst] canvas {
+  position:fixed;inset:0;width:100%;height:100%;translate:0 var(--hero-leave,0px);pointer-events:none;transition:none;
+}
+.anchor canvas:not([data-live]) {visibility:hidden}
+.anchor canvas[data-fallback]+svg {visibility:visible}
+@media (scripting:none) {.anchor svg {visibility:visible}}
+.page[dir=rtl] h1 {font-size:min(4vw,70px);line-height:1.3}
 .page[dir=rtl] .statement h1 span {line-height:inherit}
-@media(max-width:900px){
- .intro {display:flex;flex-direction:column;justify-content:center;align-items:start;padding-block:100px 40px;gap:24px}
- .hero h1 {font-size:min(9.75vw,75px)}
- .hero h1>span:first-child {max-width:none}
+@media(max-width:900px) and (orientation:portrait){
+ .intro {display:flex;flex-direction:column;justify-content:center;align-items:center;padding-block:96px 16px;gap:18px}
+ .statement {width:min(100%,580px)}
+ .hero h1 {font-size:min(9.75vw,62px)}
  .page[dir=rtl] h1 {font-size:8vw}
- .hero h1+p {width:100%;max-width:510px;margin-top:20px}
- .anchor {width:min(90vw,490px);align-self:center;max-height:none}
+ .hero h1+p {max-width:510px;margin-top:18px}
+ .anchor {width:min(89vw,52svh,560px)}
  .actions {margin-top:20px;column-gap:18px}
  .page .actions a {font-size:13px}
  .page main .actions a:first-child {padding-inline:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ .anchor canvas,.anchor svg,.actions a,.actions span {transition:none}
 }
 .page main a[class*="group"] {border-radius:100px;padding-inline:24px}
 .page main>.finale {background:rgb(var(--c-paper))}
@@ -131,7 +158,24 @@
 .page figure {background:rgb(var(--c-surface));padding:clamp(16px,2vw,32px);border:1px solid rgb(var(--c-border-strong));border-radius:var(--r-lg);box-shadow:var(--shadow-raised)}
 
 @media(prefers-reduced-motion:no-preference){
- .hero {padding-bottom:42svh}
+ .hero {min-height:220vh}
+ .intro {position:sticky;top:0}
+ .hero:not([data-positioned]) .statement {visibility:hidden}
+ .hero .letter {display:inline-block}
+ .hero[data-positioned] .letter {
+   transform-origin:50% 100%;
+   animation:heroTitle 1.25s cubic-bezier(.16,1,.3,1) backwards;
+ }
+ .hero h1>span {display:inline-block;overflow:clip;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
+ .hero[data-positioned] h1+p {animation:heroLine 1s .7s cubic-bezier(.16,1,.3,1) backwards}
+ .hero[data-positioned] .actions>a {animation:heroAction .9s 1.25s cubic-bezier(.16,1,.3,1) backwards}
+ .hero[data-positioned] .actions>a+a {animation-delay:1.34s}
+}
+@keyframes heroTitle {from {opacity:0;transform:translateY(108%) rotateX(-40deg);filter:blur(14px)}}
+@keyframes heroLine {from {opacity:0;transform:translateY(110%)}}
+@keyframes heroAction {from {opacity:0;transform:translateY(16px) scale(.94)}}
+@media (scripting:none) {
+ .hero:not([data-positioned]) .statement {visibility:visible}
 }
 .page [id=payment-track]:not([data-motion]):not([data-pending])>div {position:relative}
 
@@ -153,7 +197,7 @@
  .hero h1 {font-size:min(9.4vw,5.75svh)}
  .hero h1+p {margin-top:14px;font-size:clamp(14px,1.92svh,17px);line-height:1.42}
  .actions {gap:4px 12px;margin-top:12px}
- .page .actions a {font-size:clamp(11px,3.35vw,14px);min-height:44px}
+ .page .actions a {font-size:13px;min-height:44px}
  .page main .actions a:first-child {padding-inline:12px}
  .anchor {width:min(94vw,48svh)}
 }

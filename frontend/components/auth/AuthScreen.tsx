@@ -1,354 +1,306 @@
 "use client";
 
-import { FormEvent, useState, useEffect } from "react";
+import { FormEvent, type ReactNode, type PointerEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, Building2, CheckCircle2, ChevronDown, Eye, EyeOff, Info, Loader2, LockKeyhole, Mail, Wallet } from "lucide-react";
+import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { ApiError } from "@/lib/api/client";
 import { requestPasswordReset } from "@/lib/api/auth";
 import { useAuth } from "@/app/providers";
-import { defaultCurrencyFor, type BackendCurrency } from "@/lib/currency";
-import { CurrencySelect, CurrencyLockWarning } from "@/components/settings/CurrencySelect";
-import { installLiquidLens } from "@/lib/motion/liquidLens";
-import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
+import { CURRENCY_META, SUPPORTED_CURRENCIES, defaultCurrencyFor, type BackendCurrency } from "@/lib/currency";
+import { AuthAtmosphere, AuthBrandMark, AuthStrength, AuthVisual } from "../../../design-system/AuthVisual";
+import "../../../design-system/auth.css";
+import "../../../design-system/auth-experience.css";
 
-type Mode = "login" | "signup" | "forgot";
+export type AuthMode = "login" | "signup" | "forgot";
 
-export function AuthScreen() {
+export function authMode(value?: string): AuthMode {
+  return value === "signup" || value === "forgot" ? value : "login";
+}
+
+function PasswordField({ id, label, value, onChange, newPassword, visibleLabel, hiddenLabel, invalid, description, onBlur, labelAction }: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  newPassword: boolean;
+  visibleLabel: string;
+  hiddenLabel: string;
+  invalid?: boolean;
+  description?: string;
+  onBlur?: () => void;
+  labelAction?: ReactNode;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="riva-auth-field">
+      <div className="riva-auth-field-heading">
+        <label htmlFor={id}>{label}</label>
+        {labelAction}
+      </div>
+      <div className="riva-auth-control riva-auth-password">
+        <LockKeyhole className="riva-auth-input-icon" size={17} aria-hidden="true" />
+        <input id={id} type={visible ? "text" : "password"} value={value}
+          onChange={(event) => onChange(event.target.value)} onBlur={onBlur}
+          autoComplete={newPassword ? "new-password" : "current-password"}
+          required minLength={newPassword ? 8 : 1} maxLength={128}
+          placeholder="••••••••" aria-invalid={invalid || undefined} aria-describedby={description} />
+        <button type="button" className="riva-auth-eye" onClick={() => setVisible((current) => !current)}
+          aria-label={visible ? hiddenLabel : visibleLabel} aria-pressed={visible}>
+          {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AuthScreen({ initialMode = "login" }: { initialMode?: AuthMode } = {}) {
   const { t, locale } = useI18n();
   const { login, signup } = useAuth();
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("login");
+  const id = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [baseCurrency, setBaseCurrency] = useState<BackendCurrency>(defaultCurrencyFor(locale));
+  const currencyChosen = useRef(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmTouched, setConfirmTouched] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
+  const pending = useRef(false);
   const [forgotSent, setForgotSent] = useState(false);
+  const isSignup = mode === "signup";
+  const isForgot = mode === "forgot";
+  const mismatch = isSignup && confirmTouched && confirmPassword !== password;
+  const passwordHint = `${id}-password-hint`;
+  const confirmationHint = `${id}-confirmation-hint`;
 
   useEffect(() => {
-    const cleanup = installLiquidLens();
-    return cleanup;
+    if (!currencyChosen.current) setBaseCurrency(defaultCurrencyFor(locale));
+  }, [locale]);
+
+  const replaceMode = useCallback((next: AuthMode) => {
+    setMode(next);
+    setError("");
+    setPassword("");
+    setConfirmPassword("");
+    setConfirmTouched(false);
+    setForgotSent(false);
   }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (window.location.pathname === "/login") {
+        replaceMode(authMode(new URLSearchParams(window.location.search).get("mode") ?? undefined));
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [replaceMode]);
+
+  const changeMode = (next: AuthMode) => {
+    if (pending.current || next === mode) return;
+    if (window.location.pathname === "/login") {
+      const url = new URL(window.location.href);
+      if (next === "login") url.searchParams.delete("mode");
+      else url.searchParams.set("mode", next);
+      window.history.pushState(null, "", url);
+    }
+    const update = () => {
+      flushSync(() => replaceMode(next));
+      heading.current?.focus({ preventScroll: true });
+      if (window.matchMedia("(max-width: 860px)").matches) window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    // Capture only the outgoing form. The keyed replacement remains live.
+    const outgoing = heading.current?.closest<HTMLElement>(".riva-auth-center");
+    if (outgoing && (isSignup || next === "signup") &&
+        typeof document.startViewTransition === "function" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      outgoing.style.viewTransitionName = isSignup ? "riva-register" : "riva-login";
+      document.startViewTransition(update);
+    } else {
+      update();
+    }
+  };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending.current) return;
     setError("");
-    if (mode === "forgot") {
-      setLoading(true);
-      try {
-        await requestPasswordReset(email);
-        setForgotSent(true);
-      } catch (reason) {
-        setError(reason instanceof Error ? reason.message : t("auth.unknownError"));
-      } finally {
-        setLoading(false);
-      }
+    if (isSignup && password !== confirmPassword) {
+      setConfirmTouched(true);
       return;
     }
-    if (mode === "signup" && password !== confirmPassword) {
-      setError(t("auth.passwordMismatch"));
-      return;
-    }
+    pending.current = true;
     setLoading(true);
     try {
-      const response =
-        mode === "login" ? await login(email, password) : await signup(email, password, businessName, baseCurrency);
-      router.replace("/overview");
-    } catch (reason) {
-      if (reason instanceof ApiError) {
-        setError(reason.message);
-      } else if (reason instanceof TypeError && reason.message.includes('fetch')) {
-        setError(t("auth.networkError"));
+      if (isForgot) {
+        await requestPasswordReset(email);
+        setForgotSent(true);
       } else {
-        setError(reason instanceof Error ? reason.message : t("auth.unknownError"));
+        if (isSignup) await signup(email, password, businessName, baseCurrency);
+        else await login(email, password);
+        router.replace("/overview");
       }
+    } catch (reason) {
+      if (reason instanceof ApiError) setError(reason.message);
+      else if (reason instanceof TypeError && reason.message.includes("fetch")) setError(t("auth.networkError"));
+      else setError(reason instanceof Error ? reason.message : t("auth.unknownError"));
     } finally {
+      pending.current = false;
       setLoading(false);
     }
   };
 
-  const switchMode = () => {
-    setMode((current) => (current === "login" ? "signup" : "login"));
-    setError("");
-    setPassword("");
-    setConfirmPassword("");
+  const moveLight = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    event.currentTarget.style.setProperty("--glow-x", `${x * 100}%`);
+    event.currentTarget.style.setProperty("--glow-y", `${y * 100}%`);
+    event.currentTarget.style.setProperty("--auth-pointer-x", `${(x - .5) * 32}px`);
+    event.currentTarget.style.setProperty("--auth-pointer-y", `${(y - .5) * 24}px`);
   };
 
-  const goToForgot = () => {
-    setMode("forgot");
-    setError("");
-    setForgotSent(false);
-    setPassword("");
-    setConfirmPassword("");
+  const resetLight = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.removeProperty("--glow-x");
+    event.currentTarget.style.removeProperty("--glow-y");
+    event.currentTarget.style.setProperty("--auth-pointer-x", "0px");
+    event.currentTarget.style.setProperty("--auth-pointer-y", "0px");
   };
 
-  const backToLogin = () => {
-    setMode("login");
-    setError("");
-    setForgotSent(false);
-  };
+  const title = isForgot ? t("auth.forgotTitle") : t(isSignup ? "auth.registerShort" : "auth.loginShort");
+  const action = isForgot ? t("auth.forgotAction") : title;
 
   return (
-    <main className="liquid-glass-auth-page">
-      {/* Animated gradient background */}
-      <div className="liquid-glass-bg">
-        <div className="liquid-glass-gradient-1" />
-        <div className="liquid-glass-gradient-2" />
-        <div className="liquid-glass-gradient-3" />
-      </div>
-
-      <motion.div className="liquid-glass-stage" layout transition={{ duration: DURATION.moderate, ease: EASE_OUT }}>
-        {/* Brand mark and heading */}
-        <section className="liquid-glass-intro">
-          <div className="relative h-10 w-auto mb-6">
-            {/* The auth surface is fixed dark glass in both themes, so the
-                white lockup is correct here regardless of the page theme. */}
-            <Image
-              src="/brand/riva-logo-dark.svg"
-              alt="RIVA"
-              width={96}
-              height={32}
-              priority
-            />
+    <main className="riva-auth" data-mode={mode}>
+      <AuthAtmosphere />
+      <div className="riva-auth-frame" onPointerMove={moveLight} onPointerLeave={resetLight}>
+        <section className="riva-auth-gallery" aria-label="RIVA">
+          <div className="riva-auth-art">
+            <AuthVisual t={t} />
           </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={mode}
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: DURATION.base, ease: EASE_OUT }}
-            >
-              <h1 className="liquid-glass-title">
-                {mode === "login" ? t("auth.login") : mode === "signup" ? t("auth.signup") : t("auth.forgotTitle")}
-              </h1>
-              <p className="liquid-glass-subtitle">
-                {mode === "login" ? t("auth.welcomeBody") : mode === "signup" ? t("auth.signupSubtitle") : t("auth.forgotBody")}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+          <div className="riva-auth-gallery-copy">
+            <div className="riva-auth-scene-copy riva-auth-scene-copy-login" aria-hidden={isSignup}>
+              <p className="riva-auth-gallery-title">{t("auth.signatureTitle")}</p>
+              <p className="riva-auth-gallery-caption">{t("auth.signatureCaption")}</p>
+            </div>
+            <div className="riva-auth-scene-copy riva-auth-scene-copy-signup" aria-hidden={!isSignup}>
+              <p className="riva-auth-gallery-title">{t("auth.signatureSignupTitle")}</p>
+              <p className="riva-auth-gallery-caption">{t("auth.signatureSignupCaption")}</p>
+            </div>
+          </div>
         </section>
 
-        {/* Form */}
-        <AnimatePresence mode="wait">
-          {mode === "forgot" && forgotSent ? (
-            <motion.div
-              key="forgot-sent"
-              className="liquid-glass-form"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: DURATION.moderate, ease: EASE_OUT }}
-            >
-              <div className="liquid-glass-success-message">
-                {t("auth.forgotSentGeneric")}
+        <section className="riva-auth-content" aria-labelledby={`${id}-heading`}>
+          <div className="riva-auth-masthead">
+            <Link href="/" className="riva-auth-brand" aria-label="RIVA">
+              <AuthBrandMark />
+            </Link>
+          </div>
+          <div className="riva-auth-center" key={mode}>
+            <div className="riva-auth-form-shell">
+              <header className="riva-auth-heading">
+                <h1 id={`${id}-heading`} ref={heading} tabIndex={-1}><span key={mode}>{title}</span></h1>
+                <p key={mode}>{isForgot ? t("auth.forgotBody") : isSignup ? t("auth.workspaceIntro") : t("auth.loginIntro")}</p>
+              </header>
+
+              <div className="riva-auth-state" key={`${mode}-${forgotSent}`}>
+                {isForgot && forgotSent ? (
+                  <div className="riva-auth-recovery" role="status">
+                    <CheckCircle2 size={26} />
+                    <p>{t("auth.forgotSentGeneric")}</p>
+                    <button type="button" className="riva-auth-submit" onClick={() => changeMode("login")}>{t("auth.backToLogin")}</button>
+                  </div>
+                ) : (
+                  <form onSubmit={submit} aria-busy={loading}>
+                    <fieldset disabled={loading} className="riva-auth-fields">
+                      <div className="riva-auth-field">
+                        <label htmlFor={`${id}-email`}>{t("auth.email")}</label>
+                        <div className="riva-auth-control">
+                          <Mail className="riva-auth-input-icon" size={17} aria-hidden="true" />
+                          <input id={`${id}-email`} name="email" type="email" autoComplete="email" required dir="ltr"
+                            value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("auth.emailPlaceholder")} />
+                        </div>
+                      </div>
+                      {isSignup && (
+                        <>
+                          <div className="riva-auth-field">
+                            <label htmlFor={`${id}-business`}>{t("auth.businessName")}</label>
+                            <div className="riva-auth-control">
+                              <Building2 className="riva-auth-input-icon" size={17} aria-hidden="true" />
+                              <input id={`${id}-business`} name="business" autoComplete="organization" required minLength={1} maxLength={255}
+                                value={businessName} onChange={(event) => setBusinessName(event.target.value)} placeholder={t("auth.businessNamePlaceholder")} />
+                            </div>
+                          </div>
+                          <div className="riva-auth-field">
+                            <label htmlFor={`${id}-currency`}>{t("settings.baseCurrency")}</label>
+                            <div className="riva-auth-control riva-auth-select">
+                              <Wallet className="riva-auth-input-icon" size={17} aria-hidden="true" />
+                              <select id={`${id}-currency`} name="currency" value={baseCurrency} aria-describedby={`${id}-currency-hint`}
+                                onChange={(event) => { currencyChosen.current = true; setBaseCurrency(event.target.value as BackendCurrency); }}>
+                                {SUPPORTED_CURRENCIES.map((currency) => (
+                                  <option key={currency} value={currency}>{locale === "fa" ? CURRENCY_META[currency].nameFa : CURRENCY_META[currency].name} ({currency})</option>
+                                ))}
+                              </select>
+                              <ChevronDown className="riva-auth-select-chevron" size={18} aria-hidden="true" />
+                            </div>
+                            <p className="riva-auth-hint" id={`${id}-currency-hint`}><Info size={14} />{t("settings.currencyChooseCarefullyBody")}</p>
+                          </div>
+                        </>
+                      )}
+                      {!isForgot && (
+                        <>
+                          <PasswordField id={`${id}-password`} label={t("auth.password")} value={password} onChange={setPassword}
+                            newPassword={isSignup} visibleLabel={t("auth.revealPassword")} hiddenLabel={t("auth.concealPassword")}
+                            description={isSignup ? passwordHint : undefined}
+                          />
+                          {!isSignup && <div className="riva-auth-aux"><button className="riva-auth-forgot" type="button" onClick={() => changeMode("forgot")} disabled={loading}>{t("auth.forgotPassword")}</button></div>}
+                          {isSignup && (
+                            <>
+                              <div className="riva-auth-password-policy">
+                                <AuthStrength password={password} />
+                                <p className="riva-auth-hint riva-auth-password-hint" id={passwordHint}>{t("auth.signupPasswordHint")}</p>
+                              </div>
+                              <PasswordField id={`${id}-confirm`} label={t("auth.confirmPassword")} value={confirmPassword} onChange={setConfirmPassword}
+                                newPassword visibleLabel={t("auth.revealPassword")} hiddenLabel={t("auth.concealPassword")}
+                                invalid={mismatch} description={mismatch ? confirmationHint : undefined} onBlur={() => setConfirmTouched(true)} />
+                              {mismatch && <p className="riva-auth-field-error" id={confirmationHint} role="alert">{t("auth.passwordMismatch")}</p>}
+                            </>
+                          )}
+                        </>
+                      )}
+                    </fieldset>
+                    {error && <div className="riva-auth-error" role="alert"><Info size={18} /><span>{error}</span></div>}
+                    <button type="submit" className="riva-auth-submit" disabled={loading}>
+                      <span>{loading ? t("auth.connecting") : action}</span>
+                      {loading ? <Loader2 className="riva-auth-spinner" size={19} aria-hidden="true" /> : <ArrowRight size={19} className="flip-rtl" aria-hidden="true" />}
+                    </button>
+                    {isForgot && (
+                      <button className="riva-auth-back" type="button" disabled={loading} onClick={() => changeMode("login")}>{t("auth.backToLogin")}</button>
+                    )}
+                  </form>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={backToLogin}
-                className="glass-lens liquid-glass-button w-full"
-              >
-                {t("auth.backToLogin")}
-              </button>
-            </motion.div>
-          ) : (
-            <motion.form
-              key={mode}
-              className="liquid-glass-form"
-              onSubmit={submit}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: DURATION.moderate, ease: EASE_OUT }}
-            >
-            <div className="liquid-glass-fields">
-              {/* Email */}
-              <label className="liquid-glass-field">
-                <span className="liquid-glass-field-label">{t("auth.email")}</span>
-                <input
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="liquid-glass-input"
-                  placeholder={t("auth.emailPlaceholder")}
-                />
-              </label>
-
-              {/* Business name (signup only) */}
-              {mode === "signup" && (
-                <label className="liquid-glass-field">
-                  <span className="liquid-glass-field-label">{t("auth.businessName")}</span>
-                  <input
-                    type="text"
-                    required
-                    minLength={1}
-                    maxLength={255}
-                    autoComplete="organization"
-                    value={businessName}
-                    onChange={(e) => setBusinessName(e.target.value)}
-                    className="liquid-glass-input"
-                    placeholder={t("auth.businessNamePlaceholder")}
-                  />
-                </label>
-              )}
-
-              {/* Currency (signup only) */}
-              {mode === "signup" && (
-                <div className="space-y-2">
-                  <CurrencySelect
-                    value={baseCurrency}
-                    onChange={setBaseCurrency}
-                    label={t("settings.baseCurrency")}
-                  />
-                  <CurrencyLockWarning
-                    title={t("settings.currencyChooseCarefullyTitle")}
-                    body={t("settings.currencyChooseCarefullyBody")}
-                  />
+              {!isForgot && (
+                <div className="riva-auth-mode-link" key={`switch-${mode}`}>
+                  <span>{t(isSignup ? "auth.hasAccount" : "auth.noAccount")}</span>
+                  <button type="button" disabled={loading} onClick={() => changeMode(isSignup ? "login" : "signup")}>
+                    {t(isSignup ? "auth.signInShort" : "auth.signupShort")}
+                  </button>
                 </div>
               )}
-
-              {/* Password */}
-              {mode !== "forgot" && (
-                <label className="liquid-glass-field">
-                  <span className="liquid-glass-field-label">{t("auth.password")}</span>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      required
-                      minLength={8}
-                      autoComplete={mode === "login" ? "current-password" : "new-password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="liquid-glass-input pe-11"
-                      placeholder="••••••••"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute end-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors"
-                      aria-label={showPassword ? t("common.off") : t("common.on")}
-                    >
-                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </label>
-              )}
-
-              {/* Confirm password (signup only) */}
-              {mode === "signup" && (
-                <label className="liquid-glass-field">
-                  <span className="liquid-glass-field-label">{t("auth.confirmPassword")}</span>
-                  <div className="relative">
-                    <input
-                      type={showConfirm ? "text" : "password"}
-                      required
-                      minLength={8}
-                      autoComplete="new-password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="liquid-glass-input pe-11"
-                      placeholder="••••••••"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirm(!showConfirm)}
-                      className="absolute end-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors"
-                      aria-label={showConfirm ? t("common.off") : t("common.on")}
-                    >
-                      {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </label>
-              )}
             </div>
+          </div>
 
-            {/* Error message */}
-            {error && (
-              <div className="liquid-glass-error">
-                {error}
-              </div>
-            )}
-
-            {/* Submit button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="glass-lens liquid-glass-button w-full"
-            >
-              {loading ? (
-                <Loader2 size={18} className="animate-spin" />
-              ) : (
-                <>
-                  {mode === "login" ? t("auth.loginAction") : mode === "signup" ? t("auth.signupAction") : t("auth.forgotAction")}
-                  {mode !== "forgot" && <ArrowRight size={18} className="flip-rtl" />}
-                </>
-              )}
-            </button>
-
-            {/* Forgot password link (login only) */}
-            {mode === "login" && (
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={goToForgot}
-                  className="text-[13px] text-white/60 hover:text-white font-medium transition-colors"
-                >
-                  {t("auth.forgotPassword")}
-                </button>
-              </div>
-            )}
-          </motion.form>
-          )}
-        </AnimatePresence>
-
-        {/* Footer actions */}
-        <div className="liquid-glass-footer">
-          <AnimatePresence mode="wait">
-            {mode === "forgot" && !forgotSent ? (
-              <motion.button
-                key="back-to-login"
-                type="button"
-                onClick={backToLogin}
-                className="text-[13px] text-white/60 hover:text-white font-medium transition-colors"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: DURATION.base }}
-              >
-                {t("auth.backToLogin")}
-              </motion.button>
-            ) : mode !== "forgot" && (
-              <motion.p
-                key={mode === "login" ? "to-signup" : "to-login"}
-                className="text-[13px] text-white/60 text-center"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: DURATION.base }}
-              >
-                {mode === "login" ? t("auth.noAccount") : t("auth.hasAccount")}{" "}
-                <button
-                  type="button"
-                  onClick={switchMode}
-                  className="text-white hover:text-white/90 font-semibold transition-colors"
-                >
-                  {mode === "login" ? t("auth.signup") : t("auth.login")}
-                </button>
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </div>
-      </motion.div>
+        </section>
+      </div>
     </main>
   );
 }
