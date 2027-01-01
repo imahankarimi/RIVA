@@ -20,7 +20,7 @@ export default function AccountsPage() {
     <div className="flex min-h-screen flex-col">
       <Topbar title={t("accounts.title")} subtitle={t("accounts.subtitle")} />
 
-      <div className="mx-auto w-full max-w-content flex-1 px-4 py-6 sm:px-6 xl:max-w-[1400px]">
+      <div className="mx-auto w-full max-w-content flex-1 px-4 py-6 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}

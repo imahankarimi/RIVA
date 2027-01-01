@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/lib/i18n";
 import { motion, useReducedMotion } from "framer-motion";
 import { SidebarFrame } from "../layout/SidebarFrame";
 import { useSidebar } from "../layout/SidebarContext";
@@ -17,6 +18,7 @@ import {
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
   LayoutGrid,
+  ChevronDown,
   Layers,
   Activity,
   ChartNoAxesCombined,
@@ -77,6 +79,7 @@ import {
 import "./decision.css";
 import { PlanBoard, BusinessProfile } from "./Workspaces";
 import { GoalBoard, Roadmap } from "./GoalBoard";
+import { PlanCreation, GoalProgressExperience, ExecutionExperience, MetricEvidenceExperience } from "./InteractionExperiences";
 import { MarginComparison } from "./MarginComparison";
 import "./motion.css";
 import { HeaderControls, severity } from "./HeaderControls";
@@ -127,6 +130,7 @@ function Bar({ value }: { value: number }) {
   );
 }
 export default function Advisor() {
+  const {t, dir} = useI18n();
   const [d, save] = useState(initial),
     [page, setPage] = useState(0),
     [panel, show] = useState(""),
@@ -385,7 +389,7 @@ export default function Advisor() {
               <div
                 style={{
                   width: "48%",
-                  color: ["#528cff", "#19c6a4", "#fa9761", "#46b7ed"][i],
+                  color: ["rgb(var(--c-fin-revenue-fill))", "#19c6a4", "#fa9761", "#46b7ed"][i],
                 }}
               >
                 <Spark k={k} end={end} />
@@ -1143,22 +1147,9 @@ export default function Advisor() {
           </>
         )}
         {panel === "Metric" && (
-          <>
-            <p>
-              {current.name} 2026 · {metrics[index]}
-            </p>
-            <h2>{fmt(current.values[index]!, index)}</h2>
+          <MetricEvidenceExperience index={index} end={end} onExplore={()=>go(2)}>
             <Plot k={index} end={end} />
-            <p>
-              Monthly actuals ·{" "}
-              {index === 4
-                ? "Opening balance plus receipts less payments."
-                : "Accounting ledger · Accrual basis."}
-            </p>
-            <button className="primary" onClick={() => go(2)}>
-              Explore business health
-            </button>
-          </>
+          </MetricEvidenceExperience>
         )}
         {panel === "Insight" && f && (
           <>
@@ -1245,7 +1236,12 @@ export default function Advisor() {
           </>
         )}
         {(panel === "Goal" || panel === "New goal") && (
+          <div dir={dir}>
+          {g ? <GoalProgressExperience goal={g} linkedPlans={d.plans.filter(item=>goalFor[item.id]===index)} /> : <div className="interaction-intro"><span className="interaction-kicker"><Target size={16}/> {t("overlay.newGoal")}</span><h2>{t("overlay.objective")}</h2></div>}
+          <details className="ag-editor" open={!g}>
+            <summary>{t(g ? "overlay.editGoal" : "overlay.goalDetails")}<ChevronDown size={18}/></summary>
           <DraftForm
+            className="advisor-goal-editor"
             draft={panel + index}
             onSubmit={(e) => {
               e.preventDefault();
@@ -1265,12 +1261,14 @@ export default function Advisor() {
               );
             }}
           >
+
+            <div className="goal-field-grid">
             <label>
-              Name
+              {t("overlay.name")}
               <input required name="name" defaultValue={g?.name} />
             </label>
             <label>
-              Current value
+              {t("overlay.current")}
               <input
                 required
                 type="number"
@@ -1281,7 +1279,7 @@ export default function Advisor() {
               />
             </label>
             <label>
-              Target
+              {t("overlay.target")}
               <input
                 required
                 type="number"
@@ -1292,21 +1290,21 @@ export default function Advisor() {
               />
             </label>
             <label>
-              Unit
+              {t("overlay.unit")}
               <select name="unit" defaultValue={g?.unit}>
                 <option>$</option>
                 <option>%</option>
-                <option>units</option>
+                <option value="units">{t("overlay.units")}</option>
               </select>
             </label>
             <label>
-              Deadline
+              {t("overlay.deadline")}
               <input required type="date" name="due" defaultValue={g?.due} />
             </label>
             <label>
-              Parent goal
+              {t("overlay.parent")}
               <select name="parent" defaultValue={g?.parent ?? -1}>
-                <option value="-1">Independent</option>
+                <option value="-1">{t("overlay.independent")}</option>
                 {d.goals.map(
                   (x, i) =>
                     i !== index &&
@@ -1320,9 +1318,12 @@ export default function Advisor() {
             </label>
             <label>
               <input name="lower" type="checkbox" defaultChecked={g?.lower} />
-              Lower is better
+              {t("overlay.lower")}
             </label>
-            <button className="primary">Save goal</button>
+            </div>
+            <button className="primary" type="submit">{t("overlay.saveGoal")}</button>
+          </DraftForm>
+          </details>
             {g &&
               d.plans.map(
                 (x, i) =>
@@ -1338,16 +1339,21 @@ export default function Advisor() {
                     </button>
                   ),
               )}
-          </DraftForm>
+          </div>
         )}
         {panel === "Create action plan" && (
-          <DraftForm
+          <PlanCreation
             draft={panel + index}
+            initialIndex={index}
+            initialName={f?.[3]}
+            requiresApproval={Boolean(d.settings["Require plan approval"])}
+            goals={d.goals}
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget),
-                id = Number(data.get("id")),
-                next = plan(String(data.get("name")), id);
+                id = Number(data.get("id"));
+              if (!Number.isInteger(id) || !findings[id]) return;
+              const next = plan(String(data.get("name")), id);
               if (d.settings["Require plan approval"])
                 next.status = "Pending approval";
               update(
@@ -1359,40 +1365,11 @@ export default function Advisor() {
               );
               open("Action plan", d.plans.length, true);
             }}
-          >
-            <label>
-              Plan name
-              <input name="name" required defaultValue={f?.[3]} />
-            </label>
-            <label>
-              Linked insight
-              <select name="id" defaultValue={index}>
-                {findings.map((x, i) => (
-                  <option key={i} value={i}>
-                    {x[1]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p>
-              Review the proposed tasks and owners before starting. Nothing will
-              be sent externally.
-            </p>
-            <button className="primary">Create plan</button>
-          </DraftForm>
+          />
         )}
         {panel === "Action plan" && p && (
           <>
-            <h2>{p.name}</h2>
-            <Bar
-              value={
-                (100 * p.tasks.filter((t) => t.done).length) / p.tasks.length
-              }
-            />
-            <p key={p.status} className="state-label">
-              {p.tasks.every((t) => t.done) ? "Completed" : p.status} ·{" "}
-              {d.goals[goalFor[p.id]!]?.name}
-            </p>
+            <ExecutionExperience entry={p} goalName={d.goals[goalFor[p.id]!]?.name}/>
             {p.status !== "Active" && (
               <div className="row">
                 <button
@@ -1513,6 +1490,7 @@ export default function Advisor() {
               close();
             }}
           >
+            <div className="interaction-intro"><span className="interaction-kicker"><Brain size={16}/> Business memory · Demo workspace</span><h2>{index<0?"Capture useful context.":"Review saved context."}</h2><p>This note stays in the local sample workspace. It does not update the accounting ledger.</p></div>
             <label>
               Business context
               <input required name="note" defaultValue={d.memory[index]} />
@@ -1539,8 +1517,7 @@ export default function Advisor() {
         )}
         {panel === "Source" && (
           <>
-            <h2>{sources[index]}</h2>
-            <p>Read only · Sample snapshot · Dec 31, 2026</p>
+            <div className="interaction-intro"><span className="interaction-kicker"><Database size={16}/> Source inspection · Demo workspace</span><h2>{sources[index]}</h2><p>Read only · Sample snapshot · Dec 31, 2026</p></div>
             <p>
               {
                 [

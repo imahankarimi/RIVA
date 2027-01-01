@@ -52,9 +52,12 @@ export function useWorkspace<T>(key: string, initial: T) {
 
 export function DraftForm({
   draft,
+  onDraftRestored,
   ...props
-}: ComponentProps<"form"> & { draft: string }) {
+}: ComponentProps<"form"> & { draft: string; onDraftRestored?: (data: FormData) => void }) {
   const ref = useRef<HTMLFormElement>(null);
+  const restore = useRef(onDraftRestored);
+  restore.current = onDraftRestored;
   useLayoutEffect(() => {
     const raw = read(draft);
     if (!raw) return;
@@ -76,17 +79,16 @@ export function DraftForm({
           field.value = values[field.name];
       }
     } catch {}
+    if (ref.current) restore.current?.(new FormData(ref.current));
   }, [draft]);
   return (
     <form
       {...props}
       ref={ref}
-      onChange={(e) =>
-        write(
-          draft,
-          JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))),
-        )
-      }
+      onChange={(e) => {
+        write(draft, JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))));
+        props.onChange?.(e);
+      }}
       onSubmit={(e) => {
         props.onSubmit?.(e);
         write(draft, "");

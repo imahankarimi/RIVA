@@ -144,9 +144,9 @@ export function AnimatedAmountInput({
             ? "border-rose-500/70"
             : focused &&
                 (accent === "rose"
-                  ? "border-rose-500/60"
+                  ? "border-fin-expense-depth/60 dark:border-fin-expense-fill/60"
                   : accent === "moss"
-                    ? "border-moss-500/60"
+                    ? "border-fin-revenue-depth/60 dark:border-fin-revenue-fill/60"
                     : "border-signal-400/60")
         )}
       >

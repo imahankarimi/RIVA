@@ -18,7 +18,7 @@ import { rivaPreset } from "../design-system/tailwind-preset";
 const config: Config = {
   // `content` is the only app-specific part: it must stay relative to THIS
   // directory so Tailwind can find this app's classes.
-  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}", "../design-system/primitives.ts"],
   presets: [rivaPreset],
   plugins: [],
 };

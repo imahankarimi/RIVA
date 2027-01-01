@@ -26,6 +26,8 @@
  * `node_modules`. A local structural type keeps the file dependency-free and
  * therefore usable from both build roots.
  */
+import { BREAKPOINTS, TYPOGRAPHY } from "./foundation";
+
 type PresetShape = {
   darkMode: "class";
   theme: { extend: Record<string, unknown> };
@@ -188,8 +190,10 @@ export const rivaPreset = {
           "cash-fill": "rgb(var(--c-fin-cash-fill) / <alpha-value>)",
           "expense-surface": "rgb(var(--c-fin-expense-surface) / <alpha-value>)",
           "expense-fill": "rgb(var(--c-fin-expense-fill) / <alpha-value>)",
+          "expense-depth": "rgb(var(--c-fin-expense-depth) / <alpha-value>)",
           "revenue-surface": "rgb(var(--c-fin-revenue-surface) / <alpha-value>)",
           "revenue-fill": "rgb(var(--c-fin-revenue-fill) / <alpha-value>)",
+          "revenue-depth": "rgb(var(--c-fin-revenue-depth) / <alpha-value>)",
           positive: "rgb(var(--c-fin-positive) / <alpha-value>)",
           "positive-fill": "rgb(var(--c-fin-positive-fill) / <alpha-value>)",
           "positive-surface": "rgb(var(--c-fin-positive-surface) / <alpha-value>)",
@@ -311,7 +315,7 @@ export const rivaPreset = {
       fontFamily: {
         // Locale-driven font switching via CSS variables set in globals.css.
         // `--font-ui` and `--font-ui-display` are assigned per locale:
-        //   en → Inter (UI), Manrope (display), JetBrains Mono (mono)
+        //   en → IBM Plex Sans (UI/display), JetBrains Mono (mono)
         //   fa → Vazirmatn (UI and display)
         // Components use `font-sans` and `font-display` and stay correct in both.
         sans: ["var(--font-ui)", "system-ui", "sans-serif"],
@@ -324,6 +328,14 @@ export const rivaPreset = {
         ],
       },
 
+      fontSize: TYPOGRAPHY,
+      screens: BREAKPOINTS,
+      zIndex: {
+        "riva-content": "var(--layer-content)",
+        "riva-sticky": "var(--layer-sticky)",
+        "riva-navigation": "var(--layer-navigation)",
+        "riva-dialog": "var(--layer-dialog)",
+      },
       borderRadius: {
         xs: "var(--r-xs)",
         sm: "var(--r-sm)",
@@ -346,8 +358,8 @@ export const rivaPreset = {
       },
 
       transitionTimingFunction: {
-        riva: "cubic-bezier(0.16, 1, 0.3, 1)",
-        standard: "cubic-bezier(0.4, 0, 0.2, 1)",
+        riva: "var(--ease-riva)",
+        standard: "var(--ease-standard)",
         reveal: "var(--ease-reveal)",
       },
 
@@ -361,6 +373,20 @@ export const rivaPreset = {
       },
 
       spacing: {
+        "riva-control-sm": "var(--control-h-sm)",
+        "riva-control-md": "var(--control-h-md)",
+        "riva-control-lg": "var(--control-h-lg)",
+        "riva-control-touch": "var(--control-h-touch)",
+        "riva-space-1": "var(--space-1)",
+        "riva-space-2": "var(--space-2)",
+        "riva-space-3": "var(--space-3)",
+        "riva-space-4": "var(--space-4)",
+        "riva-space-5": "var(--space-5)",
+        "riva-space-6": "var(--space-6)",
+        "riva-space-8": "var(--space-8)",
+        "riva-space-10": "var(--space-10)",
+        "riva-space-12": "var(--space-12)",
+        "riva-space-16": "var(--space-16)",
         gutter: "var(--gutter)",
         "section-gap": "var(--section-gap)",
         "touch-min": "var(--touch-min)",
@@ -410,7 +436,7 @@ export const rivaPreset = {
       },
 
       maxWidth: {
-        content: "1120px",
+        content: "var(--content-max)",
       },
     },
   },

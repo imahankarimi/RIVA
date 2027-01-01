@@ -1,0 +1,50 @@
+/* Live Advisor workspace: purpose-specific goal, action and note interactions.
+   No demo data or desktop sample-plan behavior crosses this boundary. */
+.advisor-live .advisor-planner { display: grid; gap: var(--space-4); min-width: 0; }
+.advisor-live .planner-composer { border-inline-start: 3px solid rgb(var(--c-primary)); }
+.advisor-live .planner-composer-heading { display: flex; align-items: flex-start; gap: var(--space-3); }
+.advisor-live .planner-icon { display: grid; place-items: center; flex: 0 0 var(--control-h-touch); height: var(--control-h-touch); border-radius: var(--r-md); color: rgb(var(--c-primary-fg)); background: rgb(var(--c-primary)); }
+.advisor-live .planner-composer-heading p { margin-block-start: var(--space-1); }
+.advisor-live .planner-field-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: var(--space-3); }
+.advisor-live .planner-evidence { display: flex; gap: var(--space-3); align-items: start; padding: var(--space-3); border-radius: var(--r-sm); background: rgb(var(--c-surface-2)); border-inline-start: 2px solid rgb(var(--c-advisor-insight-fill)); }
+.advisor-live .planner-evidence > div { display: grid; min-width: 0; gap: var(--space-1); }
+.advisor-live .planner-evidence strong { font-size: var(--type-size-ui); }
+.advisor-live .planner-save-row, .advisor-live .planner-inventory-head, .advisor-live .planner-record-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.advisor-live .planner-save-row > span { display: flex; align-items: center; gap: var(--space-1); font-size: var(--type-size-label); color: rgb(var(--c-text-soft)); }
+.advisor-live .planner-save-row > div, .advisor-live .planner-record-actions, .advisor-live .planner-delete > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.advisor-live .planner-inventory-head > span { padding: var(--space-1) var(--space-3); background: rgb(var(--c-surface-2)); border-radius: var(--r-pill); font-variant-numeric: tabular-nums; }
+.advisor-live .planner-empty { justify-items: center; text-align: center; color: rgb(var(--c-text-soft)); }
+.advisor-live .planner-record { gap: var(--space-3); }
+.advisor-live .planner-record[data-status="done"] { border-inline-start: 3px solid rgb(var(--c-fin-positive-fill)); }
+.advisor-live .planner-record-heading > div { display: grid; gap: var(--space-1); }
+.advisor-live .planner-status { width: fit-content; color: rgb(var(--c-text-soft)); font-size: var(--type-size-label); }
+.advisor-live .planner-due, .advisor-live .planner-linked { display: flex; align-items: center; gap: var(--space-1); color: rgb(var(--c-text-soft)); font-size: var(--type-size-label); }
+.advisor-live .planner-target { display: grid; gap: var(--space-3); background: rgb(var(--c-surface-2)); border-radius: var(--r-md); padding: var(--space-3); }
+.advisor-live .planner-target > span { font-size: var(--type-size-label); color: rgb(var(--c-text-soft)); }
+.advisor-live .planner-target-values { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-3); }
+.advisor-live .planner-target-values > div { display: grid; gap: var(--space-1); }
+.advisor-live .planner-target-values strong { font-size: var(--type-size-card-title); overflow-wrap: anywhere; }
+.advisor-live .planner-compare { display: grid; gap: var(--space-2); }
+.advisor-live .planner-compare-track { position: relative; height: var(--space-2); border-radius: var(--r-xs); background: rgb(var(--c-border-subtle)); }
+.advisor-live .planner-compare-track::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 50%; width: 1px; background: rgb(var(--c-text-soft)); }
+.advisor-live .planner-compare-track > i { position: absolute; inset-block: 0; inset-inline-start: var(--bar-start); width: var(--bar-width); border-radius: var(--r-xs); background: rgb(var(--c-fin-cash-fill)); }
+.advisor-live .planner-compare-track[data-target="true"] > i { background: rgb(var(--c-chart-3)); }
+.advisor-live .planner-linked-progress { display: grid; gap: var(--space-2); }
+.advisor-live .planner-linked-progress > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.advisor-live .planner-linked-progress strong { font-size: var(--type-size-card-title); }
+.advisor-live .planner-progress-track { position: relative; height: var(--space-2); border-radius: var(--r-pill); background: rgb(var(--c-border-subtle)); }
+.advisor-live .planner-progress-track > i { position: absolute; inset: 0; border-radius: inherit; background: rgb(var(--c-fin-positive-fill)); transform: scaleX(var(--progress-scale)); transform-origin: left center; }
+.advisor-live[dir="rtl"] .planner-progress-track > i { transform-origin: right center; }
+.advisor-live .planner-detail-control { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.advisor-live .planner-detail-control[aria-expanded="true"] svg { transform: rotate(180deg); }
+.advisor-live .planner-detail:not([hidden]) { display: grid; gap: var(--space-2); border-inline-start: 2px solid rgb(var(--c-primary)); padding-inline-start: var(--space-3); }
+.advisor-live .planner-detail > div { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: var(--space-2); }
+.advisor-live .planner-delete { display: grid; gap: var(--space-3); padding: var(--space-3); border-radius: var(--r-md); border: 1px solid rgb(var(--c-danger)); background: rgb(var(--c-danger-surface)); }
+.advisor-live .planner-delete button:first-child { color: rgb(var(--c-danger)); }
+@keyframes planner-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform:none; } }
+@keyframes planner-progress { from { transform: scaleX(0); } to { transform: scaleX(var(--progress-scale)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .advisor-live .planner-detail:not([hidden]), .advisor-live .planner-target { animation: planner-reveal var(--dur-moderate) var(--ease-reveal) both; }
+  .advisor-live .planner-progress-track > i { animation: planner-progress var(--dur-chart) var(--ease-reveal) both; }
+  .advisor-live .planner-detail-control svg { transition: transform var(--dur-base) var(--ease-riva); }
+}

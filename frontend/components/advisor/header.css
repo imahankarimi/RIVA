@@ -98,8 +98,8 @@
   }
   & .tool-panel {
     position: absolute;
-    top: calc(100% + 10px);
-    right: 12px;
+    top: calc(100% + var(--space-2));
+    inset-inline-end: var(--space-3);
     display: flex;
     flex-direction: column;
     max-width: calc(100% - 24px);
@@ -367,8 +367,8 @@
     gap: 2px;
   }
   :is(.advisor, .riva-topbar) .advisor-tools .tool-panel {
-    right: 6px;
-    max-width: calc(100% - 12px);
+    inset-inline-end: var(--space-2);
+    max-width: calc(100% - var(--space-4));
   }
   :is(.advisor, .riva-topbar) .advisor-tools .tool-panel.tool-search {
     top: calc(100% + 8px);
@@ -420,4 +420,16 @@
   :is(.advisor, .riva-topbar) .advisor-tools button:active {
     scale: 1;
   }
+}
+.advisor .advisor-tools .tool-panel {
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.advisor .advisor-tools .tool-panel button { min-height: var(--control-h-touch); }
+.advisor .advisor-tools .tool-panel :is(.identity,.tool-field,.tool-title) button { min-width:var(--control-h-touch); justify-content:center; }
+.advisor .advisor-tools .tool-panel [role=option][aria-selected=true] { box-shadow:inset 0 0 0 1px var(--accent); }
+.advisor .tool-panel .tool-scroll { overscroll-behavior:contain; }
+@media (max-height:520px) {
+  .advisor .advisor-tools .tool-panel { overflow-y:auto; }
+  .advisor .tool-panel .tool-scroll { flex-shrink:0; max-height:none; }
 }

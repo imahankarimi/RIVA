@@ -164,15 +164,15 @@
  .hero .letter {display:inline-block}
  .hero[data-positioned] .letter {
    transform-origin:50% 100%;
-   animation:heroTitle 1.25s cubic-bezier(.16,1,.3,1) backwards;
+   animation:heroTitle var(--dur-chart) var(--ease-riva) backwards;
  }
  .hero h1>span {display:inline-block;overflow:clip;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
- .hero[data-positioned] h1+p {animation:heroLine 1s .7s cubic-bezier(.16,1,.3,1) backwards}
- .hero[data-positioned] .actions>a {animation:heroAction .9s 1.25s cubic-bezier(.16,1,.3,1) backwards}
- .hero[data-positioned] .actions>a+a {animation-delay:1.34s}
+ .hero[data-positioned] h1+p {animation:heroLine var(--dur-chart) var(--dur-moderate) var(--ease-riva) backwards}
+ .hero[data-positioned] .actions>a {animation:heroAction var(--dur-reveal) var(--dur-slow) var(--ease-riva) backwards}
+ .hero[data-positioned] .actions>a+a {animation-delay:var(--dur-bar-chart)}
 }
-@keyframes heroTitle {from {opacity:0;transform:translateY(108%) rotateX(-40deg);filter:blur(14px)}}
-@keyframes heroLine {from {opacity:0;transform:translateY(110%)}}
+@keyframes heroTitle {from {opacity:0;transform:translateY(108%) rotateX(-40deg);filter:blur(4px)}}
+@keyframes heroLine {from {opacity:0;transform:translateY(24%)}}
 @keyframes heroAction {from {opacity:0;transform:translateY(16px) scale(.94)}}
 @media (scripting:none) {
  .hero:not([data-positioned]) .statement {visibility:visible}
@@ -207,4 +207,27 @@
  .hero h1,.page[dir=rtl] h1 {font-size:min(5vw,9svh)}
  .hero h1+p {font-size:14px;line-height:1.35;margin-top:12px}
  .actions {gap:4px 12px;margin-top:10px}
+}
+
+/* Keep the hero in the same typographic family as the editorial chapters. */
+.page {
+  --editorial:"Geist Serif",Georgia,serif;
+  --campaign-ink:rgb(var(--c-brand-warm-ivory));
+  --campaign-sea:rgb(var(--c-brand-bright-cyan));
+  --campaign-sky:rgb(var(--c-brand-electric-blue));
+  --campaign-night:rgb(var(--c-brand-midnight-navy));
+  --campaign-line:rgb(var(--c-brand-steel-blue)/.34);
+}
+.page:dir(ltr) .hero h1 {font-weight:480;line-height:1.09;letter-spacing:-.055em}
+.page:dir(ltr) .emphasis {font:italic 400 1.03em/1 var(--editorial);letter-spacing:-.045em}
+.page:dir(ltr) .hero h1>span {overflow:visible}
+.page .actions>a:first-child,.page header a[href="/login"] {background:rgb(var(--c-primary-soft-fg));color:rgb(var(--c-paper));box-shadow:none}
+:global(.dark) .page .actions>a:first-child,:global(.dark) .page header a[href="/login"] {background:var(--campaign-sea);color:var(--campaign-night)}
+.page :is(.actions,header) a[href="/login"]:hover {background:rgb(var(--c-ink));color:rgb(var(--c-paper))}
+.hero .actions>a+a {border-bottom-color:transparent}
+.hero .actions>a+a:hover {border-bottom-color:currentColor}
+.hero .actions span {margin-inline-start:var(--space-1)}
+@media(min-width:960px){
+  .hero h1+p {max-width:min(35vw,30rem);font-size:clamp(1.0625rem,1.35vw,1.35rem)}
+  .hero .actions {margin-top:var(--space-8)}
 }

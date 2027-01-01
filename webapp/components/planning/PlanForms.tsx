@@ -91,12 +91,14 @@ function DateField({
   name,
   value,
   required = false,
+  min,
   max,
 }: {
   label: string;
   name: string;
   value?: string | null;
   required?: boolean;
+  min?: string;
   max?: string;
 }) {
   return (
@@ -106,6 +108,7 @@ function DateField({
         name={name}
         defaultValue={value ?? ""}
         required={required}
+        min={min}
         max={max}
       />
     </Field>
@@ -149,6 +152,7 @@ export function RecordForm({
   item,
   l,
   busy,
+  submitDisabled = false,
   onSubmit,
   onCancel,
 }: {
@@ -157,6 +161,7 @@ export function RecordForm({
   item?: PlanRecord;
   l: Labels;
   busy: boolean;
+  submitDisabled?: boolean;
   onSubmit: (payload: Payload) => void;
   onCancel: () => void;
 }) {
@@ -166,6 +171,7 @@ export function RecordForm({
     values.map((value) => ({ value, label: l.label(value) }));
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy || submitDisabled) return;
     const form = Object.fromEntries(
       new FormData(event.currentTarget).entries(),
     ) as Record<string, string>;
@@ -359,7 +365,7 @@ export function RecordForm({
         )}
       </fieldset>
       <div className="plan-actions">
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || submitDisabled}>
           {l.label("save")}
         </Button>
         <Button
@@ -377,16 +383,20 @@ export function RecordForm({
 
 export function ActivityForm({
   mode,
+  item,
   data,
   l,
   busy,
+  submitDisabled = false,
   onSubmit,
   onCancel,
 }: {
   mode: "contribute" | "withdraw" | "payment";
+  item: PlanRecord;
   data: Snapshot;
   l: Labels;
   busy: boolean;
+  submitDisabled?: boolean;
   onSubmit: (payload: Payload) => void;
   onCancel: () => void;
 }) {
@@ -398,6 +408,7 @@ export function ActivityForm({
       className="plan-form"
       onSubmit={(event) => {
         event.preventDefault();
+        if (busy || submitDisabled) return;
         const form = Object.fromEntries(
           new FormData(event.currentTarget).entries(),
         ) as Record<string, string>;
@@ -415,6 +426,7 @@ export function ActivityForm({
               name="principal_amount"
               label={l.label("principalAmount")}
               step={step}
+              max={(item as Debt).balance}
               value="0"
             />
             <MoneyField
@@ -429,6 +441,7 @@ export function ActivityForm({
             name="amount"
             label={`${l.label("amount")} (${data.currency})`}
             step={step}
+            max={mode === "withdraw" ? (item as Goal).balance : undefined}
             positive
           />
         )}
@@ -437,12 +450,13 @@ export function ActivityForm({
           label={l.label("date")}
           value={data.as_of}
           required
+          min={item.start_date}
           max={data.as_of}
         />
         <TextField name="note" label={l.label("note")} maxLength={500} />
       </fieldset>
       <div className="plan-actions">
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || submitDisabled}>
           {l.label("save")}
         </Button>
         <Button

@@ -133,6 +133,15 @@ export function AccountControls({
       className={sidebar ? "rail-identity" : "topbar-tools advisor-tools"}
       data-compact={sidebar && compact}
       onKeyDown={(e) => {
+        if (menu && menu !== "search" && ["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
+          const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(".identity-panel :is(a,button:enabled)"));
+          if (!items.length) return;
+          e.preventDefault();
+          const i = items.indexOf(document.activeElement as HTMLElement);
+          const next = e.key === "Home" ? 0 : e.key === "End" ? items.length-1 :
+            (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+          items[next]?.focus();
+        }
         if (menu && e.key === "Escape") {
           e.preventDefault();
           close();
@@ -214,7 +223,7 @@ export function AccountControls({
         menu && (
           <div
             key={menu}
-            className="identity-panel"
+            className="identity-panel" data-menu={menu}
             role="dialog"
             aria-label={titles[menu]}
           >

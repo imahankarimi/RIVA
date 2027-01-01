@@ -1,11 +1,13 @@
-/**
- * RIVA Input - Re-export of official Glisse Input
- *
- * This file previously contained a legacy custom Input implementation.
- * It now re-exports the official Glisse Input wrapper to maintain
- * backward compatibility while using the official Glisse design system.
- *
- * All input usage across the webapp now uses the official Glisse components.
- */
+"use client";
+import { forwardRef } from "react";
+import { Input as GlisseInput, type InputProps } from "@/components/glisse";
+import { cn } from "@/lib/utils";
+import { ENTRY_CLASS } from "../../../design-system/primitives";
 
-export { Input, type InputProps } from "@/components/glisse";
+export type { InputProps };
+export const Input = forwardRef<HTMLInputElement, InputProps>(
+  ({ className, ...props }, ref) => (
+    <GlisseInput ref={ref} className={cn(ENTRY_CLASS, className)} {...props} />
+  )
+);
+Input.displayName = "Input";

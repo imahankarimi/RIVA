@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import {
-  ArrowUp,
+
   Plus,
   MessageSquare,
   Receipt,
@@ -21,8 +21,10 @@ import {
   type Update,
 } from "./demo";
 import { RivaAiIcon } from "../ui/RivaAiIcon";
+import { ConversationComposer } from "../chat/ConversationComposer";
 import { Plot } from "./Charts";
 import "./ask-business.css";
+import "../../../design-system/conversation.css";
 
 const prompts = [
   ["Profitability", "Why did our margin fall?", TrendingDown],
@@ -68,6 +70,7 @@ export function AskBusiness({
 }) {
   const [confirm, reset] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
   const [showHistory, show] = useState(false);
   const history = data.conversations ?? [];
   function changeChat(index = -1) {
@@ -96,17 +99,17 @@ export function AskBusiness({
     reset(false);
     input.current?.focus({ preventScroll: true });
     requestAnimationFrame(() =>
-      document
-        .querySelector(".ask-thread > :last-child")
+      threadRef.current
+        ?.querySelector(":scope > :last-child")
         ?.scrollIntoView({ block: "nearest" }),
     );
   };
   return (
-    <div className="ask-desk">
+    <div className="ask-desk riva-advisor-dialogue" aria-label="Ask RIVA sample workspace">
       <div className="ask-bar">
-        <RivaAiIcon size={24} />
-        <h1>Ask RIVA</h1>
-        <span>{data.profile.Business} · December 2026 · Simulated replies</span>
+        <span className="conversation-mark"><RivaAiIcon size={24} /></span>
+        <div><small>RIVA Advisor · Strategic intelligence</small><h1>Ask RIVA</h1></div>
+        <span className="ask-scope">{data.profile.Business} · December 2026 <b className="ask-demo-label">Sample workspace</b></span>
         <button
           className="history-toggle"
           aria-label="Conversation history"
@@ -179,35 +182,42 @@ export function AskBusiness({
           <div className="ask-scroll">
             {!data.chat.length && (
               <div className="ask-intro">
-                <RivaAiIcon size={36} />
-                <h2>What would you like to understand?</h2>
-                <p>
-                  Explore the demo findings, check the evidence and turn a
-                  recommendation into a plan.
-                </p>
+                <div className="conversation-signature">
+                  <span className="conversation-mark"><RivaAiIcon size={24} /></span>
+                  <small className="ask-kicker">{findings[context]?.[0] ?? "RIVA Advisor"}</small>
+                </div>
+                <h2>{findings[context]?.[1] ?? "Stay Ahead. RIVA Advises."}</h2>
+                <p>{findings[context]?.[2] ?? "Explore sample strategic findings, inspect their evidence and turn a recommendation into a demo plan."}</p>
+                {findings[context] && (
+                  <div className="ask-brief-actions">
+                    {["Why does this matter?", "What should I do next?"].map(q => (
+                      <button key={q} onClick={() => send(q)}>{q}</button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
-            <div className="ask-thread" role="log" aria-label="Conversation">
+            <div ref={threadRef} className="ask-thread" role="log" aria-label="Sample conversation">
               {data.chat.map(({ q, id }, i) => {
                 const next = /next|should|action/i.test(q);
                 const f = findings[id],
                   plan = data.plans.findIndex((x) => x.id === id);
                 return (
                   <div key={i}>
-                    <div className="ask-question">{q}</div>
+                    <div className="ask-question" dir="auto">{q}</div>
                     {!f ? (
-                      <div className="ask-response">
+                      <article className="ask-response conversation-answer">
                         <h3>No matching December finding</h3>
                         <p>
                           This demo answers questions about the eight sample
                           findings. Try a question below.
                         </p>
-                      </div>
+                      </article>
                     ) : (
-                      <div className="ask-response">
+                      <article className="ask-response conversation-answer">
                         <div className="flex items-center gap-2">
                           <RivaAiIcon size={20} />
-                          <small>RIVA Advisor · {f[0]}</small>
+                          <small>Advisor evidence · {f[0]} · Sample</small>
                         </div>
                         <h3>{next ? f[3] : f[1]}</h3>
                         <p>{next || /why|evidence/i.test(q) ? f[4] : f[2]}</p>
@@ -243,7 +253,7 @@ export function AskBusiness({
                             </button>
                           )}
                         </div>
-                      </div>
+                      </article>
                     )}
                   </div>
                 );
@@ -268,7 +278,7 @@ export function AskBusiness({
               <button onClick={() => setContext(-1)} aria-label="Clear topic">
                 About · {findings[context]?.[1]} <X size={15} />
               </button>
-              <div className="row">
+              {data.chat.length > 0 && <div className="row">
                 {["Why does this matter?", "What should I do next?"].map(
                   (q) => (
                     <button key={q} onClick={() => send(q)}>
@@ -276,42 +286,11 @@ export function AskBusiness({
                     </button>
                   ),
                 )}
-              </div>
+              </div>}
             </div>
           )}
-          <form
-            className="riva-field"
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(question);
-            }}
-          >
-            <textarea
-              ref={input}
-              rows={1}
-              value={question}
-              aria-label="Question about December findings"
-              placeholder="Ask about your December results…"
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={(e) => {
-                if (
-                  e.key === "Enter" &&
-                  !e.shiftKey &&
-                  !e.nativeEvent.isComposing
-                ) {
-                  e.preventDefault();
-                  send(question);
-                }
-              }}
-            />
-            <button
-              aria-label="Send"
-              className="primary"
-              disabled={!question.trim()}
-            >
-              <ArrowUp size={18} />
-            </button>
-          </form>
+          <ConversationComposer inputRef={input} value={question} onChange={setQuestion}
+            placeholder="Ask about sample December findings…" onSend={send} />
         </div>
       </div>
     </div>

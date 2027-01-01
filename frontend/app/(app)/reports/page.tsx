@@ -145,8 +145,9 @@ export default function AnalyticsPage() {
                   <RecurringDetector
                     recurring={recurring}
                     currency={business.currency}
+                    demo={usingDemoData}
                   />
-                  <AiInsights facts={analytics.insights} />
+                  <AiInsights facts={analytics.insights} demo={usingDemoData} />
                 </div>
               </div>
             )}

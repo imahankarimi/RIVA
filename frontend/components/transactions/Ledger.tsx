@@ -3,7 +3,7 @@ import {
   FinancialLoading,
   RefreshLine,
 } from "../../../design-system/FinancialLoading";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useChartColors } from "../reports/chartColors";
 import { LedgerFlow } from "./LedgerFlow";
 import {
@@ -47,45 +47,48 @@ export function Ledger({
     [period, range] = useState<DateRange>("all"),
     [order, sort] = useState("new"),
     [modal, show] = useState(false);
-  const source = transactions.filter(
-    (x) => all || (mode === "income" ? x.amount > 0 : x.amount < 0),
-  );
-  const categories = Array.from(new Set(source.map((x) => x.category)));
-  const terms = query.toLowerCase().trim().split(/\s+/);
-  const matches = source.filter(
-    (x) =>
-      withinDateRange(x.date, period) &&
-      terms.every((term) =>
-        [
-          x.description,
-          x.id,
-          translateCategory(x.category, t),
-          x.category,
-          x.amount,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(term),
-      ),
-  );
-  const breakdown = new Map<string, number>();
-  for (const tx of matches) {
-    breakdown.set(
-      tx.category,
-      (breakdown.get(tx.category) ?? 0) + Math.abs(tx.amount),
+  const { source, categories, rows, groups, volume, incoming, out } = useMemo(() => {
+    const source = transactions.filter(
+      (x) => all || (mode === "income" ? x.amount > 0 : x.amount < 0),
     );
-  }
-  const groups = Array.from(breakdown).sort((a, b) => b[1] - a[1]);
-  const volume = groups.reduce((sum, g) => sum + g[1], 0);
-  const rows = matches
-    .filter((x) => !category || category === x.category)
-    .sort((a, b) =>
-      order === "amount"
-        ? Math.abs(b.amount) - Math.abs(a.amount)
-        : (order === "new" ? -1 : 1) * a.date.localeCompare(b.date),
+    const categories = Array.from(new Set(source.map((x) => x.category)));
+    const terms = query.toLowerCase().trim().split(/\s+/);
+    const matches = source.filter(
+      (x) =>
+        withinDateRange(x.date, period) &&
+        terms.every((term) =>
+          [
+            x.description,
+            x.id,
+            translateCategory(x.category, t),
+            x.category,
+            x.amount,
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(term),
+        ),
     );
-  const incoming = rows.reduce((s, x) => s + Math.max(0, x.amount), 0),
-    out = rows.reduce((s, x) => s - Math.min(0, x.amount), 0);
+    const breakdown = new Map<string, number>();
+    for (const tx of matches) {
+      breakdown.set(
+        tx.category,
+        (breakdown.get(tx.category) ?? 0) + Math.abs(tx.amount),
+      );
+    }
+    const groups = Array.from(breakdown).sort((a, b) => b[1] - a[1]);
+    const volume = groups.reduce((sum, g) => sum + g[1], 0);
+    const rows = matches
+      .filter((x) => !category || category === x.category)
+      .sort((a, b) =>
+        order === "amount"
+          ? Math.abs(b.amount) - Math.abs(a.amount)
+          : (order === "new" ? -1 : 1) * a.date.localeCompare(b.date),
+      );
+    const incoming = rows.reduce((s, x) => s + Math.max(0, x.amount), 0),
+      out = rows.reduce((s, x) => s - Math.min(0, x.amount), 0);
+    return { source, categories, rows, groups, volume, incoming, out };
+  }, [transactions, all, mode, query, period, category, order, t]);
   const money = (n: number) => formatCurrency(n, business.currency, locale);
   const filtered = query || category || period !== "all";
   const accent = mode === "expenses" ? palette.expenses : palette.revenue;

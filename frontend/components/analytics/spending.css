@@ -190,10 +190,10 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: rgb(var(--c-sidebar-accent-foreground));
+  background: rgb(var(--c-fin-expense-fill));
 }
 .pace-pair > div + div i {
-  background: rgb(var(--c-ink-faint));
+  background: rgb(var(--c-fin-expense-depth));
 }
 .pace-chart {
   height: 151px;
@@ -290,10 +290,10 @@
   width: 15px;
   margin-inline-end: 5px;
   vertical-align: middle;
-  border-top: 2px solid rgb(var(--c-sidebar-accent-foreground));
+  border-top: 2px solid rgb(var(--c-fin-expense-fill));
 }
 .curve-key small:last-child:before {
-  border-top: 2px dashed rgb(var(--c-ink-faint));
+  border-top: 2px dashed rgb(var(--c-fin-expense-depth));
 }
 .pace .pace-chart {
   margin-top: 0;
@@ -303,8 +303,8 @@
   background:
     linear-gradient(
         90deg,
-        rgb(var(--c-sidebar-accent-foreground)),
-        rgb(var(--c-fin-revenue-fill))
+        rgb(var(--c-fin-expense-depth)),
+        rgb(var(--c-fin-expense-fill))
       )
       left center no-repeat,
     linear-gradient(rgb(var(--c-line)), rgb(var(--c-line))) left center

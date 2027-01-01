@@ -33,3 +33,10 @@ jobs:
 
       - name: Check relative documentation links
         run: python3 scripts/check-docs-links.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify design constitution token reference
+        run: node --test --test-name-pattern="executable token reference" design-system/quality.test.mjs

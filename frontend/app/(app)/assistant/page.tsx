@@ -8,11 +8,15 @@ import { useBusiness } from "@/app/providers";
 
 export default function AssistantPage() {
   const { business } = useBusiness();
+  return <AssistantWorkspace key={business.id} businessId={business.id} businessName={business.name} />;
+}
+
+function AssistantWorkspace({ businessId, businessName }: { businessId: string; businessName: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const history = useChatHistory(business.id);
+  const history = useChatHistory(businessId);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-paper">
+    <div className="flex min-h-0 flex-1 overflow-hidden bg-paper">
       {/* Conversation Sidebar - ChatGPT style */}
       <ConversationSidebar
         grouped={history.grouped}
@@ -29,8 +33,12 @@ export default function AssistantPage() {
       {/* Main Chat Area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         <AssistantChatView
-          key={`${business.id}-assistant`}
-          businessId={business.id}
+          businessId={businessId}
+          businessName={businessName}
+          scopeStatus={history.initialized ? "ready" : history.historyStatus}
+          retryScope={history.refresh}
+          historyOpen={sidebarOpen}
+          onToggleHistory={() => setSidebarOpen(v => !v)}
           initialMessages={history.activeMessages}
           conversationId={history.activeId}
           onConversationId={history.onConversationId}

@@ -16,6 +16,7 @@ recipient's inbox.
 import argparse
 import os
 import sys
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -24,6 +25,7 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv()
 
 from resend_service import get_resend_service, is_valid_recipient  # noqa: E402
+from email_templates import APP_URL, trusted_origin  # noqa: E402
 
 
 def main() -> int:
@@ -34,7 +36,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if not is_valid_recipient(args.to):
-        print(f"Invalid recipient address: {args.to}")
+        print("Invalid recipient address")
         return 2
 
     service = get_resend_service()
@@ -48,17 +50,23 @@ def main() -> int:
         )
         return 2
 
+    try:
+        app_url = trusted_origin(os.getenv("FRONTEND_BASE_URL", APP_URL))
+    except ValueError:
+        print("Invalid FRONTEND_BASE_URL for email links")
+        return 2
+
     variables = {
         "first_name": args.first_name,
         "user_name": args.first_name or "there",
         "business_name": args.business,
         "email": args.to,
-        "app_url": os.getenv("FRONTEND_BASE_URL", "https://app.theriva.ir").rstrip("/"),
+        "app_url": app_url,
         "site_url": "https://theriva.ir",
-        "year": 2026,
+        "year": datetime.now(timezone.utc).year,
     }
 
-    print(f"Sending Welcome template to {args.to} ...")
+    print("Sending the existing published Welcome template to the chosen test recipient ...")
     result = service.send_welcome(args.to, variables)
 
     if result.ok:

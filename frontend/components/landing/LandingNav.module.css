@@ -57,15 +57,7 @@
   background: currentColor;
 }
 
-.flag {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  font-size: 21px;
-  line-height: 1;
-}
-
+.code {font:500 .8125rem var(--landing-label)}
 .language, .options button {
   display: flex;
   align-items: center;
@@ -95,7 +87,9 @@
   position: absolute;
   z-index: 2;
   inset-inline-end: 0;
-  top: calc(100% + 24px);
+  top: calc(100% + var(--space-3));
+  max-height: calc(100dvh - 7rem);
+  overflow: auto;
   width: 148px;
   padding: 5px;
   border-radius: var(--r-lg);
@@ -104,8 +98,8 @@
 
 .options button {
   width: 100%;
-  height: 40px;
-  padding-inline: 12px;
+  min-height: var(--control-h-touch);
+  padding-inline: var(--space-3);
   border-radius: 11px;
 }
 
@@ -136,7 +130,7 @@
   }
   .language, .options button { height: 44px; }
   .bar button[aria-controls="landing-mobile-nav"] { width:44px; height:44px; }
-  .options { top: calc(100% + 20px); }
+  .options { top: calc(100% + var(--space-3)); }
 }
 
 @media (max-width: 639px) {
@@ -146,4 +140,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .header :is(a, button, svg), .header nav a::after { transition: none; }
+}
+
+.bar {border-radius:var(--r-xl);box-shadow:inset 0 1px rgb(var(--c-brand-soft-white)/.05)}
+.bar .links a {font-size:.9rem;letter-spacing:-.015em}
+.bar .indicator {background:rgb(var(--c-primary-soft-fg))}
+.bar .language,.bar [data-riva-web-entry] {background:transparent;border-color:transparent}
+.bar .language {width:auto;gap:var(--space-1);padding-inline:var(--space-2)}
+.bar a[href="/login"] {border-radius:var(--r-pill);min-height:var(--control-h-touch)}
+@media(min-width:1024px) and (max-width:1230px){
+ .bar .links a {padding-inline:var(--space-2);font-size:.8125rem}
+ .bar [data-riva-web-entry] {padding-inline:var(--space-1)}
 }

@@ -123,8 +123,8 @@ export default function ReportsPage() {
 
               {/* Row 3 — Recurring + AI Insights */}
               <div className="workspace-pair grid gap-4 sm:grid-cols-2">
-                <RecurringDetector recurring={recurring} currency={business.currency} />
-                <AiInsights facts={analytics.insights} />
+                <RecurringDetector recurring={recurring} currency={business.currency} demo={usingDemoData} />
+                <AiInsights facts={analytics.insights} demo={usingDemoData} />
               </div>
           </div>
         </div>

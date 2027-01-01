@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useBusiness, useAuth } from "@/app/providers";
 import { apiRequest, ApiError } from "@/lib/api/client";
 import { useI18n } from "@/lib/i18n";
@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { ErrorState, LoadingState } from "@/components/ui/StateViews";
 import { useToast } from "@/components/ui/Toast";
-import { BudgetsView } from "./BudgetsView";
+import { RefreshCw } from "lucide-react";
+import { BudgetPeriod, BudgetsView } from "./BudgetsView";
 import { GoalsView } from "./GoalsView";
 import { DebtsView } from "./DebtsView";
 import { ActivityForm, RecordForm, type Payload } from "./PlanForms";
@@ -46,21 +47,29 @@ function Workspace({ kind }: { kind: Kind }) {
   const { t } = useI18n();
   const { toast } = useToast();
   const [period, setPeriod] = useState<Period>();
-  const { data, error, reload, base } = usePlanning(business.id, kind, period);
+  const { data, error, refreshing, reload, base } = usePlanning(business.id, kind, period);
   const l = usePlanLabels(data?.currency ?? business.currency);
   const [editor, setEditor] = useState<Editor>();
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; };
+  }, []);
   const [saveError, setSaveError] = useState("");
+  const [conflict, setConflict] = useState(false);
   const open = (value: Editor) => {
+    if (!data?.can_write || error || refreshing) return;
     setSaveError("");
+    setConflict(false);
     setEditor(value);
   };
   const close = () => {
     if (!lock.current) setEditor(undefined);
   };
   const save = async (payload?: Payload) => {
-    if (!editor || lock.current) return;
+    if (!editor || lock.current || !data?.can_write || error || refreshing || conflict) return;
     lock.current = true;
     setBusy(true);
     setSaveError("");
@@ -83,26 +92,26 @@ function Workspace({ kind }: { kind: Kind }) {
         });
       else
         await apiRequest(`${path}/events`, { method: "POST", body: payload });
+      if (!alive.current) return;
       setEditor(undefined);
-      if (
-        kind === "budgets" &&
-        (editor.mode === "create" || editor.mode === "edit") &&
-        payload
-      )
-        setPeriod({
-          start_date: String(payload.start_date),
-          end_date: String(payload.end_date),
-        });
-      await reload();
-      toast(l.label("saved"), { variant: "success" });
+      const nextPeriod = kind === "budgets" && (editor.mode === "create" || editor.mode === "edit") && payload
+        ? { start_date: String(payload.start_date), end_date: String(payload.end_date) } : undefined;
+      const current = kind === "budgets" ? data as BudgetSnapshot : undefined;
+      if (nextPeriod && (nextPeriod.start_date !== current?.start_date || nextPeriod.end_date !== current?.end_date)) {
+        // Changing period triggers exactly one read for the newly saved record's period.
+        setPeriod(nextPeriod);
+      } else {
+        await reload();
+      }
+      if (alive.current) toast(l.label("saved"), { variant: "success" });
     } catch (err) {
-      setSaveError(
-        l.label(
-          err instanceof ApiError && err.status === 409
-            ? "conflict"
-            : "requestError",
-        ),
-      );
+      if (!alive.current) return;
+      const recordChanged = err instanceof ApiError && err.status === 409 &&
+        (err.message.includes("Record changed") || err.message.includes("Activity identifier"));
+      const overlap = err instanceof ApiError && err.status === 409 && err.message.includes("allocation already covers");
+      const accessChanged = err instanceof ApiError && [401, 403, 404].includes(err.status);
+      setConflict(recordChanged || accessChanged);
+      setSaveError(l.label(recordChanged ? "conflict" : overlap ? "budgetOverlap" : "requestError"));
       if (
         err instanceof ApiError &&
         typeof err.message === "string" &&
@@ -120,52 +129,74 @@ function Workspace({ kind }: { kind: Kind }) {
       }
     } finally {
       lock.current = false;
-      setBusy(false);
+      if (alive.current) setBusy(false);
     }
   };
+  const visibleData = data && (error || refreshing) ? { ...data, can_write: false } : data;
   const actions = {
     onCreate: () => open({ mode: "create" }),
     onEdit: (item: PlanRecord) => open({ mode: "edit", item }),
     onDelete: (item: PlanRecord) => open({ mode: "delete", item }),
   };
+  const isBudget = kind === "budgets";
+  const compactHeader = isBudget || kind === "goals";
+  const refreshLabel = l.label(refreshing && data ? "refreshing" : "retry");
   const dialogTitle = editor
     ? l.label(editor.mode === "create" ? createLabel[kind] : editor.mode)
     : "";
   return (
     <main className="plan-page">
-      <header className="plan-title">
+      <header className={isBudget ? "plan-title budget-title" : kind === "goals" ? "plan-title goals-title" : "plan-title"}>
         <div>
           <h1>{t(`nav.${kind}`)}</h1>
-          <p>{l.label(`${kind}Desc`)}</p>
+          {!compactHeader && <p>{l.label(`${kind}Desc`)}</p>}
         </div>
-        <Button variant="outline" size="sm" onClick={() => void reload()}>
-          {l.label("retry")}
+        {isBudget && (
+          <BudgetPeriod
+            data={visibleData as BudgetSnapshot | undefined}
+            period={period}
+            labels={l}
+            onPeriod={setPeriod}
+          />
+        )}
+        <Button
+          variant="outline"
+          size={compactHeader ? "icon" : "sm"}
+          disabled={refreshing || busy}
+          onClick={() => void reload()}
+          aria-label={compactHeader ? refreshLabel : undefined}
+          title={compactHeader ? refreshLabel : undefined}
+        >
+          {compactHeader ? <RefreshCw size={17} aria-hidden /> : refreshLabel}
         </Button>
       </header>
-      {error ? (
+      {error && !data ? (
         <ErrorState
           title={l.label("error")}
           retryLabel={l.label("retry")}
           onRetry={() => void reload()}
         />
-      ) : !data ? (
+      ) : !visibleData ? (
         <LoadingState label={l.label("loading")} />
       ) : (
         <>
-          {!data.can_write && (
+          {error ? (
+            <p role="alert" className="plan-alert">{l.label("staleSnapshot")}</p>
+          ) : refreshing ? (
+            <p role="status" className="plan-caption">{l.label("refreshing")}</p>
+          ) : !visibleData.can_write ? (
             <p className="plan-caption">{l.label("readOnly")}</p>
-          )}
+          ) : null}
           {kind === "budgets" && (
             <BudgetsView
-              data={data as BudgetSnapshot}
+              data={visibleData as BudgetSnapshot}
               labels={l}
-              onPeriod={setPeriod}
               {...actions}
             />
           )}
           {kind === "goals" && (
             <GoalsView
-              data={data as GoalSnapshot}
+              data={visibleData as GoalSnapshot}
               labels={l}
               {...actions}
               onActivity={(item, mode) => open({ mode, item })}
@@ -176,7 +207,7 @@ function Workspace({ kind }: { kind: Kind }) {
           )}
           {kind === "debts" && (
             <DebtsView
-              data={data as DebtSnapshot}
+              data={visibleData as DebtSnapshot}
               labels={l}
               {...actions}
               onPayment={(item) => open({ mode: "payment", item })}
@@ -193,6 +224,11 @@ function Workspace({ kind }: { kind: Kind }) {
                     {saveError}
                   </p>
                 )}
+                {conflict && (
+                  <Button variant="outline" disabled={busy} onClick={() => { setEditor(undefined); setConflict(false); void reload(); }}>
+                    {l.label("refreshReview")}
+                  </Button>
+                )}
                 {editor.mode === "delete" || editor.mode === "deleteEvent" ? (
                   <>
                     <p className="plan-caption">
@@ -205,7 +241,7 @@ function Workspace({ kind }: { kind: Kind }) {
                     <div className="plan-actions">
                       <Button
                         variant="danger"
-                        disabled={busy}
+                        disabled={busy || conflict || !visibleData.can_write || refreshing || !!error}
                         onClick={() => void save()}
                       >
                         {dialogTitle}
@@ -218,19 +254,22 @@ function Workspace({ kind }: { kind: Kind }) {
                 ) : editor.mode === "create" || editor.mode === "edit" ? (
                   <RecordForm
                     kind={kind}
-                    data={data}
+                    data={visibleData}
                     l={l}
                     item={editor.mode === "edit" ? editor.item : undefined}
                     busy={busy}
+                    submitDisabled={conflict || !visibleData.can_write || refreshing || !!error}
                     onSubmit={(payload) => void save(payload)}
                     onCancel={close}
                   />
                 ) : (
                   <ActivityForm
                     mode={editor.mode}
-                    data={data}
+                    item={editor.item}
+                    data={visibleData}
                     l={l}
                     busy={busy}
+                    submitDisabled={conflict || !visibleData.can_write || refreshing || !!error}
                     onSubmit={(payload) => void save(payload)}
                     onCancel={close}
                   />

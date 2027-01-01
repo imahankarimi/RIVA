@@ -1,7 +1,8 @@
 "use client";
 
 import { PendingSignal } from "../../../design-system/FinancialLoading";
-import { AnimatePresence, motion } from "framer-motion";
+import { DURATION, motionDuration } from "@/lib/motion/tokens";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MessageSquare, Plus, Trash2, Menu, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ export function ConversationSidebar({
   onToggle: () => void;
 }) {
   const { t, dir } = useI18n();
+  const reduced = useReducedMotion();
 
   const sections: Array<[keyof Groups, string]> = [
     ["today", t("assistant.historyToday")],
@@ -56,11 +58,13 @@ export function ConversationSidebar({
       {/* Mobile backdrop */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
+          <motion.button
+            type="button"
+            aria-label={t("common.close")}
+            initial={reduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: motionDuration(DURATION.base, reduced) }}
             onClick={onToggle}
             className="fixed inset-0 z-40 bg-ink/20 backdrop-blur-sm md:hidden"
           />
@@ -80,8 +84,8 @@ export function ConversationSidebar({
           {/* New Chat Button */}
           <div className="shrink-0 border-b border-line p-3">
           <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={reduced ? undefined : { scale: 1.02 }}
+            whileTap={reduced ? undefined : { scale: 0.98 }}
             onClick={() => {
               onNew();
               if (window.innerWidth < 768) onToggle();
@@ -120,11 +124,11 @@ export function ConversationSidebar({
                       {grouped[key].map((conv) => (
                         <motion.li
                           key={conv.id}
-                          layout
-                          initial={{ opacity: 0, y: -4 }}
+                          layout={!reduced}
+                          initial={reduced ? false : { opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, scale: 0.95 }}
-                          transition={{ duration: 0.15 }}
+                          transition={{ duration: motionDuration(DURATION.fast, reduced) }}
                           className="group relative"
                         >
                           <button
@@ -132,6 +136,7 @@ export function ConversationSidebar({
                               onSelect(conv.id);
                               if (window.innerWidth < 768) onToggle();
                             }}
+                            aria-current={conv.id === activeId ? "true" : undefined}
                             className={cn(
                               "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 pe-9 text-start text-[13px] transition-colors",
                               conv.id === activeId
@@ -151,10 +156,10 @@ export function ConversationSidebar({
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              onRemove(conv.id);
+                              if (window.confirm(t("assistant.deleteHistoryConfirm"))) onRemove(conv.id);
                             }}
                             aria-label={t("assistant.historyDelete")}
-                            className="absolute end-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-ink-faint opacity-0 transition-opacity hover:bg-rose-100 hover:text-rose-700 focus-visible:opacity-100 group-hover:opacity-100"
+                            className="absolute end-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-ink-faint opacity-100 transition-opacity md:opacity-0 hover:bg-rose-100 hover:text-rose-700 focus-visible:opacity-100 group-hover:opacity-100"
                           >
                             <Trash2 size={12} />
                           </button>

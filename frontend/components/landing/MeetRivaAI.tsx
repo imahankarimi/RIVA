@@ -1,98 +1,185 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowUp, Landmark, MessageSquare, Pause, Play, RotateCcw } from "lucide-react";
 import gsap from "gsap";
-import { Pause, Play } from "lucide-react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { DURATION, STAGGER_SECONDS } from "@/lib/motion/tokens";
+import { ChatMessage } from "@/components/chat/ChatMessage";
 import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import { useI18n } from "@/lib/i18n";
+import { useStoryMotion } from "./useStoryMotion";
+import { months } from "./picture";
+import "../../../design-system/conversation.css";
 import s from "./MeetRivaAI.module.css";
 
+// Independent sample for the cost question, in whole USD.
 const revenue = [100000, 104800] as const;
 const expenses = [80000, 87200] as const;
-const profit = [revenue[0] - expenses[0], revenue[1] - expenses[1]] as const;
-const dollars = new Intl.NumberFormat("en-US", {
-  style: "currency", currency: "USD", maximumFractionDigits: 0,
-});
+const previous = revenue[0] - expenses[0];
+const current = revenue[1] - expenses[1];
 
-export function MeetRivaAI() {
-  const { dir } = useI18n();
-  const fa = dir === "rtl";
-  const l = (en: string, ir: string) => fa ? ir : en;
+type Props = { month: number; costs: boolean; onChange: (costs: boolean) => void };
+
+export function MeetRivaAI({ month, costs, onChange }: Props) {
+  const { dir, t } = useI18n();
+  const motion = useStoryMotion();
   const root = useRef<HTMLElement>(null);
   const loop = useRef<gsap.core.Timeline | null>(null);
-  const [paused, setPaused] = useState(false);
+  const [playback, setPlayback] = useState<"play" | "pause" | "replay">("pause");
+  const m = months[month]!;
+  const fa = dir === "rtl";
+  const monthName = fa ? m.fa : m.name;
+  const usd = (n: number) => (n < 0 ? "−" : "") + "$" + Math.abs(n).toLocaleString(fa ? "fa-IR" : "en-US");
+  const gap = usd(Math.abs(m.gap));
+  const questions = [t("landingStory.cashQuestion", { month: monthName }), t("landingStory.costQuestion")];
+  const question = questions[Number(costs)]!;
+  const next = questions[Number(!costs)]!;
+  const answer = costs ? t("landingStory.profitFell") :
+    t(m.cash < 0 ? "landingStory.cashFell" : m.gap > 0 ? "landingStory.cashBelow" : "landingStory.cashAbove",
+      { gap, fall: usd(-m.cash) });
+  const reason = costs ? t("landingStory.profitReason", {
+    expense: usd(expenses[1] - expenses[0]), gain: usd(revenue[1] - revenue[0]), loss: usd(previous - current),
+  }) : t(m.gap > 0 ? "landingStory.cashLower" : "landingStory.cashHigher", { gap });
+  const rows = costs ? [
+    [t("assistantDemo.metric"), t("landingStory.previous"), t("landingStory.current")],
+    [t("landing.Revenue"), ...revenue.map(usd)],
+    [t("landing.Expenses"), ...expenses.map(usd)],
+    [t("story.profit"), usd(previous), usd(current)],
+  ] : [
+    [t("assistantDemo.metric"), t("assistantDemo.amount")],
+    [t("landingStory.sales"), usd(m.sales)],
+    [t("landingStory.collected"), usd(m.collected)],
+    [t("landing.Expenses"), usd(m.expenses)],
+    [t("story.profit"), usd(m.profit)],
+    [t("landingStory.cash"), usd(m.cash)],
+  ];
+  const table = [rows[0]!, rows[0]!.map(() => "---"), ...rows.slice(1)]
+    .map(row => row.join(" | ")).join("\n");
+  const reply = `**${answer}**\n${table}\n${reason}`;
 
   useEffect(() => {
+    if (!motion) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const section = root.current!;
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const timeline = gsap.timeline({ repeat: -1, defaults: { ease: "power2.out" } });
-      loop.current = timeline;
-      timeline
-        .from("[data-question]", { opacity: 0, y: 9, duration: .55 })
-        .from("[data-response]", { opacity: 0, y: 6, duration: .4 }, .75)
-        .fromTo("[data-analysis]", { opacity: 0 }, { opacity: 1, duration: .25 }, .95)
-        .to("[data-analysis]", { opacity: 0, duration: .25 }, 2)
-        .from("[data-metric]", { opacity: 0, y: 5, stagger: .45, duration: .5 }, 2.2)
-        .from("[data-bar]", { scaleX: 0, stagger: .45, duration: .7 }, 2.75)
-        .from("[data-answer]", { opacity: 0, y: 6, stagger: .65, duration: .6 }, 4.5)
-        .to("[data-response]", { opacity: 0, duration: .65 }, 14)
-        .to("[data-question]", { opacity: 0, duration: .55 }, 14.2);
-      setPaused(false);
-      return () => { loop.current = null; };
-    }, root);
+    media.add({ wide: "(min-width: 901px)", narrow: "(max-width: 900px)" }, context => {
+      const wide = context.conditions!.wide;
+      gsap.timeline({
+        scrollTrigger: { trigger: section, start: "top 92%", end: "top 12%", scrub: true },
+      })
+        .from(section.querySelector("h2"), { y: 36, scale: .92, ease: "power2.out" })
+        .from(section.querySelector("[data-workspace]"), {
+          y: wide ? 90 : 28, scale: wide ? .85 : .97, rotateX: wide ? 12 : 0,
+          transformOrigin: "50% 0%", ease: "power2.out",
+        }, "<25%");
+    });
     return () => media.revert();
-  }, []);
+  }, [motion]);
 
-  const metrics = [
-    [l("Revenue", "درآمد"), revenue],
-    [l("Operating expenses", "هزینه‌های عملیاتی"), expenses],
-    [l("Profit", "سود"), profit],
-  ] as const;
+  useEffect(() => {
+    if (!motion) return;
+    const section = root.current!;
+    const workspace = section.querySelector<HTMLElement>("[data-workspace]")!;
+    const draft = section.querySelector<HTMLElement>("[data-draft]")!;
+    const letters = Array.from(question);
+    const thread = workspace.querySelector<HTMLElement>("#sample-reply")!;
+    setPlayback("pause");
+    const context = gsap.context(() => {
+      const timeline = gsap.timeline({ paused: true, onComplete: () => setPlayback("replay") });
+      loop.current = timeline;
+      const cursor = { count: 0 };
+      const details = ".conversation-prose:first-child, tr, .conversation-prose:last-child";
+      timeline.set("[data-launch], [data-draft]", { autoAlpha: 1 })
+        .set("[data-next]", { opacity: 0 })
+        .set("[data-composer]", { y: () => -thread.offsetHeight * .48 })
+        .set("[data-user]", { opacity: 0, y: 24 })
+        .set(".conversation-byline", { opacity: 0, y: 8 })
+        .set(".conversation-table", { autoAlpha: 0 })
+        .set(details, { opacity: 0, y: 10 })
+        .to(cursor, {
+          count: letters.length, duration: DURATION.reveal + DURATION.slow, ease: "none", snap: "count",
+          onUpdate: () => { draft.textContent = letters.slice(0, cursor.count).join(""); },
+        })
+        .to("[data-send]", { scale: .82, repeat: 1, yoyo: true, duration: DURATION.fast })
+        .to("[data-launch], [data-draft]", { autoAlpha: 0, duration: DURATION.fast }, "<")
+        .to("[data-composer]", { y: 0, ease: "power3.inOut", duration: DURATION.slow }, "<")
+        .to("[data-skip]", { autoAlpha: 1, duration: DURATION.base }, "<50%")
+        .to("[data-user]", { opacity: 1, y: 0, duration: DURATION.moderate }, "<")
+        .to(".conversation-byline", { opacity: 1, y: 0, duration: DURATION.base })
+        .to(".conversation-table", { autoAlpha: 1, duration: DURATION.base }, "<")
+        .to(details, {
+          opacity: 1, y: 0, stagger: STAGGER_SECONDS * 2, duration: DURATION.entrance, ease: "power2.out",
+        }, "<")
+        .to("[data-skip]", { autoAlpha: 0, duration: DURATION.fast })
+        .to("[data-next]", { opacity: 1, duration: DURATION.fast });
+      timeline.progress(0);
+    }, workspace);
+    const observer = new IntersectionObserver(([entry]) => {
+      const visible = !!entry?.isIntersecting;
+      if (!visible) loop.current?.pause();
+      else if (!workspace.hasAttribute("data-paused") &&
+        (entry.intersectionRatio >= .45 || entry.intersectionRect.height >= window.innerHeight * .6)) {
+        loop.current?.play();
+      }
+    }, { threshold: [0, .2, .3, .45] });
+    observer.observe(workspace);
+    return () => {
+      observer.disconnect();
+      context.revert();
+      loop.current = null;
+      draft.textContent = "";
+    };
+  }, [motion, question, reply]);
 
-  return <section ref={root} id="connected" className={s.section} aria-labelledby="ask-title">
-    <div className={s.layout}>
-      <div className={s.copy}>
-        <div className={s.label}><RivaAiIcon size={28}/> RIVA AI</div>
-        <h2 id="ask-title">{l("Just Ask.", "فقط بپرسید.")}{" "}
-          <span>{l("RIVA Understands.", "ریوا می‌فهمد.")}</span>
-        </h2>
-        <p>{l("Ask questions about your business in plain language. RIVA AI turns complex financial data into clear answers and meaningful insights.",
-          "درباره کسب‌وکارتان به زبان ساده بپرسید. هوش مصنوعی ریوا داده‌های پیچیده مالی را به پاسخ‌های روشن و بینش‌های معنادار تبدیل می‌کند.")}</p>
-      </div>
-      <div className={s.demo}>
-        <div className={s.controls}>
-          {l("Demo · Sample data", "نمایش با داده‌های نمونه")}
-          <button type="button" aria-label={paused ? l("Resume demo", "ادامه نمایش") : l("Pause demo", "توقف نمایش")}
-            onClick={() => {
-              loop.current?.paused(!paused);
-              setPaused(!paused);
-            }}>
-            {paused ? <Play size={15}/> : <Pause size={15}/>}
-          </button>
-        </div>
-        <p data-question="" className={s.question}>{l("Why did my profit drop this month?", "چرا سودم این ماه کم شد؟")}</p>
-        <div data-response="">
-          <div className={s.identity}><RivaAiIcon size={24}/> RIVA AI
-            <small data-analysis="" aria-hidden>{l("Comparing months…", "مقایسه دو ماه…")}</small>
+  const presenting = motion && playback !== "replay";
+
+  function control() {
+    if (playback === "replay") loop.current?.restart();
+    else loop.current?.paused(playback === "pause");
+    setPlayback(playback === "pause" ? "play" : "pause");
+  }
+
+  return <section id="connected" className={s.section} ref={root} aria-labelledby="ask-title">
+    <div className={s.intro}>
+      <h2 id="ask-title">{t("landingStory.ask")} <em>{t("landingStory.understands")}</em></h2>
+      <p>{t("landingStory.askCopy")}</p>
+    </div>
+    <div className={s.scene}>
+      <div className={s.workspace} data-workspace="" data-paused={playback === "play" || undefined}>
+        <div className={s.rail}>
+          <div className={s.brand}><span className="conversation-mark"><RivaAiIcon size={24}/></span>
+            <div><small>{t("assistant.workspaceLabel")}</small><strong>{t("assistant.title")}</strong></div>
           </div>
-          <div data-metric="" className={s.caption}>{l("Last month → This month", "ماه قبل ← این ماه")}</div>
-          <dl className={s.evidence}>
-            {metrics.map(([label, [before, now]]) => {
-              const delta = now - before;
-              const percent = Math.round(delta / before * 1000) / 10;
-              return <div data-metric="" key={label}>
-                <dt>{label}</dt>
-                <dd dir="ltr">
-                  <span className="sr-only">{l("Previous month", "ماه قبل")}</span>
-                  {dollars.format(before)} → <span className="sr-only">{l("This month", "این ماه")}</span>{dollars.format(now)}
-                </dd>
-                <dd dir="ltr">{percent > 0 ? "+" : "−"}{Math.abs(percent)}%</dd>
-                <dd aria-hidden className={s.track}><i data-bar="" style={{width: Math.abs(percent) / 12 * 100 + "%"}}/></dd>
-              </div>;
-            })}
-          </dl>
-          <p className={s.answer}>
-            <strong data-answer="">{l("Profit fell 12%, from $20,000 to $17,600.", "سود با افت ۱۲٪ از ۲۰٬۰۰۰ به ۱۷٬۶۰۰ دلار رسید.")}</strong>{" "}
-            <span data-answer="">{l("Operating expenses rose by $7,200 while revenue grew by just $4,800. That gap reduced profit by $2,400.", "هزینه‌های عملیاتی ۷٬۲۰۰ دلار بیشتر شد، اما درآمد فقط ۴٬۸۰۰ دلار رشد کرد. این اختلاف سود را ۲٬۴۰۰ دلار کاهش داد.")}</span>
-          </p>
+          <div className={s.history} role="group" aria-label={t("assistantDemo.conversations")}>
+            <small>{t("assistantDemo.conversations")}</small>
+            {questions.map((text, i) => <button key={i} type="button" aria-controls="sample-reply"
+              aria-pressed={i === Number(costs)} onClick={() => onChange(Boolean(i))}>
+              <MessageSquare size={17} aria-hidden/>{text}
+            </button>)}
+          </div>
+        </div>
+        <div className={s.chat}>
+          <div className={s.bar}>
+            <Landmark size={17} aria-hidden/>
+            <span>{t("paymentStory.example")} · {costs ? t("story.profit") : monthName} · USD</span>
+            {motion && <button type="button" aria-label={t("landingStory." + playback)} onClick={control}>
+              {playback === "replay" ? <RotateCcw size={17}/> : playback === "play" ? <Play size={17}/> : <Pause size={17}/>}
+            </button>}
+          </div>
+          <div className={s.thread} id="sample-reply" aria-live="polite" aria-atomic="true">
+            <div data-user=""><ChatMessage message={{ id:"question", role:"user", kind:"text", text:question }}/></div>
+            <ChatMessage message={{ id:"answer", role:"assistant", kind:"text", text:reply }}/>
+            <div data-launch="" aria-hidden className={s.launch}>
+              <RivaAiIcon size={56}/><strong>{t("assistant.title")}</strong>
+            </div>
+          </div>
+          <button type="button" data-composer="" className={s.composer} aria-controls="sample-reply"
+            aria-label={presenting ? t("assistantDemo.show") : `${t("assistant.send")} · ${next}`}
+            onClick={() => presenting ? loop.current?.progress(1) : onChange(!costs)}>
+            <span data-next="">{next}</span>
+            <span data-draft="" aria-hidden/>
+            <span data-skip="" aria-hidden>{t("assistantDemo.show")}</span>
+            <span data-send=""><ArrowUp size={21} aria-hidden/></span>
+          </button>
         </div>
       </div>
     </div>

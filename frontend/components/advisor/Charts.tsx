@@ -1,4 +1,5 @@
 import "./outlook.css";
+import { CHART_COLORS } from "../reports/chartColors";
 import { useWorkspace } from "./workspace";
 import { memo, useId, useRef, useLayoutEffect, useState } from "react";
 import { Reading } from "./Motion";
@@ -81,6 +82,7 @@ export function Spark({ k, end }: { k: number; end: number }) {
     (i * 110) / (vals.length - 1),
     34 - ((v - min) * 30) / (range || 1),
   ]);
+  const depth = k === 0 ? CHART_COLORS.revenueDepth : k === 1 ? CHART_COLORS.expensesDepth : "currentColor";
   const path = points
     .map(([x = 0, y], i) => (i ? `L${x} ${y}` : `M0 ${y}`))
     .join(" ");
@@ -97,7 +99,7 @@ export function Spark({ k, end }: { k: number; end: number }) {
       <defs>
         <linearGradient id={id} x2="0" y2="1">
           <stop stopColor="currentColor" stopOpacity=".25" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+          <stop offset="1" stopColor={depth} stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={path + "V42H0Z"} fill={`url(#${id})`} />
@@ -141,6 +143,9 @@ export function Plot({
     disclosure.addEventListener("toggle", open);
     return () => disclosure.removeEventListener("toggle", open);
   }, []);
+  const actualColor = k === 0 ? CHART_COLORS.revenue : k === 1 ? CHART_COLORS.expenses : compare ? "var(--accent)" : "#508cff";
+  const projectionColor = k === 0 ? CHART_COLORS.revenue : k === 1 ? CHART_COLORS.expenses : compare ? "var(--green)" : "#10bba7";
+  const comparisonColor = k === 0 ? CHART_COLORS.revenueDepth : k === 1 ? CHART_COLORS.expensesDepth : compare ? "var(--outlook-alt)" : "#eb9846";
   const rows = history
     .slice(future.length ? 7 : 0, end + 1)
     .map((h) => ({ name: h.name, Actual: h.values[k] }));
@@ -246,9 +251,13 @@ export function Plot({
                       ) : null
                   : undefined
               }
+              isAnimationActive={false}
+              wrapperStyle={{maxWidth:"min(15rem, 64vw)", pointerEvents:"none"}}
               contentStyle={{
                 background: "var(--panel)",
-                borderRadius: 12,
+                maxWidth:"100%", whiteSpace:"normal", overflowWrap:"anywhere",
+                boxShadow:"var(--shadow-raised)",
+                borderRadius: "var(--r-md)",
                 borderColor: "var(--line)",
               }}
               formatter={(v) =>
@@ -275,9 +284,7 @@ export function Plot({
                 dataKey={key}
                 name={compare ? ["Actual", ...compare][i] : key}
                 stroke={
-                  compare
-                    ? ["var(--accent)", "var(--green)", "var(--outlook-alt)"][i]
-                    : ["#508cff", "#10bba7", "#eb9846"][i]
+                  [actualColor, projectionColor, comparisonColor][i]
                 }
                 strokeWidth={3}
                 strokeDasharray={i === 2 ? "5 5" : i ? "10 3" : undefined}
@@ -402,7 +409,7 @@ export function Forecast({ d, update }: { d: Demo; update: Update }) {
                         )
                         .join(" ")}
                       fill="none"
-                      stroke={j ? "var(--outlook-alt)" : "var(--green)"}
+                      stroke={i === 0 ? (j ? CHART_COLORS.revenueDepth : CHART_COLORS.revenue) : i === 1 ? (j ? CHART_COLORS.expensesDepth : CHART_COLORS.expenses) : j ? "var(--outlook-alt)" : "var(--green)"}
                       strokeDasharray={j ? "4 4" : undefined}
                       strokeWidth={j ? 1.6 : 2.2}
                       vectorEffect="non-scaling-stroke"
@@ -533,7 +540,7 @@ export function Forecast({ d, update }: { d: Demo; update: Update }) {
                   style={{
                     backgroundSize: "50% 4px, 1px 12px, 100% 4px",
                     backgroundPosition: value < 0 ? "left, center, center" : "right, center, center",
-                    backgroundImage: `linear-gradient(to ${value < 0 ? "left" : "right"}, var(--accent) ${Math.abs(value) / 15 * 100}%, transparent 0), linear-gradient(var(--muted),var(--muted)), linear-gradient(var(--line),var(--line))`,
+                    backgroundImage: `linear-gradient(to ${value < 0 ? "left" : "right"}, ${key === "sales" ? CHART_COLORS.revenue : CHART_COLORS.expenses} ${Math.abs(value) / 15 * 100}%, transparent 0), linear-gradient(var(--muted),var(--muted)), linear-gradient(var(--line),var(--line))`,
                   }}
                   type="range"
                   min="-15"

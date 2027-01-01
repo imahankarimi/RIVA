@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ChevronDown,
-  X,
   ChevronLeft,
   ChevronRight,
   CalendarDays,
@@ -11,7 +10,8 @@ import {
   TrendingUp,
   Home,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Modal } from "@/components/ui/Modal";
+import { motion, useReducedMotion } from "framer-motion";
 import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
@@ -60,7 +60,7 @@ export function CalendarDemo() {
   const { locale, t } = useI18n();
   const reduced = useReducedMotion();
   const transition = { duration: reduced ? 0 : DURATION.moderate, ease: EASE_OUT };
-  const dialog = useRef<HTMLDialogElement>(null);
+
   const [pickerYear, setPickerYear] = useState<number | null>(null);
   const [direction, setDirection] = useState(1);
   const today = new Date();
@@ -97,7 +97,7 @@ export function CalendarDemo() {
 
   function openPicker() {
     setPickerYear(year);
-    dialog.current?.showModal();
+
   }
 
   function chooseMonth(index: number) {
@@ -210,25 +210,9 @@ export function CalendarDemo() {
           ))}
         </ul>
       </Card>
-      <dialog ref={dialog} aria-label={t("calendar.chooseMonth")}
-        onCancel={event => { event.preventDefault(); setPickerYear(null); }}
-        onClick={event => { if (event.target === event.currentTarget) setPickerYear(null); }}
-        className="m-auto w-[min(22rem,calc(100%-2rem))] bg-transparent p-0 text-ink backdrop:bg-transparent">
-        <AnimatePresence onExitComplete={() => dialog.current?.close()}>
-          {pickerYear !== null && (
-            <motion.div key="picker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              transition={{ duration: reduced ? 0 : DURATION.base }}>
-              <div aria-hidden className="fixed inset-0 bg-paper/70" onClick={() => setPickerYear(null)} />
-              <motion.div className="relative rounded-2xl bg-surface p-4 shadow-raised ring-1 ring-inset ring-line"
-                initial={{ y: 8, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: 6, scale: 0.98 }}
-                transition={transition}>
-                <div className="flex items-center justify-between gap-2 ps-2">
-                  <h3 className="text-sm font-semibold">{t("calendar.chooseMonth")}</h3>
-                  <button type="button" className={controls} aria-label={t("common.close")} onClick={() => setPickerYear(null)}>
-                    <X className="size-4" />
-                  </button>
-                </div>
-                <div className="my-3 flex items-center justify-between rounded-full bg-surfaceMuted">
+      <Modal open={pickerYear!==null} onClose={()=>setPickerYear(null)} title={t("calendar.chooseMonth")} icon={CalendarDays} maxWidthClassName="max-w-sm">
+        {pickerYear!==null && <div>
+                <div className="mb-4 flex items-center justify-between rounded-full bg-surfaceMuted">
                   <button type="button" className={controls} aria-label={t("calendar.previousYear")}
                     onClick={() => setPickerYear(pickerYear - 1)}>
                     <ChevronLeft className="size-4 rtl:rotate-180" />
@@ -242,20 +226,17 @@ export function CalendarDemo() {
                     <ChevronRight className="size-4 rtl:rotate-180" />
                   </button>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div key={pickerYear} className="riva-state grid grid-cols-3 gap-2">
                   {Array.from({ length: 12 }, (_, index) => (
                     <button key={index} type="button" aria-pressed={year === pickerYear && month === index}
-                      className="h-12 rounded-xl text-sm font-medium transition-colors hover:bg-surfaceMuted aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                      className="min-h-12 rounded-xl border border-line text-sm font-medium transition-colors hover:bg-surfaceMuted aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-foreground"
                       onClick={() => chooseMonth(index)}>
                       {dates.name.format(new Date(pickerYear, index, 1))}
                     </button>
                   ))}
                 </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </dialog>
+        </div>}
+      </Modal>
     </div>
   );
 }

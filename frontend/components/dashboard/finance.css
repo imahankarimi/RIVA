@@ -194,67 +194,18 @@
   .health-report .finance-rows {max-height:none}
   .health-report .finance-rows > details > summary {padding:9px 0}
 }
-.expense-ribbon {
-  grid-column: 1/-1;
-  background: rgb(var(--c-surface-muted));
-  border-radius: 8px;
-  overflow: hidden;
-}
-.expense-ribbon i {
-  display: block;
-  height: 10px;
-  border-radius: 8px;
-  background-image: linear-gradient(90deg, transparent, #ffffff28);
-}
 @media (prefers-reduced-motion: no-preference) {
-  .expense-ribbon i,
   .health-report progress {
     animation: riva-fill 0.38s var(--ease-reveal);
     transform-origin: left;
   }
 }
-.flow-details {
-  font-size: 13px;
-  color: rgb(var(--c-ink-soft));
-}
-.flow-details summary {
-  cursor: pointer;
-  color: var(--riva-interaction);
-}
-.monthly-list > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 6px 0;
-}
-
-/* Use the plot area for exact amounts, keeping the disclosure in place. */
-.overview-grid .flow-details {
-  position: relative;
-}
-.overview-grid .monthly-list {
-  position: absolute;
-  bottom: calc(100% + 12px);
-  inset-inline: 0;
-  height: 158px;
-  overflow: auto;
-  scrollbar-width: thin;
-  font-variant-numeric: tabular-nums;
-}
-.overview-grid .flow-plot:has(+ details[open]) {
-  visibility: hidden;
-}
-
 @media (min-width: 1024px) {
   .overview-grid
     :is(
       [data-cash-flow-entrance],
       [data-visual="cash"],
-      .health-report,
-      [data-visual="movement"],
-      .spending-panel
+      .health-report
     ) {
     height: 100%;
   }
@@ -269,21 +220,33 @@
     width: auto;
     height: 100%;
   }
-  .overview-grid .spending-panel {
-    display: flex;
-    flex-direction: column;
-  }
+}
+.riva-range { overscroll-behavior:contain; scroll-padding-block:var(--space-16); }
+.riva-range :is(.range-nav,.range-presets,.range-actions) button { min-height:var(--control-h-touch); min-width:var(--control-h-touch); }
+.riva-range .range-actions { gap:var(--space-2); flex-wrap:wrap; }
+.riva-range .range-actions span { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.riva-range .finance-heading, .riva-range .range-actions { background:rgb(var(--c-surface-raised)); }
+.riva-range .range-nav { background: rgb(var(--c-surface-2)); border-radius:var(--r-lg); }
+.riva-range .range-presets button { border:1px solid rgb(var(--c-line)); }
+.riva-range section button { font-variant-numeric: tabular-nums; }
+.riva-range section button:focus-visible { outline-offset:-2px; }
+@media (max-width:639px) {
+  .riva-range .range-actions span { width:100%; }
+  .riva-range .range-actions button { flex:1; justify-content:center; }
+}
+
+/* Keep category drilldowns scrollable within the shared dashboard row. */
+@media (min-width: 1024px) {
   .overview-grid .spending-panel .finance-rows {
-    flex: 1 0 220px;
     display: flex;
     flex-direction: column;
+    flex: 1 0 280px;
+    max-height: none;
   }
   .overview-grid .spending-panel .finance-rows > details {
-    flex: 1;
-    display: grid;
-    align-content: center;
+    flex: 1 0 auto;
   }
-  .overview-grid .spending-panel .finance-rows:has(> details[open]) > details {
-    flex: none;
+  .overview-grid .spending-panel .finance-rows:has(details[open]) > details {
+    flex-grow: 0;
   }
 }

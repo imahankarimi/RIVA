@@ -37,7 +37,7 @@ export function StatefulButton({
   onClick?: () => void;
   className?: string;
   type?: "button" | "submit";
-  /** Semantic tone for the fill — matches RIVA's income (moss) / spent (rose) accents. */
+  /** Semantic tone for the fill — uses the shared income and expense palette. */
   tone?: "primary" | "rose" | "moss";
 }) {
   return (
@@ -50,15 +50,15 @@ export function StatefulButton({
       disabled={disabled}
       className={cn(
         "glass-lens relative flex h-12 w-full items-center justify-center overflow-hidden",
-        "rounded-lg text-[15px] font-semibold text-onSignal",
+        "rounded-lg text-[15px] font-semibold",
         "shadow-subtle transition-colors duration-150",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-500/40 focus-visible:ring-offset-1",
         "disabled:opacity-60 disabled:hover:scale-100",
         tone === "rose"
-          ? "bg-rose-500 hover:bg-rose-700"
+          ? "bg-fin-expense-fill text-deep-ink hover:bg-fin-expense-depth hover:text-white"
           : tone === "moss"
-            ? "bg-moss-500 hover:bg-moss-700"
-            : "bg-primary hover:bg-primary/90",
+            ? "bg-fin-revenue-fill text-deep-ink hover:bg-fin-revenue-depth hover:text-white"
+            : "bg-primary text-onSignal hover:bg-primary/90",
         className
       )}
     >

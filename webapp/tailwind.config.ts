@@ -18,7 +18,7 @@ import { rivaPreset } from "../design-system/tailwind-preset";
  * See `docs/DESIGN_SYSTEM.md` and `AGENT.md`.
  */
 const config: Config = {
-  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}", "../design-system/primitives.ts"],
   presets: [rivaPreset],
   plugins: [],
 };

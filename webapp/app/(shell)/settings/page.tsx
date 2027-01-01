@@ -1,26 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  User, Shield, Palette, Globe, HardDrive, ChevronRight, Lock, Plus,
-  Trash2, Pencil, LogOut, Sun, Moon, Monitor, Check, Loader2, ScanLine, Eye, EyeOff,
+  User, Shield, Palette, Globe, HardDrive, Lock, Plus, Trash2, Pencil,
+  LogOut, Sun, Moon, Monitor, Check, Loader2, ScanLine, Eye, EyeOff,
+  Briefcase, ArrowUpRight, LifeBuoy,
 } from "lucide-react";
+import { WebappHeader } from "@/components/webapp/WebappHeader";
+import { usePreview } from "@/components/preview/PreviewProvider";
+import { GuestLockedSectionView } from "@/components/preview/views/GuestLockedSectionView";
 import { Button } from "@/components/glisse";
 import { Input } from "@/components/glisse";
 import { Label } from "@/components/ui/Label";
-import { Switch } from "@/components/glisse";
 import { Modal } from "@/components/ui/Modal";
 import { Alert } from "@/components/ui/Alert";
-import { Separator } from "@/components/ui/Separator";
 import { useToast } from "@/components/ui/Toast";
 import { CurrencySelect, CurrencyLockWarning } from "@/components/settings/CurrencySelect";
 import { BusinessContextSection } from "@/components/settings/BusinessContextSection";
 import { ImportExportModal } from "@/components/settings/ImportExportModal";
 import { useI18n, localeMeta, type Locale } from "@/lib/i18n";
 import { useBusiness, useAuth } from "@/app/providers";
-import { usePreview } from "@/components/preview/PreviewProvider";
-import { GuestLockedSectionView } from "@/components/preview/views/GuestLockedSectionView";
 import { changePassword } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { useTheme } from "@/lib/theme/ThemeProvider";
@@ -29,56 +30,94 @@ import { usePreferences } from "@/lib/preferences/PreferencesProvider";
 import { useTransactions } from "@/lib/hooks/useTransactions";
 import { CURRENCY_META, defaultCurrencyFor, type BackendCurrency } from "@/lib/currency";
 import { Avatar } from "@/components/ui/Avatar";
-import { cn } from "@/lib/utils";
-import { DURATION, EASE_OUT, staggerContainer, staggerItem, EASE_REVEAL } from "@/lib/motion/tokens";
-import { WebappHeader } from "@/components/webapp/WebappHeader";
+import { DURATION, EASE_REVEAL, motionDuration } from "@/lib/motion/tokens";
+import { settingsTabFromHash, type TabId } from "./settings-navigation";
+import "./settings.css";
 
-type TabId = "profile" | "business" | "ai" | "appearance" | "language" | "data";
+function useCopy() {
+  const { locale } = useI18n();
+  return (en: string, fa: string) => locale === "fa" ? fa : en;
+}
 
-const TABS: Array<{ id: TabId; labelKey: string; icon: typeof User }> = [
-  { id: "profile", labelKey: "settings.profile", icon: User },
-  { id: "business", labelKey: "settings.business", icon: Shield },
-  { id: "ai", labelKey: "settings.aiPreferences", icon: ScanLine },
-  { id: "appearance", labelKey: "settings.appearance", icon: Palette },
-  { id: "language", labelKey: "settings.language", icon: Globe },
-  { id: "data", labelKey: "settings.data", icon: HardDrive },
-];
-
-// ─── Card wrapper ──────────────────────────────────────────────────────────
-function SectionCard({
-  title, description, children, className,
-}: {
-  title: string; description?: string; children: React.ReactNode; className?: string;
+function Section({ title, description, children }: {
+  title: string; description?: string; children: React.ReactNode;
 }) {
   return (
-    <motion.div
-      variants={staggerItem}
-      initial={false}
-      animate="show"
-      className={cn("rounded-xl border border-line bg-surface shadow-subtle transition-all duration-240 hover:shadow-card hover:border-signal-200/50 dark:hover:border-signal-800/40", className)}
-    >
-      <div className="flex items-baseline justify-between gap-4 border-b border-line-soft px-5 py-4">
-        <div className="min-w-0">
-          <h3 className="text-[14px] font-semibold text-ink">{title}</h3>
-          {description && <p className="mt-0.5 text-[12.5px] text-ink-faint">{description}</p>}
-        </div>
+    <section className="settings-section">
+      <div className="settings-section-heading">
+        <h3>{title}</h3>
+        {description && <p>{description}</p>}
       </div>
-      <div className="px-5 py-5">{children}</div>
-    </motion.div>
+      <div className="settings-section-content">{children}</div>
+    </section>
   );
 }
 
-// ─── Profile Tab ───────────────────────────────────────────────────────
 function ProfileTab() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
+  const copy = useCopy();
   const { user, updateProfile } = useAuth();
-  const { logout } = useAuth();
   const { toast } = useToast();
-  const router = useRouter();
+  const reduced = useReducedMotion();
   const [editing, setEditing] = useState(false);
   const [firstName, setFirstName] = useState(user?.firstName ?? "");
   const [lastName, setLastName] = useState(user?.lastName ?? "");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const displayName = user ? [user.firstName, user.lastName].filter(Boolean).join(" ") : "";
+
+  const begin = () => {
+    setFirstName(user?.firstName ?? ""); setLastName(user?.lastName ?? "");
+    setError(""); setEditing(true);
+  };
+  const save = async () => {
+    if (saving || !firstName.trim() || !lastName.trim()) return;
+    setSaving(true); setError("");
+    try {
+      await updateProfile(firstName.trim(), lastName.trim());
+      setEditing(false);
+      toast(copy("Profile saved.", "پروفایل ذخیره شد."), { variant: "success" });
+    } catch {
+      setError(copy("Could not save your profile. Please try again.", "ذخیره پروفایل ناموفق بود. دوباره تلاش کنید."));
+    } finally { setSaving(false); }
+  };
+
+  return (
+    <Section title={t("settings.profile")} description={copy("Manage the name shown on your account.", "نام نمایشی حساب خود را مدیریت کنید.")}>
+      <div className="settings-identity">
+        <Avatar name={displayName || user?.email} size="lg" className="h-16 w-16 text-lg shrink-0" />
+        <div className="settings-identity-details">
+          <strong>{displayName || user?.email}</strong>
+          {user?.email && <span dir="ltr">{user.email}</span>}
+        </div>
+        {!editing && <Button variant="outline" type="button" onClick={begin}><Pencil size={14} aria-hidden />{t("common.edit")}</Button>}
+      </div>
+      <AnimatePresence initial={false}>
+        {editing && (
+          <motion.form key="profile-form" className="settings-form mt-5" initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: motionDuration(DURATION.fast, reduced), ease: EASE_REVEAL }}
+            onSubmit={(event) => { event.preventDefault(); void save(); }}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><Label htmlFor="settings-first-name">{t("profile.firstName")}</Label><Input autoFocus id="settings-first-name" value={firstName} disabled={saving} onChange={(e) => setFirstName(e.target.value)} placeholder={t("profile.firstNamePlaceholder")} /></div>
+              <div><Label htmlFor="settings-last-name">{t("profile.lastName")}</Label><Input id="settings-last-name" value={lastName} disabled={saving} onChange={(e) => setLastName(e.target.value)} placeholder={t("profile.lastNamePlaceholder")} /></div>
+            </div>
+            {error && <Alert variant="destructive" role="alert">{error}</Alert>}
+            <div className="settings-actions">
+              <Button type="submit" disabled={saving || !firstName.trim() || !lastName.trim()}>{saving && <Loader2 aria-hidden size={14} className="motion-safe:animate-spin" />}{saving ? t("addIncome.saving") : t("profile.save")}</Button>
+              <Button variant="ghost" type="button" disabled={saving} onClick={() => setEditing(false)}>{t("common.cancel")}</Button>
+            </div>
+          </motion.form>
+        )}
+      </AnimatePresence>
+    </Section>
+  );
+}
+
+function SecurityTab() {
+  const { t } = useI18n();
+  const copy = useCopy();
+  const { toast } = useToast();
   const [changingPassword, setChangingPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -86,153 +125,75 @@ function ProfileTab() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
-
-  const displayName = user ? [user.firstName, user.lastName].filter(Boolean).join(" ") : "";
-
-  const handleSave = async () => {
-    if (!firstName.trim() || !lastName.trim()) return;
-    setSaving(true);
-    try {
-      await updateProfile(firstName.trim(), lastName.trim());
-      setEditing(false);
-      toast(locale === "fa" ? "پروفایل ذخیره شد." : "Profile saved.", { variant: "success" });
-    } catch {
-      toast(locale === "fa" ? "ذخیره‌سازی ناموفق بود." : "Could not save profile.", { variant: "error" });
-    } finally { setSaving(false); }
-  };
+  const [saved, setSaved] = useState(false);
 
   const handleChangePassword = async () => {
-    setPasswordError("");
-    if (newPassword !== confirmNewPassword) {
-      setPasswordError(t("auth.passwordMismatch"));
-      return;
-    }
-    if (newPassword.length < 8) {
-      setPasswordError(locale === "fa" ? "رمز عبور باید حداقل ۸ کاراکتر باشد." : "Password must be at least 8 characters.");
-      return;
-    }
+    if (changingPassword || !currentPassword || !newPassword || !confirmNewPassword) return;
+    setPasswordError(""); setSaved(false);
+    if (newPassword !== confirmNewPassword) { setPasswordError(t("auth.passwordMismatch")); return; }
+    if (newPassword.length < 8) { setPasswordError(copy("Password must be at least 8 characters.", "رمز عبور باید حداقل ۸ کاراکتر باشد.")); return; }
     setChangingPassword(true);
     try {
       await changePassword(currentPassword, newPassword);
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmNewPassword("");
+      setCurrentPassword(""); setNewPassword(""); setConfirmNewPassword("");
+      setShowCurrentPassword(false); setShowNewPassword(false); setSaved(true);
       toast(t("auth.changePasswordSuccess"), { variant: "success" });
       toast(t("auth.changePasswordOtherSessions"), { variant: "default" });
     } catch (reason) {
-      if (reason instanceof ApiError) {
-        setPasswordError(reason.message || (locale === "fa" ? "تغییر رمز عبور ناموفق بود." : "Could not change password."));
-      } else {
-        setPasswordError(locale === "fa" ? "خطای غیرمنتظره." : "An unexpected error occurred.");
-      }
-    } finally {
-      setChangingPassword(false);
-    }
+      setPasswordError(reason instanceof ApiError && reason.message
+        ? reason.message : copy("Could not change your password.", "تغییر رمز عبور ناموفق بود."));
+    } finally { setChangingPassword(false); }
   };
 
   return (
-    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
-      <SectionCard title={t("settings.profile")} description={user?.email}>
-        <div className="flex items-center gap-4">
-          <Avatar name={displayName || user?.email} size="lg" className="h-16 w-16 text-lg" />
-          <div className="min-w-0">
-            <p className="text-[15px] font-semibold text-ink">{displayName || user?.email}</p>
-            <p className="text-[13px] text-ink-faint">{user?.email}</p>
+    <Section title={t("auth.changePassword")} description={t("auth.changePasswordBody")}>
+      <form className="settings-form settings-password-form" onSubmit={(event) => { event.preventDefault(); void handleChangePassword(); }}>
+        <div>
+          <Label htmlFor="settings-current-password">{t("auth.currentPassword")}</Label>
+          <div className="settings-password">
+            <Input id="settings-current-password" type={showCurrentPassword ? "text" : "password"} autoComplete="current-password"
+              value={currentPassword} disabled={changingPassword} onChange={(e) => { setCurrentPassword(e.target.value); setSaved(false); }} />
+            <button type="button" aria-label={showCurrentPassword ? copy("Hide current password", "پنهان کردن رمز فعلی") : copy("Show current password", "نمایش رمز فعلی")}
+              aria-pressed={showCurrentPassword} onClick={() => setShowCurrentPassword((value) => !value)}>
+              {showCurrentPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+            </button>
           </div>
         </div>
-        <Separator className="my-4" />
-        <AnimatePresence initial={false} mode="wait">
-        {editing ? (
-          <motion.div key="edit" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }} transition={{ duration: DURATION.base, ease: EASE_OUT }}
-            className="space-y-3 overflow-hidden">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5"><Label>{t("profile.firstName")}</Label><Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder={t("profile.firstNamePlaceholder")} /></div>
-              <div className="space-y-1.5"><Label>{t("profile.lastName")}</Label><Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder={t("profile.lastNamePlaceholder")} /></div>
-            </div>
-            <div className="flex gap-2 pt-1"><Button onClick={handleSave} disabled={saving || !firstName.trim() || !lastName.trim()}>{saving && <Loader2 size={14} className="animate-spin" />}{t("profile.save")}</Button><Button variant="ghost" onClick={() => setEditing(false)}>{t("common.cancel")}</Button></div>
-          </motion.div>
-        ) : (
-          <motion.div key="view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: DURATION.base, ease: EASE_REVEAL }}>
-          <Button variant="outline" onClick={() => { setFirstName(user?.firstName ?? ""); setLastName(user?.lastName ?? ""); setEditing(true); }}><Pencil size={14} />{t("common.edit")}</Button>
-          </motion.div>
-        )}
-        </AnimatePresence>
-      </SectionCard>
-
-      <SectionCard title={t("auth.changePassword")} description={t("auth.changePasswordBody")}>
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label>{t("auth.currentPassword")}</Label>
-            <div className="relative">
-              <Input
-                type={showCurrentPassword ? "text" : "password"}
-                autoComplete="current-password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="pe-10"
-              />
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={() => setShowCurrentPassword((v) => !v)}
-                className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-faint hover:text-ink transition-colors"
-                aria-label={showCurrentPassword ? t("common.off") : t("common.on")}
-              >
-                {showCurrentPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-              </button>
-            </div>
+        <div>
+          <Label htmlFor="settings-new-password">{t("auth.newPassword")}</Label>
+          <div className="settings-password">
+            <Input id="settings-new-password" type={showNewPassword ? "text" : "password"} autoComplete="new-password"
+              value={newPassword} disabled={changingPassword} onChange={(e) => { setNewPassword(e.target.value); setSaved(false); }} />
+            <button type="button" aria-label={showNewPassword ? copy("Hide new password", "پنهان کردن رمز جدید") : copy("Show new password", "نمایش رمز جدید")}
+              aria-pressed={showNewPassword} onClick={() => setShowNewPassword((value) => !value)}>
+              {showNewPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+            </button>
           </div>
-          <div className="space-y-1.5">
-            <Label>{t("auth.newPassword")}</Label>
-            <div className="relative">
-              <Input
-                type={showNewPassword ? "text" : "password"}
-                autoComplete="new-password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="pe-10"
-              />
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={() => setShowNewPassword((v) => !v)}
-                className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-faint hover:text-ink transition-colors"
-                aria-label={showNewPassword ? t("common.off") : t("common.on")}
-              >
-                {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-              </button>
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label>{t("auth.confirmPassword")}</Label>
-            <Input
-              type={showNewPassword ? "text" : "password"}
-              autoComplete="new-password"
-              value={confirmNewPassword}
-              onChange={(e) => setConfirmNewPassword(e.target.value)}
-            />
-          </div>
-          {passwordError && <Alert variant="destructive">{passwordError}</Alert>}
-          <Button
-            onClick={handleChangePassword}
-            disabled={changingPassword || !currentPassword || !newPassword || !confirmNewPassword}
-          >
-            {changingPassword && <Loader2 size={14} className="animate-spin" />}
-            {t("auth.changePasswordAction")}
+          <p className="settings-helper">{copy("Use at least 8 characters.", "از حداقل ۸ کاراکتر استفاده کنید.")}</p>
+        </div>
+        <div>
+          <Label htmlFor="settings-confirm-password">{t("auth.confirmPassword")}</Label>
+          <Input id="settings-confirm-password" type={showNewPassword ? "text" : "password"} autoComplete="new-password"
+            value={confirmNewPassword} disabled={changingPassword} onChange={(e) => { setConfirmNewPassword(e.target.value); setSaved(false); }} />
+        </div>
+        {passwordError && <Alert role="alert" variant="destructive">{passwordError}</Alert>}
+        {saved && <p className="settings-success" role="status"><Check aria-hidden size={16} />{t("auth.changePasswordSuccess")}</p>}
+        <div className="settings-actions">
+          <Button type="submit" disabled={changingPassword || !currentPassword || !newPassword || !confirmNewPassword}>
+            {changingPassword && <Loader2 aria-hidden size={14} className="motion-safe:animate-spin" />}
+            {changingPassword ? t("addIncome.saving") : t("auth.changePasswordAction")}
           </Button>
         </div>
-      </SectionCard>
-
-      <SectionCard title={t("settings.logout")}><Button variant="ghost" onClick={() => { logout(); router.replace("/home"); }} className="gap-2 text-rose-700 hover:bg-rose-100/50 hover:text-rose-700"><LogOut size={14} />{t("settings.logout")}</Button></SectionCard>
-    </motion.div>
+      </form>
+    </Section>
   );
 }
 
-// ─── Business Tab ─────────────────────────────────────────────────────
 function BusinessTab() {
   const { t, locale } = useI18n();
-  const { business, businesses, setBusinessId, addBusiness, removeBusiness } = useBusiness();
+  const copy = useCopy();
+  const { business, businesses, addBusiness, removeBusiness } = useBusiness();
+  const { switchBusiness } = useAuth();
   const { toast } = useToast();
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
@@ -240,276 +201,301 @@ function BusinessTab() {
   const [creating, setCreating] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [switchingId, setSwitchingId] = useState<string | null>(null);
   const [businessError, setBusinessError] = useState("");
+  const [switchError, setSwitchError] = useState("");
   const currentMeta = CURRENCY_META[business.currency];
+  const pendingBusiness = businesses.find((item) => item.id === pendingDeleteId);
+  const pending = creating || deleting || Boolean(switchingId);
 
   const handleCreate = async () => {
-    if (!newName.trim()) return;
+    if (!newName.trim() || creating) return;
     setCreating(true); setBusinessError("");
-    try { await addBusiness(newName.trim(), newCurrency); setCreateOpen(false); toast(locale === "fa" ? "کسب‌وکار ایجاد شد." : "Business created.", { variant: "success" }); }
-    catch { toast(locale === "fa" ? "ایجاد ناموفق بود." : "Could not create business.", { variant: "error" }); }
-    finally { setCreating(false); }
+    try {
+      await addBusiness(newName.trim(), newCurrency);
+      setCreateOpen(false);
+      toast(copy("Business created.", "کسب‌وکار ایجاد شد."), { variant: "success" });
+    } catch {
+      setBusinessError(copy("Could not create business. Please try again.", "ایجاد کسب‌وکار ناموفق بود. دوباره تلاش کنید."));
+    } finally { setCreating(false); }
   };
-
   const handleDelete = async () => {
-    if (!pendingDeleteId) return;
-    setDeleting(true);
-    try { await removeBusiness(pendingDeleteId); setPendingDeleteId(null); toast(locale === "fa" ? "کسب‌وکار حذف شد." : "Business removed.", { variant: "success" }); }
-    catch { toast(locale === "fa" ? "حذف ناموفق بود." : "Could not remove business.", { variant: "error" }); }
-    finally { setDeleting(false); }
+    if (!pendingDeleteId || deleting) return;
+    setDeleting(true); setBusinessError("");
+    try {
+      await removeBusiness(pendingDeleteId);
+      setPendingDeleteId(null);
+      toast(copy("Business removed.", "کسب‌وکار حذف شد."), { variant: "success" });
+    } catch {
+      setBusinessError(copy("Could not remove business. Please try again.", "حذف کسب‌وکار ناموفق بود. دوباره تلاش کنید."));
+    } finally { setDeleting(false); }
+  };
+  const handleSwitch = async (id: string) => {
+    if (pending || id === business.id) return;
+    setSwitchingId(id); setSwitchError("");
+    try { await switchBusiness(id); }
+    catch { setSwitchError(copy("Could not switch businesses. Please try again.", "تغییر کسب‌وکار ناموفق بود. دوباره تلاش کنید.")); }
+    finally { setSwitchingId(null); }
+  };
+  const beginCreate = () => {
+    setBusinessError(""); setNewName(""); setNewCurrency(defaultCurrencyFor(locale)); setCreateOpen(true);
   };
 
   return (
-    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
-      <SectionCard title={t("settings.baseCurrency")} description={t("settings.currencyLockedBody")}>
-        <div className="flex items-center gap-3 rounded-lg border border-line bg-surfaceMuted/50 px-4 py-3">
-          <span className="text-[20px]">{currentMeta.flag}</span>
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-ink">{locale === "fa" ? currentMeta.nameFa : currentMeta.name} ({business.currency})</p>
-            <p className="text-[11.5px] text-ink-faint">{t("settings.currencyLockedBody")}</p>
-          </div>
-          <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-surfaceMuted px-2.5 py-1 text-[11px] font-medium text-ink-faint"><Lock size={11} />{t("settings.currencyLocked")}</span>
+    <>
+      <Section title={t("settings.baseCurrency")} description={t("settings.currencyLockedBody")}>
+        <div className="settings-currency">
+          <span className="settings-flag" aria-hidden>{currentMeta.flag}</span>
+          <div><strong>{locale === "fa" ? currentMeta.nameFa : currentMeta.name} <bdi>({business.currency})</bdi></strong><p>{business.name}</p></div>
+          <span className="settings-lock"><Lock size={14} aria-hidden />{t("settings.currencyLocked")}</span>
         </div>
-      </SectionCard>
-
-      <SectionCard title="Businesses" description={`${businesses.length} workspace${businesses.length !== 1 ? "s" : ""}`}>
-        <div className="space-y-2">
-          {businesses.map((b) => (
-            <div key={b.id} className={cn("flex items-center justify-between rounded-lg border px-4 py-3 transition-colors", b.id === business.id ? "border-signal-300 bg-signal-50" : "border-line hover:border-signal-200")}>
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surfaceMuted text-[12px] font-semibold text-ink-soft">{b.name.charAt(0)}</span>
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-medium text-ink">{b.name}</p>
-                  <p className="text-[11.5px] text-ink-faint">{CURRENCY_META[b.currency].flag} {b.currency}</p>
+      </Section>
+      <Section title={copy("Your workspaces", "فضاهای کاری شما")} description={copy("Switch businesses or create a separate workspace with its own currency.", "بین کسب‌وکارها جابه‌جا شوید یا فضای کاری مستقل با ارز خودش ایجاد کنید.")}>
+        <div className="settings-business-list" aria-busy={pending}>
+          {businesses.map((item) => {
+            const active = item.id === business.id;
+            return (
+              <div className="settings-business-row" key={item.id}>
+                <span className="settings-business-avatar" aria-hidden>{item.name.charAt(0)}</span>
+                <div className="settings-business-name"><strong>{item.name}</strong><p><span aria-hidden>{CURRENCY_META[item.currency].flag}</span> <bdi>{item.currency}</bdi></p></div>
+                <div className="settings-business-actions">
+                  {active ? <span className="settings-active"><Check size={14} aria-hidden />{copy("Active", "فعال")}</span>
+                    : <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => void handleSwitch(item.id)}>{switchingId === item.id && <Loader2 aria-hidden size={14} className="motion-safe:animate-spin" />}{t("settings.switchTo", { name: item.name })}</Button>}
+                  {businesses.length > 1 && <button type="button" disabled={pending} className="settings-delete" onClick={() => { setBusinessError(""); setPendingDeleteId(item.id); }}
+                    aria-label={`${t("settings.removeBusiness")} · ${item.name}`}><Trash2 size={16} aria-hidden /></button>}
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5">
-                {b.id !== business.id && <Button size="sm" variant="ghost" onClick={() => setBusinessId(b.id)}>{t("settings.switchTo", { name: b.name })}</Button>}
-                {b.id === business.id && <span className="rounded-full bg-moss-100 px-2.5 py-1 text-[11px] font-medium text-moss-700">Active</span>}
-                {businesses.length > 1 && <button onClick={() => setPendingDeleteId(b.id)} className="rounded-md p-1.5 text-ink-faint hover:bg-rose-100/50 hover:text-rose-700" aria-label={t("settings.removeBusiness")}><Trash2 size={13} /></button>}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-        <button onClick={() => { setNewName(""); setNewCurrency(defaultCurrencyFor(locale)); setCreateOpen(true); }} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line py-2.5 text-[12.5px] font-medium text-ink-faint transition-colors hover:border-signal-300 hover:text-signal-700"><Plus size={13} />{t("settings.addBusiness")}</button>
-      </SectionCard>
-
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title={t("settings.createBusinessTitle")}>
-        <div className="space-y-4">
-          <div className="space-y-1.5"><Label>{t("settings.business")}</Label><Input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t("settings.businessNamePlaceholder")} /></div>
-          <CurrencySelect value={newCurrency} onChange={setNewCurrency} label={t("settings.baseCurrency")} />
+        {switchError && <Alert role="alert" variant="destructive" className="mt-3">{switchError}</Alert>}
+        <div className="settings-actions mt-4">
+          <Button type="button" variant="outline" disabled={pending} onClick={beginCreate}><Plus size={16} aria-hidden />{t("settings.addBusiness")}</Button>
+        </div>
+      </Section>
+      <Modal open={createOpen} onClose={() => { if (!creating) setCreateOpen(false); }} title={t("settings.createBusinessTitle")}>
+        <form className="settings-form" onSubmit={(event) => { event.preventDefault(); void handleCreate(); }}>
+          <div><Label htmlFor="settings-business-name">{t("settings.business")}</Label><Input id="settings-business-name" autoFocus value={newName} disabled={creating} onChange={(e) => setNewName(e.target.value)} placeholder={t("settings.businessNamePlaceholder")} /></div>
+          <CurrencySelect value={newCurrency} onChange={setNewCurrency} label={t("settings.baseCurrency")} disabled={creating} />
           <CurrencyLockWarning title={t("settings.currencyChooseCarefullyTitle")} body={t("settings.currencyChooseCarefullyBody")} />
-          {businessError && <Alert variant="destructive">{businessError}</Alert>}
-          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row"><Button onClick={handleCreate} disabled={creating || !newName.trim()} className="sm:flex-1">{t("settings.createBusinessAction")}</Button><Button variant="ghost" onClick={() => setCreateOpen(false)}>{t("common.cancel")}</Button></div>
-        </div>
+          {businessError && <Alert variant="destructive" role="alert">{businessError}</Alert>}
+          <div className="settings-actions"><Button type="submit" disabled={creating || !newName.trim()}>{creating && <Loader2 aria-hidden size={14} className="motion-safe:animate-spin" />}{creating ? t("addIncome.saving") : t("settings.createBusinessAction")}</Button><Button type="button" variant="ghost" disabled={creating} onClick={() => setCreateOpen(false)}>{t("common.cancel")}</Button></div>
+        </form>
       </Modal>
-
-      <Modal open={!!pendingDeleteId} onClose={() => setPendingDeleteId(null)} title={t("settings.deleteBusinessConfirmTitle")}>
-        <p className="text-[13px] text-ink">{t("settings.deleteWarningIntro")}</p>
-        <ul className="my-2 space-y-1 text-[12.5px] text-ink-soft">{[t("settings.deleteWarningAccounts"), t("settings.deleteWarningTransactions"), t("settings.deleteWarningReports"), t("settings.deleteWarningAiConversations")].map((item) => <li key={item} className="flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-ink-faint" />{item}</li>)}</ul>
-        <p className="text-[12px] font-semibold text-rose-700">{t("settings.deleteWarningIrreversible")}</p>
-        {businessError && <Alert variant="destructive" className="mt-2">{businessError}</Alert>}
-        <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end"><Button variant="ghost" size="sm" onClick={() => setPendingDeleteId(null)}>{t("common.cancel")}</Button><Button variant="danger" size="sm" onClick={handleDelete} disabled={deleting}>{t("settings.removeBusiness")}</Button></div>
+      <Modal open={!!pendingDeleteId} onClose={() => { if (!deleting) setPendingDeleteId(null); }} title={t("settings.deleteBusinessConfirmTitle")}>
+        {pendingBusiness && <p className="mb-3 text-riva-ui font-semibold text-ink">{pendingBusiness.name}</p>}
+        <p className="text-riva-ui text-ink">{t("settings.deleteWarningIntro")}</p>
+        <ul className="my-3 list-disc space-y-1 ps-5 text-riva-label text-ink-soft">
+          {[t("settings.deleteWarningAccounts"), t("settings.deleteWarningTransactions"), t("settings.deleteWarningReports"), t("settings.deleteWarningAiConversations")].map((item) => <li key={item}>{item}</li>)}
+        </ul>
+        <p className="text-riva-label font-semibold text-rose-700">{t("settings.deleteWarningIrreversible")}</p>
+        {businessError && <Alert role="alert" variant="destructive" className="mt-3">{businessError}</Alert>}
+        <div className="settings-actions mt-4"><Button type="button" variant="ghost" disabled={deleting} onClick={() => setPendingDeleteId(null)}>{t("common.cancel")}</Button><Button type="button" variant="danger" disabled={deleting} onClick={handleDelete}>{deleting && <Loader2 aria-hidden size={14} className="motion-safe:animate-spin" />}{t("settings.removeBusiness")}</Button></div>
       </Modal>
-    </motion.div>
+    </>
   );
 }
 
-// ─── AI Tab ─────────────────────────────────────────────────────────────
+function SettingsSwitch({ checked, onChange, label, disabled }: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className="settings-switch"
+    >
+      <span className="settings-switch-track" aria-hidden="true" />
+    </button>
+  );
+}
+
 function AITab() {
   const { showAccountingTermsByDefault, setShowAccountingTermsByDefault } = usePreferences();
   const { t } = useI18n();
   return (
-    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
-      <SectionCard title={t("settings.aiPreferences")}>
-        <div className="space-y-1">
-          {[
-            { label: t("settings.showAccountingTerms"), desc: t("settings.showAccountingTermsBody"), checked: showAccountingTermsByDefault, onChange: setShowAccountingTermsByDefault },
-            { label: t("settings.aiSuggestions"), desc: t("common.comingSoon"), checked: false, onChange: () => {}, disabled: true },
-          ].map(({ label, desc, checked, onChange, disabled }) => (
-            <div key={label} className="flex items-center justify-between rounded-lg px-1 py-3">
-              <div className="space-y-0.5"><p className="text-[13px] font-medium text-ink">{label}</p><p className="text-[12.5px] text-ink-faint">{desc}</p></div>
-              <Switch checked={checked} onChange={onChange} disabled={disabled} label={label} />
-            </div>
-          ))}
+    <>
+      <Section title={t("settings.aiPreferences")}>
+        <div className="settings-row">
+          <div><strong>{t("settings.showAccountingTerms")}</strong><p>{t("settings.showAccountingTermsBody")}</p></div>
+          <SettingsSwitch checked={showAccountingTermsByDefault} onChange={setShowAccountingTermsByDefault} label={t("settings.showAccountingTerms")} />
         </div>
-      </SectionCard>
-      <SectionCard title={t("businessContext.title")}><BusinessContextSection /></SectionCard>
-    </motion.div>
+        <div className="settings-row">
+          <div><strong>{t("settings.aiSuggestions")}</strong><p>{t("common.comingSoon")}</p></div>
+          <SettingsSwitch checked={false} onChange={() => {}} disabled label={t("settings.aiSuggestions")} />
+        </div>
+      </Section>
+      <BusinessContextSection embedded />
+    </>
   );
 }
 
-// ─── Appearance Tab ─────────────────────────────────────────────────────
 function AppearanceTab() {
   const { preference, setPreference } = useTheme();
   const { t } = useI18n();
+  const copy = useCopy();
   const options = [
-    { id: "light" as const, icon: Sun, label: t("common.light") },
-    { id: "dark" as const, icon: Moon, label: t("common.dark") },
-    { id: "system" as const, icon: Monitor, label: t("common.system") },
+    { id: "light" as const, icon: Sun, label: t("common.light"), desc: copy("Light surfaces", "سطوح روشن") },
+    { id: "dark" as const, icon: Moon, label: t("common.dark"), desc: copy("Dimmed surfaces", "سطوح تیره") },
+    { id: "system" as const, icon: Monitor, label: t("common.system"), desc: copy("Follow your device", "مطابق دستگاه شما") },
   ];
-
   return (
-    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
-      <SectionCard title={t("settings.appearance")}>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {options.map(({ id, icon: Icon, label }) => (
-            <button key={id} aria-pressed={preference === id} onClick={() => setPreference(id)} className={cn(
-              "flex flex-col items-center gap-2 rounded-xl border-2 p-5 text-[13px] font-medium transition-all",
-              preference === id ? "border-signal-500 bg-signal-50/60 text-ink" : "border-line bg-surface text-ink-soft hover:border-signal-300"
-            )}>
-              <Icon size={20} strokeWidth={1.8} className={preference === id ? "text-signal-600" : "text-ink-faint"} />
-              {label}
-              {preference === id && <Check size={14} className="riva-choice text-signal-600" />}
-            </button>
-          ))}
-        </div>
-      </SectionCard>
-    </motion.div>
+    <Section title={t("settings.appearance")} description={copy("Choose the appearance that feels comfortable while working.", "ظاهر مناسب برای کار خود را انتخاب کنید.")}>
+      <div className="settings-theme-options">
+        {options.map(({ id, icon: Icon, label, desc }) => (
+          <button type="button" key={id} aria-pressed={preference === id} onClick={() => setPreference(id)} className="settings-choice">
+            <span className="settings-theme-preview" data-theme-option={id} aria-hidden>
+              <span className="settings-theme-window">
+                <span className="settings-theme-sidebar" />
+                <span className="settings-theme-body"><span /><span /><span /></span>
+              </span>
+              <Icon size={18} />
+            </span>
+            <strong>{label}</strong>
+            <span>{desc}</span>
+            <span className="settings-choice-check" aria-hidden>{preference === id && <Check size={15} />}</span>
+          </button>
+        ))}
+      </div>
+    </Section>
   );
 }
 
-// ─── Language Tab ───────────────────────────────────────────────────────
 function LanguageTab() {
   const { t, locale, setLocale } = useI18n();
+  const copy = useCopy();
   return (
-    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
-      <SectionCard title={t("settings.language")}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {(Object.keys(localeMeta) as Locale[]).map((l) => (
-            <button key={l} aria-pressed={l === locale} onClick={() => setLocale(l)} className={cn(
-              "flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-[13px] font-medium transition-all",
-              l === locale ? "border-signal-500 bg-signal-50/60 text-ink" : "border-line bg-surface text-ink-soft hover:border-signal-300"
-            )}>
-              <span className="text-[18px]">{localeMeta[l].flag}</span>
-              <span className="flex-1 text-left">{localeMeta[l].nativeLabel}</span>
-              {l === locale && <Check size={14} className="riva-choice text-signal-600" />}
-            </button>
-          ))}
-        </div>
-      </SectionCard>
-    </motion.div>
+    <Section title={t("settings.language")} description={copy("Choose the language and reading direction for RIVA.", "زبان و جهت نمایش ریوا را انتخاب کنید.")}>
+      <div className="settings-language-options">
+        {(Object.keys(localeMeta) as Locale[]).map((id) => (
+          <button type="button" key={id} aria-pressed={id === locale} onClick={() => setLocale(id)} className="settings-language">
+            <span className="settings-flag" aria-hidden>{localeMeta[id].flag}</span>
+            <strong lang={id} dir={id === "fa" ? "rtl" : "ltr"}>{localeMeta[id].nativeLabel}</strong>
+            <span className="settings-choice-check" aria-hidden>{id === locale && <Check size={15} />}</span>
+          </button>
+        ))}
+      </div>
+    </Section>
   );
 }
 
-// ─── Data Tab ──────────────────────────────────────────────────────────
 function DataTab() {
   const { t } = useI18n();
+  const copy = useCopy();
   const { business } = useBusiness();
-  const { transactions, status: transactionStatus } = useTransactions(business?.id ?? null);
+  const { transactions, status, refreshing, usingDemoData, refetch } = useTransactions(business?.id ?? null);
   const [importExportOpen, setImportExportOpen] = useState(false);
+  const unavailable = usingDemoData || status === "error" ? copy(
+    "Live transactions are unavailable. Export is paused until your business records can be loaded. Import previews remain available.",
+    "تراکنش‌های واقعی در دسترس نیستند. خروجی پس از بازیابی داده‌های کسب‌وکار فعال می‌شود. پیش‌نمایش ورود داده‌ها همچنان ممکن است.",
+  ) : undefined;
   return (
-    <motion.div variants={staggerContainer(0.025)} initial={false} animate="show" className="space-y-4">
-      <SectionCard title={t("importExport.title")} description={t("settings.dataBody")}>
-        <Button variant="outline" onClick={() => setImportExportOpen(true)} className="gap-2"><HardDrive size={14} />{t("importExport.title")}</Button>
-      </SectionCard>
-      <ImportExportModal pending={transactionStatus === "loading"} open={importExportOpen} onClose={() => setImportExportOpen(false)} transactions={transactions} currency={business.currency} />
-    </motion.div>
+    <Section title={t("importExport.title")} description={t("settings.dataBody")}>
+      <div className="settings-row">
+        <div><strong>{business.name}</strong><p>{copy("Active workspace · ", "فضای کاری فعال · ")}<bdi>{business.currency}</bdi></p></div>
+        <Button type="button" variant="outline" onClick={() => setImportExportOpen(true)}><HardDrive size={16} aria-hidden />{t("importExport.title")}</Button>
+      </div>
+      {unavailable && <div className="mt-3"><Alert variant="destructive">{unavailable}</Alert><Button variant="ghost" type="button" onClick={refetch}>{t("common.retry")}</Button></div>}
+      <ImportExportModal key={business.id} pending={status === "loading" || refreshing} exportUnavailable={unavailable} open={importExportOpen} onClose={() => setImportExportOpen(false)} transactions={usingDemoData ? [] : transactions} currency={business.currency} />
+    </Section>
   );
 }
 
-// ─── Main Page ─────────────────────────────────────────────────────────
 export default function SettingsPage() {
   const { t } = useI18n();
+  const copy = useCopy();
   const router = useRouter();
-  const { logout } = useAuth();
   const { isGuest } = usePreview();
+  const { logout } = useAuth();
+  const reduced = useReducedMotion();
   const [activeTab, setActiveTab] = useState<TabId>("profile");
   useEffect(() => {
-    function readTab() {
-      const match = TABS.find(tab => tab.id === location.hash.slice(1));
-      setActiveTab(match?.id ?? "profile");
-    }
+    const readTab = () => setActiveTab(settingsTabFromHash(window.location.hash));
     readTab();
     window.addEventListener("hashchange", readTab);
     return () => window.removeEventListener("hashchange", readTab);
   }, []);
 
-  if (isGuest) {
-    return (
-      <GuestLockedSectionView
-        eyebrow={t("nav.settings")}
-        title={t("settings.title")}
-        description={t("settings.subtitle")}
-        icon={User}
-        reasonKey="preview.signInForSettings"
-        body={t("preview.settingsBody")}
-      />
-    );
-  }
-
-  const tabIcons: Record<TabId, typeof User> = { profile: User, business: Shield, ai: ScanLine, appearance: Palette, language: Globe, data: HardDrive };
+  const groups: Array<{ title: string; items: Array<{ id: TabId; label: string; icon: typeof User; description: string }> }> = [
+    { title: copy("Account & workspace", "حساب و فضای کاری"), items: [
+      { id: "profile" as const, label: t("settings.profile"), icon: User, description: copy("Your account name and profile.", "نام و مشخصات حساب شما.") },
+      { id: "security" as const, label: copy("Security", "امنیت"), icon: Shield, description: copy("Manage your password and account access.", "مدیریت رمز عبور و دسترسی حساب.") },
+      { id: "business" as const, label: t("settings.business"), icon: Briefcase, description: copy("Manage your businesses and currencies.", "مدیریت کسب‌وکارها و ارزها.") },
+    ] },
+    { title: copy("Experience", "تجربه کاربری"), items: [
+      { id: "ai" as const, label: t("settings.aiPreferences"), icon: ScanLine, description: copy("Personalize how RIVA AI explains your records.", "شیوه توضیح داده‌ها توسط هوش مصنوعی ریوا.") },
+      { id: "appearance" as const, label: t("settings.appearance"), icon: Palette, description: copy("Choose a theme for your workspace.", "انتخاب ظاهر فضای کاری.") },
+      { id: "language" as const, label: t("settings.language"), icon: Globe, description: copy("Change the application language.", "تغییر زبان برنامه.") },
+    ] },
+    { title: copy("Privacy & data", "حریم خصوصی و داده‌ها"), items: [
+      { id: "data" as const, label: t("settings.data"), icon: HardDrive, description: copy("Manage your business records and export tools.", "مدیریت داده‌های کسب‌وکار و ابزار خروجی.") },
+    ] },
+  ];
+  const selected = groups.flatMap((group) => group.items).find((item) => item.id === activeTab);
   const tabContent: Record<TabId, React.ReactNode> = {
-    profile: <ProfileTab />,
-    business: <BusinessTab />,
-    ai: <AITab />,
-    appearance: <AppearanceTab />,
-    language: <LanguageTab />,
-    data: <DataTab />,
+    profile: <ProfileTab />, security: <SecurityTab />, business: <BusinessTab />, ai: <AITab />,
+    appearance: <AppearanceTab />, language: <LanguageTab />, data: <DataTab />,
   };
+  const navigate = (id: TabId) => {
+    window.location.hash = id;
+    setActiveTab(id);
+  };
+  const signOut = () => { logout(); router.replace("/home"); };
+  if (isGuest) {
+    return <GuestLockedSectionView eyebrow={t("nav.settings")} title={t("settings.title")}
+      description={t("settings.subtitle")} icon={User} reasonKey="preview.signInForSettings" body={t("preview.settingsBody")} />;
+  }
 
   return (
     <div className="mx-auto w-full max-w-content px-4 pb-8 pt-4 sm:px-6 sm:pt-5">
       <WebappHeader title={t("settings.title")} icon={User} />
-
-      <div className="settings-frame mt-6 flex flex-col gap-5 lg:flex-row lg:gap-6">
-        {/* Desktop/tablet: vertical tab nav */}
-        <nav className="hidden w-52 shrink-0 lg:flex lg:flex-col gap-1">
-          {TABS.map((tab) => {
-            const Icon = tabIcons[tab.id];
-            return (
-              <button
-                key={tab.id}
-                aria-pressed={activeTab === tab.id} onClick={() => { location.hash = tab.id; }}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 text-left",
-                  activeTab === tab.id
-                    ? "bg-surfaceMuted text-ink"
-                    : "text-ink-soft hover:bg-surfaceMuted/60 hover:text-ink"
-                )}
-              >
-                <Icon size={15} strokeWidth={1.8} className={activeTab === tab.id ? "text-signal-600" : "text-ink-faint"} />
-                {t(tab.labelKey)}
-              </button>
-            );
-          })}
-          <Separator className="my-2" />
-          <button
-            onClick={() => { logout(); router.replace("/home"); }}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-rose-700 hover:bg-rose-100/40"
-          >
-            <LogOut size={15} strokeWidth={1.8} />
-            {t("settings.logout")}
-          </button>
-        </nav>
-
-        {/* Mobile: horizontal tab bar */}
-        <div className="flex gap-1 overflow-x-auto pb-1 lg:hidden scrollbar-none">
-          {TABS.map((tab) => {
-            const Icon = tabIcons[tab.id];
-            return (
-              <button
-                key={tab.id}
-                aria-pressed={activeTab === tab.id} onClick={() => { location.hash = tab.id; }}
-                className={cn(
-                  "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium transition-colors whitespace-nowrap",
-                  activeTab === tab.id
-                    ? "bg-surfaceMuted text-ink"
-                    : "text-ink-faint hover:bg-surfaceMuted/50 hover:text-ink"
-                )}
-              >
-                <Icon size={13} strokeWidth={1.8} />
-                {t(tab.labelKey)}
-              </button>
-            );
-          })}
+      <section className="settings-home">
+        <div className="settings-intro"><h2>{copy("Make RIVA yours.", "ریوا را مطابق نیاز خود تنظیم کنید.")}</h2><p>{t("settings.subtitle")}</p></div>
+        <div className="settings-layout">
+          <aside className="settings-directory">
+            <nav className="settings-nav" aria-label={t("settings.title")}>
+              {groups.map((group) => <div key={group.title} className="settings-nav-group">
+                <h3>{group.title}</h3>
+                {group.items.map(({ id, label, icon: Icon }) => (
+                  <button type="button" key={id} aria-current={activeTab === id ? "page" : undefined} onClick={() => navigate(id)}>
+                    <Icon size={18} aria-hidden /><span>{label}</span>
+                  </button>
+                ))}
+              </div>)}
+            </nav>
+            <div className="settings-mobile-picker">
+              <Label htmlFor="settings-category">{copy("Settings category", "بخش تنظیمات")}</Label>
+              <select id="settings-category" value={activeTab} onChange={(event) => navigate(settingsTabFromHash(event.target.value))}>
+                {groups.map((group) => <optgroup key={group.title} label={group.title}>{group.items.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</optgroup>)}
+              </select>
+            </div>
+          </aside>
+          <motion.section key={activeTab} className="settings-panel" aria-labelledby="settings-panel-title"
+              initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: motionDuration(DURATION.base, reduced), ease: EASE_REVEAL }}>
+            <header>
+              <span className="settings-panel-icon" aria-hidden>{selected && <selected.icon size={24} />}</span>
+              <div className="settings-panel-title">
+                <h2 id="settings-panel-title">{selected?.label}</h2>
+                <p>{selected?.description}</p>
+              </div>
+            </header>
+            {tabContent[activeTab]}
+          </motion.section>
+          <div className="settings-utilities">
+              <Link href="/subscriptions">{t("nav.subscriptions")} <ArrowUpRight size={16} aria-hidden /></Link>
+              <Link href="/help"><LifeBuoy size={16} aria-hidden />{t("nav.help")}</Link>
+              <button className="settings-signout" type="button" onClick={signOut}><LogOut size={16} aria-hidden />{t("settings.logout")}</button>
+            </div>
         </div>
-
-        {/* Content area */}
-        <div key={activeTab} className="riva-panel min-w-0 flex-1">
-          {tabContent[activeTab]}
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

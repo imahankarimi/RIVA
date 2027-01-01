@@ -1,267 +1,130 @@
 "use client";
 
-import { useId } from "react";
-
-import { motion, useReducedMotion } from "framer-motion";
-import { DURATION, BAR_CHART_DURATION_MS, EASE_OUT } from "@/lib/motion/tokens";
-
-import { useMemo, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/Chart";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useId, useMemo, useState } from "react";
+import { ArrowDownLeft, ArrowUpRight, ChevronDown, ListFilter } from "lucide-react";
+import { Card } from "@/components/ui/Card";
 import { useI18n } from "@/lib/i18n";
-import { formatCurrency, formatMonthShort } from "@/lib/currency";
+import { formatCurrency, formatMonthShort, type BackendCurrency } from "@/lib/currency";
 import { useChartColors } from "@/components/reports/chartColors";
 import type { Transaction } from "@/lib/types";
 import { deriveReports } from "@/lib/hooks/useReports";
-import type { BackendCurrency } from "@/lib/currency";
+import "../../../design-system/dashboard-finance.css";
 
-type Range = "3" | "6" | "12";
-
-/**
- * Money Movement — ported from the reference's Money Movement card.
- * Money In / Money Out grouped bars, net-flow summary, and a period Select.
- * Built from RIVA's real monthly revenue/expense points.
- */
-export function MoneyMovement({
-  transactions,
-  currency,
-}: {
+export function MoneyMovement({ transactions, currency }: {
   transactions: Transaction[];
   currency: BackendCurrency;
 }) {
   const { t, locale } = useI18n();
-  const CC = useChartColors();
-  const gradientId = useId();
-  const [range, setRange] = useState<Range>("6");
-
-  const budget = useMemo(() => {
-    const n = Number(range);
-    return deriveReports(transactions, n).months;
-  }, [transactions, range]);
-
-  const chartConfig: ChartConfig = {
-    moneyIn: { label: t("overview.revenue"), color: CC.revenue },
-    moneyOut: { label: t("overview.expenses"), color: CC.expenses },
-  };
-
-  const data = budget.map((m) => ({
-    label: formatMonthShort(m.key + "-01T12:00:00", locale),
-    moneyIn: m.revenue,
-    moneyOut: m.expenses,
-  }));
-
+  const colors = useChartColors();
+  const id = useId();
+  const [range, setRange] = useState(6);
+  const [cursor, setCursor] = useState<number | null>(null);
+  const months = useMemo(() => deriveReports(transactions, range).months, [transactions, range]);
   const totals = useMemo(() => {
-    const inTotal = data.reduce((s, d) => s + d.moneyIn, 0);
-    const outTotal = data.reduce((s, d) => s + d.moneyOut, 0);
-    return { in: inTotal, out: outTotal, net: inTotal - outTotal };
-  }, [data]);
-
-  const OPTIONS: { value: Range; label: string }[] = [
-    { value: "3", label: "3" },
-    { value: "6", label: "6" },
-    { value: "12", label: "12" },
-  ];
+    const income = months.reduce((sum, m) => sum + m.revenue, 0);
+    const expenses = months.reduce((sum, m) => sum + m.expenses, 0);
+    return { revenue: income, expenses, net: income - expenses };
+  }, [months]);
+  const money = (value: number) => formatCurrency(value, currency, locale);
+  const label = (key: string) => formatMonthShort(key + "-01T12:00:00", locale);
+  const monthly = locale === "fa" ? "مبالغ ماهانه" : "Monthly amounts";
+  const series = [
+    { key: "revenue", label: t("overview.moneyIn"), color: colors.revenue, depth: colors.revenueDepth, Icon: ArrowDownLeft },
+    { key: "expenses", label: t("overview.moneyOut"), color: colors.expenses, depth: colors.expensesDepth, Icon: ArrowUpRight },
+  ] as const;
+  const index = cursor ?? months.length - 1;
+  const active = months[index]!;
+  const peak = Math.max(...months.map(m => Math.max(m.revenue, m.expenses)));
+  const axis = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
+  const x = (i: number) => 360 * i / (months.length - 1);
+  const y = (value: number) => 160 - (peak ? 148 * value / peak : 0);
 
   return (
-    <Card data-visual="movement">
-      <CardHeader className="flex flex-row flex-wrap gap-2 items-center justify-between space-y-0 pb-0">
-        <CardTitle className="text-base font-semibold">
-          {t("overview.moneyMovement")}
-        </CardTitle>
-        <div className="inline-flex h-10 items-center rounded-md bg-muted p-[3px] text-xs">
-          {OPTIONS.map((o) => (
-            <button
-              key={o.value}
-              aria-pressed={range === o.value}
-              onClick={() => setRange(o.value)}
-              className={cn(
-                "glass-lens relative isolate h-full rounded-[5px] px-2.5 text-[11px] font-medium transition-all",
-                range === o.value
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {range === o.value && (
-                <motion.span
-                  layoutId="money-period"
-                  aria-hidden
-                  transition={{ duration: DURATION.base, ease: EASE_OUT }}
-                  className="absolute inset-0 -z-10 rounded-[5px] bg-background shadow-sm"
-                />
-              )}
-              {o.label}
-              {locale === "fa" ? " ماه" : " mo"}
+    <Card data-visual="movement" className="movement-panel">
+      <div className="insight-heading">
+        <h3>{t("overview.moneyMovement")}</h3>
+        <div className="movement-range">
+          {[3, 6, 12].map(n => (
+            <button type="button" key={n} aria-pressed={range === n}
+              onClick={() => { setRange(n); setCursor(null); }}>
+              {n.toLocaleString(locale)}{locale === "fa" ? " ماه" : " mo"}
             </button>
           ))}
         </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {/* Summary cards */}
-        <div
-          key={range}
-          className="riva-value grid grid-cols-[repeat(auto-fit,minmax(min(100%,140px),1fr))] gap-3 [overflow-wrap:anywhere]"
-        >
-          <div className="flex items-center gap-2.5 rounded-xl bg-fin-revenue-surface px-3 py-2.5 rtl:flex-row-reverse">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-fin-revenue-fill/15">
-              <ArrowDownLeftIcon className="size-4 text-fin-revenue" />
-            </div>
-            <div>
-              <p className="text-[10px] font-medium text-fin-revenue">
-                {t("overview.moneyIn")}
-              </p>
-              <p className="text-sm font-bold tabular-nums text-fin-revenue">
-                {formatCurrency(totals.in, currency, locale)}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2.5 rounded-xl bg-fin-expense-surface px-3 py-2.5 rtl:flex-row-reverse">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-fin-expense-fill/15">
-              <ArrowUpRightIcon className="size-4 text-fin-expense" />
-            </div>
-            <div>
-              <p className="text-[10px] font-medium text-fin-expense">
-                {t("overview.moneyOut")}
-              </p>
-              <p className="text-sm font-bold tabular-nums text-fin-expense">
-                {formatCurrency(totals.out, currency, locale)}
-              </p>
-            </div>
-          </div>
+      </div>
+      <div className="insight-hero movement-hero">
+        <div className="insight-number">
+          <span>{t("overview.netFlow")}</span>
+          <bdi key={range} data-sign={Math.sign(totals.net)}>{formatCurrency(totals.net, currency, locale, { signed: true })}</bdi>
         </div>
-
-        {/* Net flow */}
-        <div className="flex items-center justify-between rounded-lg border border-line px-3 py-2">
-          <span className="text-xs text-muted-foreground">
-            {t("overview.netFlow")}
-          </span>
-          <span
-            className={cn(
-              "text-sm font-bold tabular-nums",
-              totals.net >= 0 ? "text-fin-cash" : "text-fin-negative",
-            )}
-          >
-            <span className="riva-value">
-              {formatCurrency(totals.net, currency, locale, { signed: true })}
-            </span>
-          </span>
+        <div className="movement-chart" dir="ltr">
+          {peak > 0 && <span className="movement-scale">{axis.format(peak)}</span>}
+          <svg key={range} viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden>
+            {[12, 86, 160].map(row => <path key={row} d={`M0 ${row}H360`} stroke={colors.grid} strokeDasharray="3 5" />)}
+            {series.map(({ key, color, depth }) => {
+              // Horizontal tangents keep every interval within its two recorded endpoints.
+              const path = months.map((m, i) => {
+                if (!i) return `M0 ${y(m[key])}`;
+                const mid = (x(i - 1) + x(i)) / 2;
+                return `C${mid} ${y(months[i - 1]![key])} ${mid} ${y(m[key])} ${x(i)} ${y(m[key])}`;
+              }).join(" ");
+              return (
+                <g key={key} stroke={color} fill="none" className="movement-trace">
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <path key={i} d={path} transform={`translate(0 ${160 * i / 16}) scale(1 ${1 - i / 16})`}
+                      stroke={depth} opacity={0.36 * (1 - i / 16)} vectorEffect="non-scaling-stroke" />
+                  ))}
+                  <path d={path} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                </g>
+              );
+            })}
+          </svg>
+          <i className="movement-guide" style={{ insetInlineStart: x(index) / 3.6 + "%" }} />
+          {series.map(({ key, color }) => months.map((m, i) => (
+            <i key={key + m.key} className="movement-point" data-active={index === i} style={{
+              insetInlineStart: x(i) / 3.6 + "%", insetBlockStart: y(m[key]) / 1.7 + "%", color,
+            }} />
+          )))}
+          <input type="range" min={0} max={months.length - 1} value={index} aria-label={monthly}
+            aria-valuetext={`${label(active.key)} ${active.key.slice(0, 4)}, ${series.map(s => s.label + " " + money(active[s.key])).join(", ")}`}
+            onChange={e => setCursor(e.currentTarget.valueAsNumber)}
+            onPointerMove={e => {
+              if (e.pointerType !== "mouse") return;
+              const box = e.currentTarget.getBoundingClientRect();
+              setCursor(Math.max(0, Math.min(range - 1, Math.round((e.clientX - box.left) / box.width * (range - 1)))));
+            }} />
         </div>
-
-        {/* Chart */}
-        <ChartContainer config={chartConfig} className="flow-plot h-[158px] w-full">
-          <BarChart
-            data={data}
-            margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
-            barGap={2}
-          >
-            <defs>
-              <linearGradient
-                id={`${gradientId}-income`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop offset="0%" stopColor={CC.revenue} />
-                <stop offset="100%" stopColor={CC.revenue} stopOpacity={0.48} />
-              </linearGradient>
-              <linearGradient
-                id={`${gradientId}-expense`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop offset="0%" stopColor={CC.expenses} />
-                <stop
-                  offset="100%"
-                  stopColor={CC.expenses}
-                  stopOpacity={0.48}
-                />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke={CC.grid}
-              strokeOpacity={0.4}
-            />
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              fontSize={11}
-              tickMargin={6}
-              tick={{ fill: CC.axis }}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              fontSize={11}
-              tickMargin={4}
-              tick={{ fill: CC.axis }}
-              tickFormatter={(v: number) =>
-                new Intl.NumberFormat(locale, { notation: "compact" }).format(v)
-              }
-            />
-            <ChartTooltip
-              cursor={{ fill: CC.cursor }}
-              content={
-                <ChartTooltipContent
-                  formatter={(v) => formatCurrency(Number(v), currency, locale)}
-                />
-              }
-            />
-            <Bar
-              isAnimationActive={false}
-              animationDuration={BAR_CHART_DURATION_MS}
-              dataKey="moneyIn"
-              fill={`url(#${gradientId}-income)`}
-              radius={[6, 6, 0, 0]}
-              maxBarSize={24}
-            />
-            <Bar
-              isAnimationActive={false}
-              animationDuration={BAR_CHART_DURATION_MS}
-              dataKey="moneyOut"
-              fill={`url(#${gradientId}-expense)`}
-              radius={[6, 6, 0, 0]}
-              maxBarSize={24}
-            />
-          </BarChart>
-        </ChartContainer>
-        <details className="flow-details">
-          <summary>
-            {locale === "fa" ? "مبالغ ماهانه" : "Monthly amounts"}
-          </summary>
-          <div className="monthly-list">
-          {budget
-            .slice()
-            .reverse()
-            .map((m) => (
-              <div key={m.key}>
-                <span>
-                  {formatMonthShort(m.key + "-01T12:00:00", locale)}{" "}
-                  {m.key.slice(0, 4)}
-                </span>
-                <bdi className="text-fin-revenue">
-                  {formatCurrency(m.revenue, currency, locale)}
-                </bdi>
-                <bdi className="text-fin-expense">
-                  {formatCurrency(-m.expenses, currency, locale)}
-                </bdi>
-              </div>
-            ))}
+        <div className="movement-axis" dir="ltr">
+          {months.map((m, i) => (
+            <span key={m.key} data-active={index === i}>{range < 12 || i % 2 === index % 2 ? label(m.key) : ""}</span>
+          ))}
+        </div>
+      </div>
+      <div className="movement-totals" data-long={series.some(s => money(totals[s.key]).length > 13)}>
+        {series.map(({ key, label: title, Icon }) => (
+          <div key={key}>
+            <span><Icon size={16} aria-hidden />{title}</span>
+            <bdi>{money(totals[key])}</bdi>
           </div>
-        </details>
-      </CardContent>
+        ))}
+      </div>
+      <div className="movement-month" aria-hidden>
+        <span>{label(active.key)} {active.key.slice(0, 4)}</span>
+        <bdi>{money(active.revenue)}</bdi>
+        <bdi>{money(-active.expenses)}</bdi>
+      </div>
+      <details className="movement-details">
+        <summary><ListFilter size={16} aria-hidden />{monthly}<ChevronDown size={16} aria-hidden /></summary>
+        <div className="movement-history">
+          {months.slice().reverse().map(m => (
+            <div key={m.key} className="movement-month">
+              <span>{label(m.key)} {m.key.slice(0, 4)}</span>
+              <bdi>{money(m.revenue)}</bdi>
+              <bdi>{money(-m.expenses)}</bdi>
+            </div>
+          ))}
+        </div>
+      </details>
     </Card>
   );
 }

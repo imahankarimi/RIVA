@@ -1,5 +1,6 @@
 "use client";
 
+import { AskWorkspace } from "@/components/advisor/AskWorkspace";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Compass } from "lucide-react";
@@ -173,7 +174,7 @@ function WorkspaceView() {
             </article>;
           })}
           {page === "forecasts" && <Scenarios data={data} save={save} money={money} />}
-          {page === "ask" && <section className="adv-panel"><h3>{t("preview.assistantTitle")}</h3><p>{t("webapp.home.aiBody")}</p><Link href="/assistant">RIVA AI <ArrowUpRight size={16} /></Link></section>}
+          {page === "ask" && <AskWorkspace key={business.id} data={data} businessName={business.name} currency={business.currency}/>}
           {["actions","goals","memory"].includes(page) && <>
             <p>{l("Private to you in this business. Changes never post to the ledger.", "خصوصی برای شما در این کسب‌وکار. این تغییرات سند حسابداری ایجاد نمی‌کنند.")}</p>
             <Planner key={page} kind={page === "goals" ? "goal" : page === "actions" ? "action" : "memory"}

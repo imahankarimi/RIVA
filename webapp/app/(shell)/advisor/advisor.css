@@ -32,8 +32,8 @@
 .adv-trend { display:flex; height:10rem; overflow-x:auto; }
 .adv-trend button { position:relative; flex:1 0 2rem; background:transparent; border:none; padding:0; }
 .adv-trend button::before { content:""; position:absolute; inset:50% 0 auto; border-top:var(--panel-edge); }
-.adv-trend i { position:absolute; inset-inline:22%; border-radius:.25rem; background:rgb(var(--c-fin-revenue-fill)); }
-.adv-trend i[style*="top:"] { background:rgb(var(--c-fin-expense-fill)); }
+.adv-trend i { position:absolute; inset-inline:22%; border-radius:.25rem; background:linear-gradient(to bottom, rgb(var(--c-fin-revenue-fill)), rgb(var(--c-fin-revenue-depth))); }
+.adv-trend i[style*="top:"] { background:linear-gradient(to bottom, rgb(var(--c-fin-expense-depth)), rgb(var(--c-fin-expense-fill))); }
 .adv-trend button[aria-pressed=true] { outline:2px solid rgb(var(--c-brand-electric-blue)); outline-offset:-2px; }
 .adv-trend small { position:absolute; inset:auto 0 0; font-size:.6875rem; }
 @container workspace (min-width: 48rem) {

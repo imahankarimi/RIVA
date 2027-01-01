@@ -84,7 +84,7 @@ export function MonthProjection({ budgets, dailySpending, currency }: { budgets:
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="rgb(var(--c-fin-expense-fill))" stopOpacity={0.42} />
-                <stop offset="100%" stopColor="rgb(var(--c-fin-expense-fill))" stopOpacity={0.04} />
+                <stop offset="100%" stopColor={"rgb(var(--c-fin-expense-depth))"} stopOpacity={0.04} />
               </linearGradient>
             </defs>
             <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={10} tickMargin={4} />

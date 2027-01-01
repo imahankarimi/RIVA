@@ -202,12 +202,16 @@
   & bdi { display:block; margin-top:48px; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   & strong { font-size:28px; letter-spacing:-.035em; }
   & .ledger-seal { opacity:.85; bottom:-32px; width:230px; }
+  /* Keep each masked seal stable while its visibility changes between types. */
+  & .composer-seal-layer { position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:0; }
+  & .composer-seal-layer[data-active=true] { opacity:1; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .account-composer[open] { animation:composer-in .32s ease-out; }
   .account-composer[open] .composer-card { animation:composer-in .55s ease-out; }
-  .composer-card .ledger-seal { transition:stroke .45s,rotate .65s; }
-  .account-composer:has(label:nth-of-type(even) input:checked) .ledger-seal { rotate:65deg; }
+  .composer-card .composer-seal-layer { transition:opacity .45s; }
+  .composer-card .ledger-seal { transition:rotate .65s; }
+  .composer-card:is([data-kind="liability"], [data-kind="expense"]) .ledger-seal { rotate:65deg; }
 }
 @keyframes composer-in { from { opacity:0; transform:translateY(14px) scale(.96); } }
 @media(max-width:740px) {

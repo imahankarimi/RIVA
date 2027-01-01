@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, FileSpreadsheet, Landmark, Network } from "lucide-react";
+import { ArrowDown, ArrowUpRight, FileSpreadsheet, Landmark, Network } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { ConnectionEngine } from "./ConnectionEngine";
 import s from "./IntelligenceStory.module.css";
 
 const sources = [
@@ -59,31 +60,52 @@ const outputs = [
   },
 ] as const;
 
-function Miniature({ index }: { index: number }) {
+function OutputPlot({ index }: { index: number }) {
+  const { t, locale } = useI18n();
   const values: readonly number[] = outputs[index]!.trend;
-  const max = Math.max(...values);
-  const min = Math.min(0,...values);
-  const y = (v:number) => 31 - (v-min)/(max-min)*27;
-  const points = values.map((v,i)=>`${2+i*96/(values.length-1)},${y(v)}`).join(" ");
-  return <svg className={s.mini} viewBox="0 0 100 35" aria-hidden>
-    {index===3 ? <>
-      <rect x="1" y="12" width="98" height="11" rx="3" fill="currentColor" opacity=".22"/>
-      <rect x="1" y="12" width="41" height="11" rx="3" fill="currentColor"/>
-    </> : index===2 || index===5 ? values.map((v,i)=>
-      <rect key={i} x={i*100/values.length+2} y={y(v)} width={100/values.length-4}
-        height={32-y(v)} rx="2" fill="currentColor" opacity={i===values.length-1?1:.48}/>)
-    : <>
-      <path d={`M2 ${y(0)} H98`} stroke="currentColor" opacity=".35"/>
-      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2"
-        strokeLinejoin="round" strokeDasharray={index===4?"5 4":undefined}/>
-      <circle cx="98" cy={y(values[values.length-1]!)} r="2.6" fill="currentColor"/>
-    </>}
-  </svg>;
+  const low = Math.min(0, ...values);
+  const height = Math.max(...values) - low;
+  const y = (value: number) => 70 - (value - low) * 62 / height;
+  const points = values.map((v, i) => [6 + i * 308 / (values.length - 1), y(v)] as const);
+  const path = points.map(([x, top], i) => {
+    if (!i) return `M${x} ${top}`;
+    const [prev, bottom] = points[i - 1]!;
+    const mid = (prev + x) / 2;
+    return index === 4 ? `L${x} ${top}` : `C${mid} ${bottom} ${mid} ${top} ${x} ${top}`;
+  }).join(" ");
+  const labels = [["start", "end"], ["start", "march"], ["buyers"], ["share"], ["now", "six"], ["q1", "q2"]][index]!;
+  const endpoint = (value:number) => {
+    if (index === 0) return new Intl.NumberFormat(locale, {style:"percent"}).format(value / 100);
+    if (index === 2 || index === 3) return "";
+    return new Intl.NumberFormat(locale, {style:"currency",currency:"USD",maximumFractionDigits:0}).format(value * 1000);
+  };
+  return <div className={s.plot} dir="ltr" aria-hidden>
+    <svg viewBox="0 0 320 78" preserveAspectRatio="none">
+      {index === 3 ? Array.from({length: 50}, (_, i) =>
+        <rect key={i} x={i * 6.4} y="14" width="4" height="50" rx="2" fill="currentColor" opacity={i * 2 < values[0]! ? 1 : .2} />)
+      : index === 2 || index === 5 ? values.map((v, i) => {
+        const step = 320 / values.length;
+        return <rect key={i} x={i * step + 4} y={y(v)} width={step - 8} height={70 - y(v)}
+          rx="3" fill="currentColor" opacity={i === values.length - 1 ? 1 : .42}/>;
+      }) : <>
+        <defs><linearGradient id="output-area" x2="0" y2="1">
+          <stop stopColor="currentColor" stopOpacity=".36"/>
+          <stop offset="1" stopColor="currentColor" stopOpacity=".02"/>
+        </linearGradient></defs>
+        <path d={path + ` L314 ${y(0)} H6 Z`} fill="url(#output-area)"/>
+        <path d={`M0 ${y(0)} H320`} stroke="currentColor" opacity=".45" strokeDasharray="3 4"/>
+        <path d={path} stroke="currentColor" fill="none" strokeWidth="2.5" strokeDasharray={index === 4 ? "6 5" : undefined}/>
+        {points.map(([x, top], i) => <circle key={i} cx={x} cy={top} r="4" fill="var(--campaign-night)" stroke="currentColor" strokeWidth="2"/>)}
+      </>}
+    </svg>
+    <div>{labels.map((key, i) => <span key={key} dir="auto">
+        {t("cashComparison." + key)} <bdi>{endpoint(i ? values[values.length - 1]! : values[0]!)}</bdi>
+      </span>)}</div>
+  </div>;
 }
 
 function Streams({ selected }: { selected: number }) {
-  // Six 9% rows, plus 22% for the expanded finding and 24% for Advisor.
-  const ports = outputs.map((_,i)=>4.5+9*i+(i>selected?22:i===selected?11:0));
+  const ports = outputs.map((_, i) => 8 + i * 6);
   return <svg className={s.streams} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
     {[10,30,50,70,90,...ports,88].map((y,i) => {
       const input = i < 5;
@@ -101,10 +123,20 @@ function Streams({ selected }: { selected: number }) {
 }
 
 export function IntelligenceStory() {
-  const fa = useI18n().dir === "rtl";
-  const [selected, select] = useState(0);
+  const {dir,t}=useI18n();
+  const fa=dir==="rtl";
+  const [selected, select] = useState(1);
+  const root=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const section=root.current!;
+    const observer=new IntersectionObserver(([entry])=>section.toggleAttribute("data-visible",!!entry?.isIntersecting));
+    observer.observe(section);
+    return ()=>observer.disconnect();
+  },[]);
   const example = outputs[selected]!;
-  return <section id="riva-ai" aria-labelledby="connect-title" className={s.section}>
+  const value = selected === 4 ? t("cashComparison.runway") : example.value;
+  const display = fa ? value.replace(/\d/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]!).replace("%", "٪") : value;
+  return <section ref={root} id="riva-ai" aria-labelledby="connect-title" className={s.section}>
     <div className={s.content}>
       <div className={s.intro}>
         <h2 id="connect-title"><span>{fa ? "همه چیز را متصل کنید." : "Connect Everything."}</span>{" "}
@@ -114,45 +146,44 @@ export function IntelligenceStory() {
       <div className={s.map} dir="ltr">
         <div className={s.sources}>
           <h3>{fa ? "منابع داده در برنامه توسعه" : "Planned data sources"}</h3>
-          <ul>{sources.map(([name, slug]) => {
+          <ul>{sources.map(([name, slug],index) => {
             const Icon = symbols[name];
-            return <li key={name}>
-              {slug ? <Image unoptimized src={`/sources/${slug}.svg`} alt="" width={32} height={32} />
-                : Icon && <Icon aria-hidden />}
+            return <li key={name} style={{animationDelay:`calc(var(--dur-stagger) * ${index%3+Math.floor(index/3)})`}}>
+              <div>{slug ? <Image unoptimized src={`/sources/${slug}.svg`} alt="" width={32} height={32} />
+                : Icon ? <Icon aria-hidden /> : <FileSpreadsheet aria-hidden/>}</div>
               <span>{name}</span>
             </li>;
           })}</ul>
         </div>
         <Streams selected={selected}/>
-        <div className={s.core}>
-          <Image unoptimized src="/brand/riva-logo-dark.svg" width={180} height={45} alt="RIVA"/>
-          <span>{fa ? "هوش مالی" : "Financial intelligence"}</span>
-        </div>
+        <ConnectionEngine selected={selected}/>
         <div className={s.results} role="group" aria-labelledby="outputs-title" aria-describedby="output-help" dir={fa ? "rtl" : "ltr"}>
           <p className="sr-only" id="output-help">{fa ? "برای دیدن یک پرسش نمونه، موضوع را انتخاب کنید." : "Select an output to see a sample finding, an Advisor recommendation and a question for RIVA AI."}</p>
           <h3 id="outputs-title">{fa ? "نتایج هوشمند" : "Intelligent outputs"}</h3>
           <small className={s.sample}>{fa ? "نمونه" : "Examples"}</small>
-          {outputs.map((item, i) => {
-            const active = selected === i;
-            return <button type="button" key={item.title[0]} aria-pressed={active}
-              aria-controls="riva-question output-advice" aria-label={active ? undefined : item.title[fa?1:0]} onClick={()=>select(i)}>
-              <span className={s.name}>{item.title[fa?1:0]}</span>
-              <Miniature index={i}/>
-              {active && <span className={s.finding}>
-                <bdi>{item.value}</bdi>
-                <span><span className={s.mobileSample}>{fa ? "مثال · " : "Example · "}</span>{item.finding[fa?1:0]}</span>
-              </span>}
-            </button>;
-          })}
+          <div className={s.readout} id="output-finding" aria-live="polite">
+            <div key={selected}>
+              <h4>{example.title[fa ? 1 : 0]}</h4>
+              <bdi>{display}</bdi>
+              <OutputPlot index={selected}/>
+              <p>{example.finding[fa ? 1 : 0]}</p>
+            </div>
+          </div>
+          <div className={s.choices}>
+            {outputs.map((item, i) => <button type="button" key={item.title[0]}
+              aria-pressed={selected === i} aria-controls="output-finding riva-question output-advice"
+              onClick={() => select(i)}>{item.title[fa ? 1 : 0]}</button>)}
+          </div>
           <a className={s.advisor} href="#advisor">
-            <strong>RIVA Advisor<ArrowUpRight aria-hidden /></strong>
-            <span id="output-advice">{example.action[fa?1:0]}</span>
+            <strong>{t("advisorStory.brand")}<ArrowUpRight aria-hidden /></strong>
+            <span id="output-advice" key={selected}>{example.action[fa?1:0]}</span>
           </a>
         </div>
       </div>
       <div className={s.question} id="riva-question" aria-live="polite">
-        <span>{fa ? "نمونه پرسش از ریوا" : "Ask RIVA AI"}</span>
-        <p>{example.question[fa?1:0]}</p>
+        <span>{t("landingStory.questionLabel")}</span>
+        <p key={selected}>{example.question[fa?1:0]}</p>
+        <a href="#reach">{t("landingStory.seeExample")}<ArrowDown size={15}/></a>
       </div>
     </div>
   </section>;

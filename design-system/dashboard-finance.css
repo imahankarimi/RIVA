@@ -1,0 +1,187 @@
+.movement-panel[data-slot="card"], .finance-panel.spending-panel {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  height: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3) 0;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: rgb(var(--c-ink));
+  --paper: rgb(var(--c-brand-midnight-navy));
+  --light: rgb(var(--c-brand-soft-white));
+  --muted-ink: rgb(var(--c-ink-soft));
+}
+.insight-heading, .movement-range, .movement-details summary, .movement-month, .spending-focus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.insight-heading {
+  justify-content: space-between;
+  min-height: var(--touch-min);
+  padding-inline: var(--space-2);
+  flex-wrap: wrap;
+}
+.insight-heading h3 { font-size: 16px; font-weight: 600; }
+.insight-heading a { display: flex; align-items: center; min-height: var(--touch-min); font-weight: 500; }
+.movement-range { gap: 0; }
+.movement-range button {
+  position: relative;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  font-size: var(--type-size-label);
+  color: var(--muted-ink);
+}
+.movement-range button[aria-pressed=true] { color: rgb(var(--c-ink)); font-weight: 600; }
+.movement-range button[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-2);
+  inset-block-end: var(--space-1);
+  height: 2px;
+  background: var(--riva-interaction);
+}
+.insight-hero {
+  display: flex;
+  color: var(--light);
+  border-radius: var(--r-xl);
+  background: radial-gradient(ellipse at 78% 75%, rgb(var(--c-brand-bright-cyan) / .14), transparent 64%), var(--paper);
+  border: 1px solid rgb(var(--c-brand-bright-cyan) / .24);
+  padding: var(--space-5);
+}
+.insight-number { min-width: 0; }
+.insight-number > span { font-size: var(--type-size-ui); opacity: .85; }
+.insight-number > bdi {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: clamp(23px, 8cqw, 36px);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+  font-weight: 600;
+  margin-block-start: var(--space-1);
+}
+.insight-number [data-sign="-1"] { color: color-mix(in srgb, rgb(var(--c-fin-expense-fill)) 65%, var(--light)); }
+.insight-number [data-sign="1"] { color: color-mix(in srgb, rgb(var(--c-fin-revenue-fill)) 65%, var(--light)); }
+.movement-hero { flex: 1; flex-direction: column; padding-block-end: var(--space-3); }
+.movement-chart {
+  flex: 1;
+  min-height: 168px;
+  position: relative;
+  margin: var(--space-5) var(--space-2) var(--space-1);
+}
+.movement-scale { position: absolute; inset-block-end: 100%; font-size: 11px; opacity: .8; }
+.movement-chart svg, .movement-chart input, .spending-wheel svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.movement-chart input { cursor: crosshair; opacity: 0; margin: 0; }
+.movement-chart:has(input:focus-visible) { outline: 2px solid var(--light); outline-offset: var(--space-1); }
+.movement-guide { position: absolute; inset-block: 0 6%; border-inline-start: 1px dashed rgb(var(--c-brand-soft-white) / .4); }
+.movement-point {
+  position: absolute;
+  translate: -50% -50%;
+  width: var(--space-2);
+  aspect-ratio: 1;
+  background: var(--paper);
+  border: 2px solid currentColor;
+  border-radius: var(--r-pill);
+}
+.movement-point[data-active=true] { background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 22%, transparent); }
+.movement-axis { display: flex; justify-content: space-between; font-size: 11px; }
+.movement-axis span { white-space: nowrap; width: var(--space-4); display: flex; justify-content: center; opacity: .7; }
+.movement-axis [data-active=true] { opacity: 1; font-weight: 600; }
+.movement-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-2);
+}
+.movement-totals span { display: flex; align-items: center; gap: var(--space-1); font-size: var(--type-size-ui); color: var(--muted-ink); }
+.movement-totals bdi { display: block; width: fit-content; max-width: 100%; margin-block-start: var(--space-1); font-size: clamp(15px, 5cqw, 22px); font-weight: 600; letter-spacing: -.03em; }
+.movement-totals div:first-child svg, .movement-month bdi:first-of-type { color: rgb(var(--c-fin-revenue)); }
+.movement-totals div:last-child svg, .movement-month bdi:last-child { color: rgb(var(--c-fin-expense)); }
+.movement-month {
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-2);
+  font-size: var(--type-size-ui);
+  font-weight: 500;
+  border-block-start: 1px solid rgb(var(--c-line));
+}
+.movement-month span { margin-inline-end: auto; color: var(--muted-ink); }
+.movement-details summary {
+  list-style: none;
+  min-height: 54px;
+  padding-inline: var(--space-2);
+  cursor: pointer;
+  font-size: var(--type-size-ui);
+  font-weight: 500;
+  border-block-start: 1px solid rgb(var(--c-line));
+}
+.movement-details summary::-webkit-details-marker { display: none; }
+.movement-details svg { color: var(--muted-ink); }
+.movement-details svg:last-child { margin-inline-start: auto; }
+.movement-details[open] svg:last-child { rotate: 180deg; }
+.movement-history { max-height: 260px; overflow: auto; scrollbar-width: thin; }
+.spending-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 37%); align-items: center; gap: var(--space-2); padding-inline-end: var(--space-3); }
+.spending-hero .insight-number > bdi { font-size: clamp(19px, 7cqw, 32px); }
+.spending-focus { margin-block-start: var(--space-4); }
+.spending-focus i, .spending-swatch { width: var(--space-2); height: var(--space-2); flex: none; border-radius: var(--r-pill); }
+.spending-wheel { min-width: 0; width: 100%; aspect-ratio: 1; position: relative; display: grid; place-items: center; }
+.spending-wheel svg { rotate: -90deg; }
+.spending-wheel circle[data-active] { stroke-width: 14; opacity: .82; }
+.spending-wheel circle[data-active=true] { stroke-width: 23; opacity: 1; }
+.spending-grooves { stroke: var(--paper); }
+.spending-wheel bdi { font-weight: 600; font-size: clamp(13px, 4.5cqw, 20px); }
+.spending-panel .finance-rows { margin: 0; padding: 0 var(--space-2) var(--space-2); }
+.spending-panel .finance-rows > details > summary {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  min-height: var(--touch-min);
+}
+.spending-panel summary small { color: var(--muted-ink); font-size: var(--type-size-label); }
+.spending-panel summary bdi { font-weight: 600; }
+.spending-panel .expense-ribbon {
+  grid-column: 2 / -1;
+  height: var(--space-1);
+  background: rgb(var(--c-line));
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.expense-ribbon i { display: block; height: 100%; transform-origin: left; }
+.expense-ribbon:dir(rtl) i { transform-origin: right; }
+.spending-hero[data-long=true] .insight-number > bdi { font-size: clamp(16px, 5.5cqw, 28px); }
+@container (max-width: 360px) {
+  .spending-hero[data-long=true] { display: grid; grid-template-columns: 1fr; }
+  .spending-hero[data-long=true] .insight-number > bdi { font-size: clamp(18px, 7cqw, 24px); }
+  .spending-hero[data-long=true] .spending-wheel { justify-self: center; width: 42%; }
+  .movement-totals[data-long=true] { grid-template-columns: 1fr; }
+}
+@container (max-width: 310px) {
+  .insight-heading { padding-inline: 0; }
+  .insight-hero { padding-inline: var(--space-3); }
+  .spending-hero { grid-template-columns: minmax(0, 1fr); }
+  .spending-wheel { justify-self: center; width: 42%; }
+  .movement-totals { grid-template-columns: 1fr; }
+}
+@media (hover: hover) {
+  .movement-details summary:hover, .movement-range button:hover { color: var(--riva-interaction); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .movement-trace { animation: finance-draw var(--dur-chart) var(--ease-reveal); }
+  .insight-number > bdi, .movement-history { animation: finance-rise var(--dur-moderate) var(--ease-riva); }
+  .spending-wheel svg { animation: finance-turn var(--dur-donut-chart) var(--ease-reveal); }
+  .spending-wheel circle { transition: stroke-width var(--dur-base) var(--ease-riva), opacity var(--dur-base) var(--ease-riva); }
+  .expense-ribbon i { animation: finance-grow var(--dur-bar-chart) var(--ease-reveal); }
+  .movement-details svg { transition: rotate var(--dur-base) var(--ease-riva); }
+}
+@keyframes finance-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes finance-rise { from { opacity: .5; translate: 0 var(--space-2); } }
+@keyframes finance-turn { from { opacity: 0; rotate: -125deg; } }
+@keyframes finance-grow { from { scale: 0 1; } }

@@ -1,7 +1,8 @@
 """Email delivery log — stores what was sent, for idempotency and support.
 
-One row per (user_id, email_type). The unique constraint is what makes the
-Welcome Email send-once even if a signup is retried or a job is replayed.
+One row per (user_id, email_type, event_key): welcome uses the fixed
+account event, verification/reset use an existing token record ID. No raw
+token, email address, provider payload or message body is stored.
 """
 
 import uuid
@@ -30,8 +31,10 @@ class EmailDelivery(Base):
     # welcome | verification | password_reset | security | payment
     email_type: Mapped[str] = mapped_column(String(32), nullable=False)
 
+    event_key: Mapped[str] = mapped_column(String(64), nullable=False, default="account", server_default="account")
+
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
-    # pending | accepted | failed
+    # pending | accepted | delayed | delivered | bounced | complained | failed
 
     provider: Mapped[str] = mapped_column(String(24), nullable=False, default="resend")
 
@@ -46,6 +49,23 @@ class EmailDelivery(Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     __table_args__ = (
-        UniqueConstraint("user_id", "email_type", name="uq_email_deliveries_user_type"),
+        UniqueConstraint("user_id", "email_type", "event_key", name="uq_email_deliveries_user_type_event"),
+        Index("ix_email_deliveries_provider_message_id", "provider_message_id"),
         Index("ix_email_deliveries_user_id", "user_id"),
     )
+
+
+class EmailDeliveryEvent(Base):
+    """Minimal verified webhook receipt; event processing is replay-safe.
+
+    Unknown messages are recorded without recipient data so an event racing
+    the API acceptance can be reconciled after its delivery row is updated.
+    """
+    __tablename__ = "email_delivery_events"
+
+    event_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    provider_message_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    delivery_id: Mapped[str | None] = mapped_column(ForeignKey("email_deliveries.id", ondelete="CASCADE"), nullable=True)
+    event_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+    __table_args__ = (Index("ix_email_delivery_events_message_id", "provider_message_id"),)

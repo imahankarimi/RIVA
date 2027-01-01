@@ -4,8 +4,8 @@
   --muted: rgb(var(--c-ink-faint));
   --accent: var(--riva-interaction);
   --tint: color-mix(in srgb, var(--accent) 10%, transparent);
-  --green: #008366;
-  --red: #c85032;
+  --green: rgb(var(--c-fin-positive));
+  --red: rgb(var(--c-fin-negative));
   background: rgb(var(--c-surface-muted));
   color: rgb(var(--c-ink));
   display: flex;
@@ -164,11 +164,11 @@
   & nav button svg {
     color: var(--muted);
   }
-  & nav button:hover {
+  & nav button:not([aria-current="page"]):hover {
     border-color: rgb(var(--c-line) / 0.5);
   }
-  & nav button:hover,
-  & nav button:hover svg {
+  & nav button:not([aria-current="page"]):hover,
+  & nav button:not([aria-current="page"]):hover svg {
     color: rgb(var(--c-ink));
   }
   & nav button[aria-current="page"] {
@@ -183,7 +183,7 @@
   & nav small {
     margin-left: auto;
     border: 1px solid rgb(var(--c-line) / 0.4);
-    background: rgb(var(--c-surface) / 0.4);
+    background: rgb(var(--c-surface));
     padding: 2px 6px;
     font-size: 10.5px;
     font-weight: 500;
@@ -192,7 +192,7 @@
   }
   & nav.bottom {
     flex: none;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgb(var(--c-line-soft));
   }
   & .selected,
   & .card.selected {
@@ -226,9 +226,10 @@
     height: 18px;
   }
   & article {
-    max-width: 1390px;
-    padding: 32px 3.6% 80px;
-    margin: auto;
+    width: 100%;
+    max-width: var(--content-max);
+    padding: var(--space-6) var(--space-6) 80px;
+    margin: 0;
     display: grid;
     gap: 20px;
     grid-template-columns: 100%;
@@ -562,8 +563,6 @@
   }
 }
 .dark .advisor {
-  --green: #4adaba;
-  --red: #ff947a;
   background: rgb(var(--c-paper));
   color-scheme: dark;
 }
@@ -692,7 +691,7 @@
     display: none;
   }
   .advisor article {
-    padding: 22px 15px 80px;
+    padding: var(--space-6) var(--space-4) 80px;
     gap: 15px;
   }
   .advisor h1 {
@@ -767,8 +766,8 @@
   min-height: 44px;
   margin-top: 6px;
   border-radius: var(--r-md);
-  color: rgb(var(--c-sidebar-accent-foreground));
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: rgb(var(--c-ink-soft));
+  background: transparent;
   font-size: 13px;
   font-weight: 550;
   white-space: nowrap;
@@ -777,7 +776,8 @@
 .advisor .riva-return svg { flex: none; }
 .advisor.compact .riva-return span { display: none; }
 .advisor .riva-return:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, currentColor 15%, transparent);
+  background: rgb(var(--c-surface-muted));
+  color: rgb(var(--c-ink));
 }
 @media (prefers-reduced-motion: no-preference) {
   .advisor .riva-return { transition: background-color .18s ease, scale .14s ease; }

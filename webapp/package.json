@@ -8,7 +8,11 @@
     "start": "next start -H 127.0.0.1 -p 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "design:check": "node ../design-system/validate.mjs"
+    "design:check": "node ../design-system/validate.mjs && node ../design-system/quality.mjs",
+    "design:tokens": "node ../design-system/validate.mjs",
+    "design:test": "node ../design-system/run-tests.mjs webapp",
+    "design:report": "node ../design-system/quality.mjs --report",
+    "design:visual": "node ../design-system/visual-check.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

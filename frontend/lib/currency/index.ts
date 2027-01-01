@@ -61,7 +61,7 @@ export function formatCurrency(
     const prefix = negative && rounded !== 0n ? "−" : opts.signed && rounded !== 0n ? "+" : "";
     return wholeUnit ? `${prefix}${digits} ${locale === "fa" ? meta.nameFa : currency}` : `${prefix}${meta.symbol ?? ""}${digits}`;
   }
-  const sign = opts.signed && amount !== 0 ? (amount > 0 ? "+" : "−") : "";
+  const sign = amount < 0 ? "−" : opts.signed && amount > 0 ? "+" : "";
   const magnitude = Math.abs(amount);
   const meta = CURRENCY_META[currency];
 

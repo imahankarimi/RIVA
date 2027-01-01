@@ -38,12 +38,14 @@ function extensionOf(filename: string): string {
 
 export function ImportExportModal({
   pending = false,
+  exportUnavailable,
   open,
   onClose,
   transactions,
   currency,
 }: {
   pending?: boolean;
+  exportUnavailable?: string;
   open: boolean;
   onClose: () => void;
   transactions: Transaction[];
@@ -53,14 +55,14 @@ export function ImportExportModal({
   const [tab, setTab] = useState<"export" | "import">("export");
 
   return (
-    <Modal open={open} onClose={onClose} title={t("importExport.title")} maxWidthClassName="max-w-xl">
+    <Modal icon={tab === "export" ? Download : Upload} open={open} onClose={onClose} title={t("importExport.title")} maxWidthClassName="max-w-xl">
       <div className="mb-4 flex gap-1.5 rounded-lg bg-surfaceMuted p-1">
         {(["export", "import"] as const).map((id) => (
           <button
             key={id}
             aria-pressed={tab === id}
             onClick={() => setTab(id)}
-            className={`glass-lens flex-1 rounded-md py-2 text-[13px] font-medium transition-colors duration-150 ${
+            className={`flex-1 rounded-md py-2 text-[13px] font-medium transition-colors duration-150 ${
               tab === id ? "bg-surface text-ink shadow-subtle" : "text-ink-faint hover:text-ink-soft"
             }`}
           >
@@ -71,7 +73,7 @@ export function ImportExportModal({
 
       <div key={tab} className="riva-state">
         {tab === "export" ? (
-          pending ? <PendingSignal label={t("common.loading")} /> : <ExportPanel transactions={transactions} currency={currency} />
+          pending ? <PendingSignal label={t("common.loading")} /> : exportUnavailable ? <p role="alert" className="rounded-md border border-line p-4 text-riva-ui text-ink-soft">{exportUnavailable}</p> : <ExportPanel transactions={transactions} currency={currency} />
         ) : (
           <ImportPanel />
         )}
@@ -181,7 +183,7 @@ function ExportPanel({ transactions }: { transactions: Transaction[]; currency: 
           <>
             <p className="my-2">{scoped.length} {t("nav.transactions")} · <bdi>{preview.period.replace(" to ", " – ")}</bdi></p>
             {preview.groups.map(g => (
-              <div key={g.currency} className="grid grid-cols-3 gap-2 border-t border-line-soft pt-2 tabular-nums">
+              <div key={g.currency} className="grid grid-cols-1 sm:grid-cols-3 gap-2 border-t border-line-soft pt-2 tabular-nums">
                 {[[t("nav.income"),g.money(g.total.income)],[t("nav.expenses"),g.money(g.total.expenses)],[fa?"خالص":"Net",g.money(g.total.net)]].map(([label,value])=>(
                   <div key={label} className="min-w-0 break-words">
                     {label} · {g.currency}
@@ -288,6 +290,14 @@ function ImportPanel() {
   return (
     <div className="flex flex-col gap-4">
       <div
+        role="button"
+        tabIndex={0}
+        onKeyDown={event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -345,7 +355,7 @@ function ImportPanel() {
 
       {stage === "preview" && preview && (
         <div className="overflow-hidden rounded-md border border-line-soft">
-          <div className="max-h-40 overflow-auto">
+          <div className="max-h-40 overflow-auto" tabIndex={0}>
             <table className="w-full text-[12px]">
               <thead className="bg-surfaceMuted text-ink-faint">
                 <tr>

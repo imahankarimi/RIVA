@@ -1,0 +1,317 @@
+.dashboard-metric {
+  --metric-color: var(--c-fin-cash-fill);
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: rgb(var(--c-surface));
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-metric[data-metric="revenue"] { --metric-color: var(--c-fin-revenue-fill); --metric-depth: var(--c-fin-revenue-depth); }
+.dashboard-metric[data-metric="expenses"] { --metric-color: var(--c-fin-expense-fill); --metric-depth: var(--c-fin-expense-depth); }
+.dashboard-metric[data-metric="balance"] {
+  --tone: var(--c-brand-bright-cyan);
+  --metric-color: var(--tone);
+  color: rgb(var(--c-brand-soft-white));
+  border-color: rgb(var(--tone) / .28);
+  background: radial-gradient(ellipse at 75% 65%, rgb(var(--tone) / .22), transparent 58%), rgb(var(--c-brand-midnight-navy));
+}
+.metric-face {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  overflow-wrap: anywhere;
+  color: rgb(var(--c-ink));
+}
+.metric-face h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  font-size: var(--type-size-body);
+  color: rgb(var(--c-ink-soft));
+}
+.metric-face h3 svg { color: color-mix(in srgb, rgb(var(--metric-color)) 72%, currentColor); }
+.metric-value {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-block: var(--space-2);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.045em;
+  font-size: clamp(17px, 9.5cqw, 34px);
+}
+.metric-value[data-length="medium"] { font-size: clamp(14px, 8.4cqw, 32px); }
+.metric-value[data-length="long"] { font-size: clamp(13px, 6.4cqw, 26px); }
+.metric-value[data-negative="true"] { color: rgb(var(--c-fin-negative)); }
+[data-metric="balance"] .metric-face, [data-metric="balance"] h3 { color: inherit; }
+[data-metric="balance"] .metric-value[data-negative="true"] {
+  color: color-mix(in srgb, rgb(var(--c-fin-negative-fill)) 65%, rgb(var(--c-brand-soft-white)));
+}
+.metric-change, .metric-change > [data-result], .metric-reading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.metric-formula, .metric-count, .metric-change, .metric-reading {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.metric-formula, .metric-count { opacity: .8; }
+.metric-change, .metric-reading { color: rgb(var(--c-ink-soft)); }
+.metric-change > [data-result] {
+  font-weight: 600;
+  flex: none;
+  border-radius: var(--r-pill);
+  padding: 2px var(--space-1);
+}
+.metric-change [data-result="gain"] { color: rgb(var(--c-fin-revenue)); background: rgb(var(--c-fin-revenue-surface)); }
+.metric-change [data-result="loss"] { color: rgb(var(--c-fin-negative)); background: rgb(var(--c-fin-negative-surface)); }
+.metric-count, .metric-reading, .cash-reading, .cash-poles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.metric-reading, .cash-reading {
+  border-block-start: 1px solid rgb(var(--c-line));
+  min-height: var(--touch-min);
+  margin-block: var(--space-2) calc(-1 * var(--space-2));
+  color: rgb(var(--c-ink-soft));
+  font-size: var(--type-size-label);
+}
+.metric-reading[data-past=true] > span { color: var(--riva-interaction); }
+.metric-change { min-height: var(--space-6); }
+.revenue-columns small {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  white-space: nowrap;
+  font-size: 11px;
+  color: rgb(var(--c-ink-soft));
+}
+.revenue-columns [data-active=true] small { color: rgb(var(--c-ink)); font-weight: 600; }
+.cash-stepper { display: flex; align-items: center; min-width: 0; margin-inline-start: calc(-1 * var(--space-3)); }
+.cash-stepper button {
+  display: grid;
+  place-items: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  color: var(--riva-interaction);
+  border-radius: var(--r-md);
+}
+.cash-stepper button:disabled { color: rgb(var(--c-ink-faint)); opacity: .55; }
+.cash-stepper select { min-width: 0; text-align: center; }
+.metric-reading bdi, .cash-reading bdi { font-weight: 600; color: rgb(var(--c-ink)); }
+.balance-note { position: relative; text-decoration: none; }
+.balance-note:focus-visible { outline-offset: -4px; }
+.balance-note > svg {
+  width: calc(100% + 2 * var(--space-5));
+  margin-inline: calc(-1 * var(--space-5));
+  flex: 1;
+  height: 0;
+  min-height: 64px;
+  fill: none;
+  stroke: rgb(var(--tone));
+  stroke-width: .55;
+  mask-image: linear-gradient(transparent, black 28% 72%, transparent);
+}
+.balance-note .metric-count { padding-block: var(--space-1); }
+.revenue-history, .cash-instrument { margin-block-start: auto; }
+.revenue-columns {
+  display: flex;
+  position: relative;
+  height: 72px;
+  margin-block: var(--space-3) var(--space-6);
+}
+.revenue-columns span {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  background: linear-gradient(transparent, rgb(var(--metric-depth) / .06));
+}
+.revenue-columns::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(100% / var(--columns));
+  transform: translateX(calc(100% * var(--active)));
+  background: linear-gradient(transparent, rgb(var(--metric-depth) / .18));
+  border-block-end: 2px solid rgb(var(--metric-color));
+}
+.revenue-columns i {
+  width: 66%;
+  background: repeating-linear-gradient(90deg, rgb(var(--metric-color)) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 2px rgb(var(--metric-depth));
+  mask-image: linear-gradient(black, color-mix(in srgb, black 32%, transparent));
+  transform-origin: bottom;
+}
+.revenue-columns [data-active=true] i { mask-image: none; }
+.revenue-columns input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; }
+.revenue-columns:has(:focus-visible) { outline: 2px solid var(--riva-interaction); outline-offset: 2px; }
+.expense-calendar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-block: auto;
+  padding-block-start: var(--space-2);
+}
+.expense-calendar button {
+  position: relative;
+  min-height: var(--touch-min);
+  font-size: var(--type-size-label);
+  border-radius: var(--r-sm);
+  background: linear-gradient(rgb(var(--metric-color) / calc(.04 + .22 * var(--density))), rgb(var(--metric-depth) / calc(.04 + .16 * var(--density))));
+}
+.expense-calendar button::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-1);
+  inset-block-end: var(--space-1);
+  height: var(--space-1);
+  background: radial-gradient(circle, rgb(var(--metric-color)) 1px, transparent 1.5px) 0 0 / 4px 4px;
+  clip-path: inset(0 calc(100% - var(--density) * 100%) 0 0);
+}
+.expense-calendar button[aria-pressed=true] { box-shadow: inset 0 0 0 1px rgb(var(--metric-color)); font-weight: 600; }
+
+.cash-instrument { color: rgb(var(--c-ink-soft)); }
+.cash-reading select {
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  min-height: var(--touch-min);
+  cursor: pointer;
+}
+.cash-reading bdi[data-negative=true] { color: rgb(var(--c-fin-negative)); }
+.cash-scale {
+  overflow: clip;
+  overflow-clip-margin: var(--space-2);
+  height: 36px;
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: var(--space-1);
+}
+.cash-scale i { width: 1px; height: 38%; background: currentColor; opacity: .6; }
+.cash-scale i:nth-child(5n+1) { height: 70%; }
+.cash-scale i:nth-child(21) { height: 100%; opacity: 1; }
+.cash-scale[data-negative=true] { --metric-color: var(--c-fin-expense-fill); }
+.cash-scale i[data-lit=true] { background: rgb(var(--metric-color)); opacity: 1; }
+.cash-scale span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  color: rgb(var(--metric-color));
+  pointer-events: none;
+}
+.cash-scale span::after {
+  content: "";
+  width: 3px;
+  background: currentColor;
+  box-shadow: 0 0 0 var(--space-1) rgb(var(--metric-color) / .13);
+}
+.cash-scale span::before {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  translate: 0 -3px;
+  rotate: 45deg;
+  background: currentColor;
+}
+.cash-poles { font-size: var(--type-size-label); margin-block: var(--space-1); }
+@container (max-width: 304px) {
+  .expense-calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .metric-face { padding-inline: var(--space-3); }
+  .balance-note > svg { margin-inline: calc(-1 * var(--space-3)); width: calc(100% + 2 * var(--space-3)); }
+}
+@container (max-width: 230px) {
+  .metric-change { flex-wrap: wrap; }
+  .revenue-columns span:not([data-active=true]) small { visibility: hidden; }
+  .metric-reading, .cash-reading { flex-direction: column; align-items: start; justify-content: center; min-height: 64px; }
+  .cash-stepper { width: 100%; margin: 0; justify-content: space-between; }
+  .cash-stepper select { appearance: none; }
+  .cash-reading { gap: 0; }
+  .cash-reading bdi { align-self: center; }
+  .cash-instrument { padding-block-start: var(--space-4); }
+  .metric-face h3 { font-size: var(--type-size-ui); }
+  .metric-formula, .metric-count, .metric-change, .metric-reading { font-size: 11px; }
+  .expense-calendar { gap: 2px; }
+  .expense-calendar button { font-size: 11px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .balance-note > svg { transition: transform var(--dur-reveal) var(--ease-reveal); }
+  .balance-note ellipse {
+    transform-origin: center;
+    animation: note-unfold var(--dur-chart) var(--ease-reveal);
+    transition: rotate var(--dur-reveal) var(--ease-riva);
+  }
+  .balance-note ellipse:nth-child(even) { animation-name: note-counterturn; }
+  .balance-note:is(:hover,:focus-visible) > svg { transform: scale(1.12) rotate(-4deg); }
+  .balance-note:is(:hover,:focus-visible) ellipse:nth-child(even) { rotate: 8deg; }
+  .balance-note .metric-count svg { transition: translate var(--dur-base) var(--ease-riva); }
+  .balance-note:is(:hover,:focus-visible) .metric-count svg { translate: 3px -3px; }
+  .balance-note:dir(rtl):is(:hover,:focus-visible) .metric-count svg { translate: -3px -3px; }
+  .balance-note:active > svg { transform: scale(.96); transition-duration: var(--dur-fast); }
+
+  .revenue-columns::before { transition: transform var(--dur-moderate) var(--ease-riva); }
+  .revenue-columns:has(input:active)::before { transition-duration: var(--dur-fast); }
+  .revenue-columns i {
+    animation: metric-raise var(--dur-bar-chart) var(--ease-reveal) calc(var(--order) * var(--dur-stagger)) backwards;
+    transition: opacity var(--dur-base) var(--ease-riva);
+  }
+  .revenue-columns span[data-active=false] i { opacity: .78; }
+  .revenue-columns [data-active=true] small { animation: metric-read var(--dur-base) var(--ease-riva); }
+
+  .expense-calendar button {
+    animation: month-arrive var(--dur-moderate) var(--ease-riva) calc(var(--order) * var(--dur-stagger)) backwards;
+    transition: translate var(--dur-base) var(--ease-riva), scale var(--dur-fast) var(--ease-riva),
+      background-color var(--dur-base) var(--ease-riva), box-shadow var(--dur-base) var(--ease-riva);
+  }
+  .expense-calendar button[aria-pressed=true]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid rgb(var(--metric-color));
+    animation: month-confirm var(--dur-slow) var(--ease-reveal) forwards;
+    pointer-events: none;
+  }
+  .expense-calendar button:active, .cash-stepper button:enabled:active { scale: .91; }
+  .metric-reading bdi, .cash-reading bdi { animation: metric-read var(--dur-base) var(--ease-riva); }
+  .cash-scale i {
+    animation: tick-enter var(--dur-base) var(--ease-riva) calc(var(--distance) * var(--dur-stagger) / 4) backwards;
+    transition: background-color var(--dur-base) var(--ease-riva), opacity var(--dur-base) var(--ease-riva);
+  }
+  .cash-scale span {
+    animation: needle-enter var(--dur-chart) var(--ease-riva);
+    transition: transform var(--dur-slow) var(--ease-riva), color var(--dur-base) var(--ease-riva);
+  }
+  .cash-stepper button { transition: scale var(--dur-fast) var(--ease-riva), background-color var(--dur-fast) var(--ease-riva); }
+}
+@keyframes note-unfold { from { rotate: -22deg; opacity: .15; } }
+@keyframes note-counterturn { from { rotate: 22deg; opacity: .15; } }
+@keyframes metric-raise { from { scale: 1 0; } }
+@keyframes month-arrive { from { transform: perspective(240px) rotateX(-36deg) translateY(6px); opacity: .45; } }
+@keyframes month-confirm { to { scale: 1.22; opacity: 0; } }
+@keyframes metric-read { from { opacity: .55; translate: 0 var(--space-1); } }
+@keyframes tick-enter { from { scale: 1 .15; } }
+@keyframes needle-enter { from { transform: translateX(0); } }
+@media (hover: hover) {
+  .expense-calendar button:hover, .cash-stepper button:enabled:hover { background: rgb(var(--metric-color) / .14); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .expense-calendar button:hover { translate: 0 -2px; }
+}

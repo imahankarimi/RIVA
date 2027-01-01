@@ -19,7 +19,7 @@ import { deriveReports, momTrend } from "@/lib/hooks/useReports";
 import { formatCurrency } from "@/lib/currency";
 import { Spending, Latest } from "@/components/dashboard/FinancePanels";
 import { deriveAnalytics } from "@/lib/analytics";
-import { StatCard } from "@/components/dashboard/StatCard";
+import { DashboardMetric, MetricPeriod } from "@/components/dashboard/DashboardMetric";
 import { HealthScoreCard } from "@/components/dashboard/HealthScore";
 import { AccountCards } from "@/components/dashboard/AccountCards";
 import { ErrorState, EmptyState } from "@/components/ui/StateViews";
@@ -151,69 +151,76 @@ export default function HomePage() {
       ) : (
         <div className="space-y-6 sm:space-y-7">
           {/* KPI row with enhanced visual hierarchy */}
-          <div className="workspace-metrics">
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
-            >
-              <StatCard
-                label={t("overview.balance")}
-                value={stats.balance}
-                format={(v) => formatMoney(v)}
-                icon={Wallet}
-              />
-            </motion.div>
+          <MetricPeriod key={business?.id}>
+            <div className="workspace-metrics">
+              <motion.div
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: DURATION.entrance, ease: EASE_REVEAL }}
+              >
+                <DashboardMetric
+                  label={t("overview.balance")}
+                  value={stats.balance}
+                  format={(v) => formatMoney(v)}
+                  icon={Wallet}
+                  metric="balance"
+                  accountCount={accountsUsingDemoData ? undefined : accounts.length}
+                />
+              </motion.div>
 
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DURATION.entrance, delay: 0.04, ease: EASE_REVEAL }}
-            >
-              <StatCard
-                label={t("overview.revenue")}
-                value={stats.revenue}
-                format={(v) => formatMoney(v)}
-                icon={TrendingUp}
-                tone="revenue"
-                trendPct={momTrend(reports.data.months, "revenue")}
-                trendLabel={t("overview.vsLastMonth")}
-              />
-            </motion.div>
+              <motion.div
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: DURATION.entrance, delay: 0.04, ease: EASE_REVEAL }}
+              >
+                <DashboardMetric
+                  label={t("overview.revenue")}
+                  value={stats.revenue}
+                  format={(v) => formatMoney(v)}
+                  icon={TrendingUp}
+                  metric="revenue"
+                  months={reports.data.months}
+                  trendPct={momTrend(reports.data.months, "revenue")}
+                  trendLabel={t("overview.vsLastMonth")}
+                />
+              </motion.div>
 
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DURATION.entrance, delay: 0.08, ease: EASE_REVEAL }}
-            >
-              <StatCard
-                label={t("overview.expenses")}
-                value={stats.expenses}
-                format={(v) => formatMoney(v)}
-                icon={TrendingDown}
-                tone="expense"
-                trendPct={momTrend(reports.data.months, "expenses")}
-                trendLabel={t("overview.vsLastMonth")}
-                invertTrendColor
-              />
-            </motion.div>
+              <motion.div
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: DURATION.entrance, delay: 0.08, ease: EASE_REVEAL }}
+              >
+                <DashboardMetric
+                  label={t("overview.expenses")}
+                  value={stats.expenses}
+                  format={(v) => formatMoney(v)}
+                  icon={TrendingDown}
+                  metric="expenses"
+                  months={reports.data.months}
+                  trendPct={momTrend(reports.data.months, "expenses")}
+                  trendLabel={t("overview.vsLastMonth")}
+                  invertTrendColor
+                />
+              </motion.div>
 
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DURATION.entrance, delay: 0.12, ease: EASE_REVEAL }}
-            >
-              <StatCard
-                label={t("overview.cashFlow")}
-                value={stats.cashFlow}
-                format={(v) => formatMoney(v)}
-                icon={ArrowLeftRight}
-                tone="cash"
-                trendPct={momTrend(reports.data.months, "cashFlow")}
-                trendLabel={t("overview.vsLastMonth")}
-              />
-            </motion.div>
-          </div>
+              <motion.div
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: DURATION.entrance, delay: 0.12, ease: EASE_REVEAL }}
+              >
+                <DashboardMetric
+                  label={t("overview.cashFlow")}
+                  value={stats.cashFlow}
+                  format={(v) => formatMoney(v)}
+                  icon={ArrowLeftRight}
+                  metric="cashFlow"
+                  months={reports.data.months}
+                  trendPct={momTrend(reports.data.months, "cashFlow")}
+                  trendLabel={t("overview.vsLastMonth")}
+                />
+              </motion.div>
+            </div>
+          </MetricPeriod>
 
           {/* Enhanced widget grid with refined spacing */}
           <AdvisorEntry />

@@ -5,10 +5,6 @@
   color: rgb(var(--c-ink));
   background: rgb(var(--c-surface));
 }
-.entry-dialog::backdrop {
-  background: #03112680;
-  backdrop-filter: blur(4px);
-}
 .dark .entry-dialog {
   color-scheme: dark;
 }
@@ -179,9 +175,7 @@
   font-size: 16px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .entry-dialog[open] {
-    animation: entry-in 0.2s var(--ease-riva);
-  }
+
   .entry-dialog button {
     transition:
       background-color var(--dur-fast),
@@ -230,24 +224,24 @@
 @media (prefers-reduced-motion: no-preference) {
   .entry-keys button {
     transition:
-      transform 130ms var(--ease-riva),
-      background-color 120ms,
-      border-color 120ms;
+      transform var(--dur-fast) var(--ease-riva),
+      background-color var(--dur-fast),
+      border-color var(--dur-fast);
   }
   .entry-keys button:active {
     transform: scale(0.955);
-    transition-duration: 65ms;
+    transition-duration: var(--dur-fast);
   }
   .entry-pad[open] .entry-keys {
-    animation: entry-in 160ms var(--ease-riva);
+    animation: entry-in var(--dur-fast) var(--ease-riva);
   }
   .entry-pad::details-content {
     overflow: clip;
     interpolate-size: allow-keywords;
     block-size: 0;
     transition:
-      block-size 170ms var(--ease-riva),
-      content-visibility 170ms allow-discrete;
+      block-size var(--dur-fast) var(--ease-riva),
+      content-visibility var(--dur-fast) allow-discrete;
   }
   .entry-pad[open]::details-content {
     block-size: auto;
@@ -275,4 +269,52 @@
   .entry-dialog .entry-foot {
     padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
+}
+
+dialog.desktop-layer.entry-dialog {
+  width: min(48rem, calc(100vw - var(--space-8)));
+  max-width: 100%;
+  max-height: 92dvh;
+}
+.entry-dialog :is(.entry-title button, .entry-presets button, .entry-caption button, [role=radio], summary, select) {
+  min-height: var(--control-h-touch);
+  min-width: var(--control-h-touch);
+}
+.entry-dialog .entry-title { gap: var(--space-3); }
+.entry-dialog .entry-title > svg { flex: none; }
+.entry-dialog .entry-title p { white-space: normal; }
+.entry-dialog .entry-fields select { min-width: 0; max-width: 100%; }
+.entry-dialog .entry-fields label { grid-template-columns: minmax(0, 1fr); }
+.entry-dialog .entry-content .entry-presets { flex-wrap: wrap; }
+.entry-dialog .entry-presets button { flex: 1 1 4rem; overflow-wrap: anywhere; }
+.entry-dialog .entry-caption { margin: var(--space-1) 0; }
+.entry-dialog .entry-foot { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.entry-dialog .entry-foot button { margin-inline-start: auto; }
+.entry-dialog .entry-foot [role=alert] { flex: 1 1 12rem; margin: 0; }
+.entry-dialog .entry-money .h-24 { container-type:inline-size; }
+.entry-dialog .entry-money .h-24 > div { padding-inline: var(--space-1); }
+@media (min-width:720px) {
+  .entry-dialog .entry-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .entry-dialog .entry-content > div { padding: var(--space-5); }
+  .entry-dialog .entry-fields { border-inline-start: 1px solid rgb(var(--c-line)); }
+  .entry-dialog .entry-money .h-24 { height: 6rem; }
+  .entry-dialog .entry-foot button { max-width: 20rem; }
+}
+@media (max-width:719px) {
+  dialog.desktop-layer.entry-dialog {
+    width: 100%;
+    margin-block: auto 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+@media (max-height:480px) {
+  .entry-dialog form { overflow-y: auto; }
+  .entry-dialog .entry-scroll { flex-shrink: 0; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .entry-dialog .entry-fields, .entry-dialog .entry-fields details[open] label { animation: dm-reveal var(--dur-moderate) var(--ease-reveal) both; }
+  .entry-dialog .entry-fields { animation-delay: var(--dur-stagger); }
+  .entry-dialog .entry-fields :is(select,input) { transition: border-color var(--dur-fast), background-color var(--dur-fast); }
+  .entry-dialog .entry-fields select:valid:focus-visible { border-color: rgb(var(--c-primary)); }
 }

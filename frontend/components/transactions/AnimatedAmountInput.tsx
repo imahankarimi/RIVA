@@ -8,7 +8,7 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { EASE_OUT } from "@/lib/motion/tokens";
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const FA_DIGIT_RE = /[۰-۹]/;
@@ -18,8 +18,8 @@ const toLatinDigit = (c: string) => String(FA_DIGITS.indexOf(c));
 /** Characters treated as non-digit (group separators + decimal point). */
 const SEP_RE = /[,،٬.]/;
 
-/** Slow, soft spring for the amount re-sizing as digits are added/removed. */
-const SPRING_SIZE = { type: "spring", stiffness: 360, damping: 32, mass: 0.6 } as const;
+
+
 
 /**
  * AnimatedAmountInput
@@ -144,9 +144,9 @@ export function AnimatedAmountInput({
             ? "border-rose-500/70"
             : focused &&
                 (accent === "rose"
-                  ? "border-rose-500/60"
+                  ? "border-fin-expense-depth/60 dark:border-fin-expense-fill/60"
                   : accent === "moss"
-                    ? "border-moss-500/60"
+                    ? "border-fin-revenue-depth/60 dark:border-fin-revenue-fill/60"
                     : "border-signal-400/60")
         )}
       >
@@ -176,6 +176,7 @@ export function AnimatedAmountInput({
         onBlur={() => setFocused(false)}
         aria-label={`${amountLabel}${currencyLabel ? `, ${currencyLabel}` : ""}`}
         aria-invalid={!!error}
+        aria-describedby={error ? "amount-error" : undefined}
         autoFocus={autoFocus}
         className="absolute inset-0 h-full w-full cursor-text bg-transparent text-base text-transparent caret-transparent outline-none"
       />
@@ -217,19 +218,19 @@ function AnimatedDigits({
   const shakeControls = useAnimationControls();
 
   useEffect(() => {
-    if (feedbackNonce === 0) return;
+    if (reduceMotion || feedbackNonce === 0) return;
     void shakeControls.start({
       x: [0, -6, 6, -4, 4, -2, 2, 0],
-      transition: { duration: 0.38, ease: "easeInOut" },
+      transition: { duration: DURATION.moderate, ease: EASE_OUT },
     });
-  }, [feedbackNonce, shakeControls]);
+  }, [feedbackNonce, shakeControls, reduceMotion]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
+    <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
       <motion.div animate={shakeControls} style={{ x: 0 }} className="relative">
         <motion.span
-          initial={false} animate={{ fontSize }}
-          transition={SPRING_SIZE}
+          initial={false}
+          style={{fontSize: `min(${fontSize}px, calc((100cqi - ${symbol ? 12 : 60}px) / ${(chars.length+1)*0.8}))`}}
           className={cn(
             "inline-flex items-baseline whitespace-nowrap font-mono font-bold leading-none tabular-nums text-ink",
             (empty || !show) && "text-ink-faint",
@@ -246,7 +247,7 @@ function AnimatedDigits({
                 return (
                   <motion.span
                     key={`${c}-${i}`}
-                    layout="position"
+                    layout={reduceMotion ? false : "position"}
                     initial={
                       reduceMotion ? false : { opacity: 0, y: 14, filter: "blur(4px)" }
                     }
@@ -260,7 +261,7 @@ function AnimatedDigits({
                         ? undefined
                         : { opacity: 0, y: -14, filter: "blur(4px)" }
                     }
-                    transition={{ duration: 0.18, ease: EASE_OUT }}
+                    transition={{ duration: reduceMotion ? 0 : DURATION.fast, ease: EASE_OUT }}
                     className={cn(
                       "tabular-nums",
                       isDigit ? "mx-[0.04em]" : "mx-[0.13em] text-ink-faint"
@@ -274,10 +275,7 @@ function AnimatedDigits({
           </span>
           {currencyLabel && !symbol && (
             <span
-              className={cn(
-                "select-none whitespace-nowrap font-mono text-[13px] font-medium text-ink-faint",
-                dir === "rtl" ? "mr-2 order-first" : "ml-2"
-              )}
+              className={cn("ms-2 select-none whitespace-nowrap font-mono text-[13px] font-medium text-ink-faint",dir === "rtl" && "order-first")}
             >
               {currencyLabel}
             </span>

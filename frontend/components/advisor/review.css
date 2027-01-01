@@ -68,11 +68,11 @@
     height: 44px;
     border-radius: var(--r-md);
     padding: 10px;
-    background: rgb(var(--c-sidebar-accent));
-    color: rgb(var(--c-sidebar-accent-foreground));
+    background: rgb(var(--c-primary-soft));
+    color: rgb(var(--c-primary-soft-fg));
   }
   & .workspace-id small {
-    color: rgb(var(--c-sidebar-accent-foreground));
+    color: rgb(var(--c-primary-soft-fg));
     font-weight: 600;
   }
   & > p {
@@ -127,7 +127,7 @@
   }
 }
 .advisor .review {
-  --teal: rgb(var(--c-sidebar-accent-foreground));
+  --teal: rgb(var(--c-primary-soft-fg));
   & .review-filters {
     display: grid;
     grid-template-columns: minmax(230px, 2fr) repeat(3, minmax(146px, 1fr));

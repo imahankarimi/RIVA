@@ -47,7 +47,9 @@ export function QuickActions({
       <div className="space-y-0.5">
         <button
           type="button"
-          onClick={() => {
+          onClick={(event) => {
+            // Release the drawer's focus before the transaction dialog takes it.
+            event.currentTarget.closest<HTMLDialogElement>("dialog.dm-navigation")?.close();
             onNavigate?.();
             openAddIncome();
           }}

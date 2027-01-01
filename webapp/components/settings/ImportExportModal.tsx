@@ -38,6 +38,7 @@ function extensionOf(filename: string): string {
 
 export function ImportExportModal({
   pending = false,
+  exportUnavailable,
   open,
   onClose,
   transactions,
@@ -45,6 +46,7 @@ export function ImportExportModal({
   initialTab = "export",
 }: {
   pending?: boolean;
+  exportUnavailable?: string;
   open: boolean;
   onClose: () => void;
   transactions: Transaction[];
@@ -78,7 +80,7 @@ export function ImportExportModal({
 
       <div key={tab} className="riva-state">
         {tab === "export" ? (
-          pending ? <PendingSignal label={t("common.loading")} /> : <ExportPanel transactions={transactions} currency={currency} />
+          pending ? <PendingSignal label={t("common.loading")} /> : exportUnavailable ? <p role="alert" className="rounded-md border border-line p-4 text-riva-ui text-ink-soft">{exportUnavailable}</p> : <ExportPanel transactions={transactions} currency={currency} />
         ) : (
           <ImportPanel />
         )}

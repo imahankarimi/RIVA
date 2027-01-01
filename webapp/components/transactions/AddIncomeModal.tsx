@@ -19,7 +19,9 @@ import { useI18n } from "@/lib/i18n";
 import { useBusiness } from "@/app/providers";
 import { useAccounts } from "@/lib/hooks/useAccounts";
 import { confirmChatAction } from "@/lib/api/chat";
-import { CURRENCY_META } from "@/lib/currency";
+import { CURRENCY_META, formatCurrency } from "@/lib/currency";
+import { EntryReview } from "../../../design-system/EntryReview";
+import { resolveEntryAccounts } from "../../../design-system/entry-review-model";
 
 import type { ChatAction } from "@/lib/types";
 
@@ -147,15 +149,14 @@ export function AddIncomeModal({
     !usingDemoData &&
     depositAccounts.length > 0 &&
     (kind === "income" ? revenueAccounts : expenseAccounts).length > 0;
+  const pair = resolveEntryAccounts(accounts, kind, { deposit: depositAccountId, revenue: revenueAccountId, expense: expenseAccountId, paidFrom: paidFromAccountId });
   const canSave =
     available &&
     Number.isFinite(amount) &&
     amount > 0 &&
     !saving &&
     !success &&
-    (kind === "income"
-      ? !!depositAccountId && !!revenueAccountId
-      : !!expenseAccountId && !!paidFromAccountId);
+    !!pair.debit && !!pair.credit;
 
   // Inline, per-field required errors — only surfaced once the user has tried
   // to submit, and cleared as soon as the field holds a valid value.
@@ -420,7 +421,7 @@ export function AddIncomeModal({
                       {f.label}
                       <select
                         value={f.value}
-                        aria-invalid={attempted && !f.value}
+                        aria-invalid={attempted && !f.options.some(x=>x.id===f.value)}
                         onChange={(e) => {
                           f.change(e.target.value);
                           setError("");
@@ -433,12 +434,13 @@ export function AddIncomeModal({
                           </option>
                         ))}
                       </select>
-                      {attempted && !f.value && (
+                      {attempted && !f.options.some(x=>x.id===f.value) && (
                         <small role="alert">{f.error}</small>
                       )}
                     </label>
                   ))
                 )}
+                {available && <EntryReview debit={pair.debit?.name} credit={pair.credit?.name} amount={amountInvalid ? undefined : formatCurrency(amount, currency, locale)} fa={fa}/>}
                 <h3>{fa ? "جزئیات اختیاری" : "Optional details"}</h3>
                 <label>
                   {income ? t("addIncome.receivedFrom") : t("addIncome.paidTo")}

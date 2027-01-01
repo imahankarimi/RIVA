@@ -22,10 +22,10 @@ export default function AssistantPage() {
 
   if (isGuest || !business) return <GuestAssistantView />;
 
-  return <AssistantWorkspace businessId={business.id} />;
+  return <AssistantWorkspace key={business.id} businessId={business.id} businessName={business.name} />;
 }
 
-function AssistantWorkspace({ businessId }: { businessId: string }) {
+function AssistantWorkspace({ businessId, businessName }: { businessId: string; businessName: string }) {
   const {open:sidebarOpen, toggle} = useContext(Drawer);
   const history = useChatHistory(businessId);
 
@@ -49,6 +49,9 @@ function AssistantWorkspace({ businessId }: { businessId: string }) {
         <AssistantChatView
           key={`${businessId}-wapp-assistant`}
           businessId={businessId}
+          businessName={businessName}
+          scopeStatus={history.initialized ? "ready" : history.historyStatus}
+          retryScope={history.refresh}
           initialMessages={history.activeMessages}
           conversationId={history.activeId}
           onConversationId={history.onConversationId}

@@ -58,3 +58,26 @@ export const hoverScaleSmall = {
   hover: { scale: 1.02, transition: SPRING_SOFT },
   tap: { scale: 0.97 },
 };
+
+/** Motion gates keep reduced-motion behavior explicit at the component seam.
+ * These recipes preserve current desktop centered and mobile native-dialog
+ * transitions; they are not a mandate to replace feature-specific choreography. */
+export const motionDuration = (duration: number, reduced: boolean | null | undefined) => reduced ? 0 : duration;
+
+export function centeredDialogMotion(reduced: boolean | null | undefined) {
+  const instant = Boolean(reduced);
+  return {
+    initial: instant ? false as const : { opacity: 0, scale: 0.97, y: 8 },
+    animate: { opacity: 1, scale: 1, y: 0 },
+    exit: { opacity: 0, scale: 0.97, y: 8, transition: { duration: motionDuration(DURATION.base, instant), ease: EASE_REVEAL } },
+    transition: { duration: motionDuration(DURATION.slow, instant), ease: EASE_REVEAL },
+  };
+}
+
+export function nativeDialogMotion(reduced: boolean | null | undefined) {
+  return {
+    initial: reduced ? false as const : { opacity: 0, y: 8 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: motionDuration(DURATION.base, reduced), ease: EASE_REVEAL },
+  };
+}

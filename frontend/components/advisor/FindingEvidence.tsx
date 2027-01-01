@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CHART_COLORS } from "../reports/chartColors";
 import { history, money } from "./demo";
 
 // December sample comparisons use a shared scale within each pair.
@@ -218,6 +219,9 @@ export function FindingEvidence({ id }: { id: number }) {
   }
   const [title, a, x, b, y] = pairs[id]!;
   const signed = y < 0;
+  const comparisonColor = (i: number, value: number) =>
+    id === 7 ? (i ? CHART_COLORS.expenses : CHART_COLORS.revenue) :
+      value < 0 ? "rgb(var(--c-fin-negative-fill))" : i ? "var(--tone)" : "rgb(var(--c-fin-positive-fill))";
   return (
     <figure className="proof">
       <figcaption>{title}</figcaption>
@@ -232,8 +236,7 @@ export function FindingEvidence({ id }: { id: number }) {
                   (Math.abs(v) / Math.max(x, Math.abs(y))) *
                     (signed ? 50 : 100) +
                   "%",
-                background:
-                  v < 0 ? "var(--red)" : i ? "var(--tone)" : "var(--green)",
+                background: comparisonColor(i, v),
                 marginLeft: signed && v > 0 ? "50%" : 0,
                 transformOrigin: v < 0 ? "right" : "left",
               }}
@@ -263,7 +266,7 @@ export function EvidencePreview({ id }: { id: number }) {
             width={Math.abs(v) * scale}
             height="7"
             rx="3.5"
-            fill={i ? (v < 0 ? "var(--red)" : "currentColor") : "var(--green)"}
+            fill={id === 7 ? (i ? CHART_COLORS.expenses : CHART_COLORS.revenue) : i ? (v < 0 ? "rgb(var(--c-fin-negative-fill))" : "currentColor") : "rgb(var(--c-fin-positive-fill))"}
           />
         ))}
       </svg>

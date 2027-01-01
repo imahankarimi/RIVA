@@ -45,13 +45,15 @@
   --c-fin-health: 32 95 96;
   --c-fin-savings-surface: 251 246 237;
   --c-fin-savings-fill: var(--c-brand-luminous-gold);
-  --c-fin-savings: 133 114 79;
+  --c-fin-savings: var(--c-warning);
   --c-fin-cash-surface: 222 246 243;
   --c-fin-cash-fill: var(--c-brand-electric-teal);
   --c-fin-expense-surface: 255 235 235;
-  --c-fin-expense-fill: var(--c-brand-vibrant-coral);
+  --c-fin-expense-fill: 217 97 112; /* #D96170 */
+  --c-fin-expense-depth: 135 56 73; /* #873849 */
   --c-fin-revenue-surface: 224 250 237;
-  --c-fin-revenue-fill: var(--c-brand-vibrant-emerald);
+  --c-fin-revenue-fill: 57 185 138; /* #39B98A */
+  --c-fin-revenue-depth: 25 120 92; /* #19785C */
   color-scheme: light;
 
   /* --- Surfaces ---------------------------------------------------------
@@ -78,39 +80,39 @@
   --c-line-soft: 237 239 242;
 
   /* Vibrant Intelligence palette. */
-  --c-signal-50: 234 245 245;
-  --c-signal-100: 219 239 238;
-  --c-signal-300: 140 202 199;
+  --c-signal-50: var(--c-info-surface);
+  --c-signal-100: var(--c-info-surface);
+  --c-signal-300: var(--c-brand-electric-blue);
   --c-signal-400: var(--c-brand-steel-blue);
-  --c-signal-500: var(--c-brand-electric-teal);
-  --c-signal-600: 48 167 168;
-  --c-signal-700: 42 143 142;
+  --c-signal-500: var(--c-primary);
+  --c-signal-600: var(--c-primary-hover);
+  --c-signal-700: var(--c-primary-hover);
   --c-signal-900: var(--c-brand-midnight-navy);
 
   /* Foreground for text/icons sitting on a signal-500/600/700 fill.
      Tracks the theme so buttons and avatars stay legible in both. */
-  --c-on-signal: var(--c-brand-midnight-navy);
+  --c-on-signal: var(--c-primary-fg);
 
   /* Vibrant Intelligence palette. */
   --c-amber-100: 251 245 234;
   --c-amber-500: var(--c-brand-luminous-gold);
-  --c-amber-700: 126 108 75;
+  --c-amber-700: var(--c-warning);
 
   --c-rose-100: 255 235 235;
-  --c-rose-500: var(--c-brand-vibrant-coral);
+  --c-rose-500: var(--c-danger-fill);
   --c-rose-700: 166 35 58;
 
   --c-moss-100: 224 250 237;
-  --c-moss-500: var(--c-brand-vibrant-emerald);
+  --c-moss-500: var(--c-success-fill);
   --c-moss-700: 12 112 74;
 
   /* --- Chart palette -----------------------------------------------------
      Five semantic series shared by both themes and SVG visualizations. */
-  --c-chart-1: var(--c-brand-vibrant-emerald);
+  --c-chart-1: var(--c-fin-revenue-fill);
   --c-chart-2: var(--c-brand-electric-teal);
   --c-chart-3: var(--c-brand-slate-blue);
   --c-chart-4: var(--c-brand-luminous-gold);
-  --c-chart-5: var(--c-brand-vibrant-coral);
+  --c-chart-5: var(--c-fin-expense-fill);
 
   --c-scrollbar: 201 209 214;
   --c-receipt-punch: var(--c-brand-warm-ivory);
@@ -149,17 +151,17 @@
   --c-border-strong: 158 173 187;
 
   /* --- Primary action --------------------------------------------------- */
-  --c-primary: var(--c-brand-electric-teal);
-  --c-primary-hover: 48 167 168;
-  --c-primary-active: 42 143 142;
-  --c-primary-fg: var(--c-brand-midnight-navy);
-  --c-primary-soft: 218 244 240;
-  --c-primary-soft-fg: 36 109 109;
+  --c-primary: 40 104 232;
+  --c-primary-hover: 20 81 204;
+  --c-primary-active: var(--c-primary-hover);
+  --c-primary-fg: var(--c-brand-soft-white);
+  --c-primary-soft: var(--c-info-surface);
+  --c-primary-soft-fg: 34 96 207;
   --c-ring: var(--c-brand-electric-blue);
 
   /* Vibrant Intelligence palette. */
-  --c-accent: 218 244 240;
-  --c-accent-fg: 36 109 109;
+  --c-accent: var(--c-primary-soft);
+  --c-accent-fg: var(--c-primary-soft-fg);
 
   /* --- Sidebar navigation -----------------------------------------------
      Sidebar active/selected state uses a solid surface treatment inspired by
@@ -167,25 +169,25 @@
      This creates clear visual hierarchy without dots or heavy decoration. */
   --c-sidebar: var(--c-brand-soft-white);
   --c-sidebar-foreground: var(--c-brand-deep-ink);
-  --c-sidebar-accent: 218 244 240;
-  --c-sidebar-accent-foreground: 36 109 109;
+  --c-sidebar-accent: var(--c-primary-soft);
+  --c-sidebar-accent-foreground: var(--c-primary-soft-fg);
   --c-sidebar-border: 222 227 232;
 
   /* --- Status ----------------------------------------------------------- */
   --c-success: 12 112 74;
-  --c-success-fill: var(--c-brand-vibrant-emerald);
+  --c-success-fill: 0 131 102;
   --c-success-surface: 224 250 237;
-  --c-success-fg: var(--c-brand-midnight-navy);
+  --c-success-fg: var(--c-brand-soft-white);
 
-  --c-warning: 126 108 75;
+  --c-warning: 150 83 9;
   --c-warning-fill: var(--c-brand-luminous-gold);
   --c-warning-surface: 251 245 234;
   --c-warning-fg: var(--c-brand-midnight-navy);
 
   --c-danger: 166 35 58;
-  --c-danger-fill: var(--c-brand-vibrant-coral);
+  --c-danger-fill: 200 80 50;
   --c-danger-surface: 255 235 235;
-  --c-danger-fg: var(--c-brand-midnight-navy);
+  --c-danger-fg: var(--c-brand-soft-white);
 
   --c-info: 39 82 176;
   --c-info-fill: var(--c-brand-electric-blue);
@@ -204,20 +206,20 @@
      Sign alone must never decide colour. A rising expense is bad news, which
      is exactly why `StatCard` exposes `invertTrendColor`. Use these tokens —
      never moss/rose directly — in any surface that reports money. */
-  --c-fin-positive: 12 112 74;
-  --c-fin-positive-fill: var(--c-brand-vibrant-emerald);
+  --c-fin-positive: var(--c-fin-revenue-depth);
+  --c-fin-positive-fill: var(--c-fin-revenue-fill);
   --c-fin-positive-surface: 224 250 237;
-  --c-fin-negative: 166 35 58;
-  --c-fin-negative-fill: var(--c-brand-vibrant-coral);
+  --c-fin-negative: var(--c-fin-expense-depth);
+  --c-fin-negative-fill: var(--c-fin-expense-fill);
   --c-fin-negative-surface: 255 235 235;
-  --c-fin-caution: 133 114 79;
+  --c-fin-caution: var(--c-warning);
   --c-fin-caution-fill: var(--c-brand-luminous-gold);
   --c-fin-caution-surface: 251 246 237;
   --c-fin-neutral: 78 93 109;
-  --c-fin-revenue: 12 112 74;
-  --c-fin-expense: 166 35 58;
+  --c-fin-revenue: var(--c-fin-revenue-depth);
+  --c-fin-expense: var(--c-fin-expense-depth);
   --c-fin-cash: 32 95 96;
-  --c-fin-debt: 133 114 79;
+  --c-fin-debt: var(--c-warning);
 
   /* Vibrant Intelligence palette. */
   --c-advisor-insight: 34 105 118;
@@ -312,6 +314,42 @@
   --liquid-bg-dark-2: var(--c-brand-deep-navy);    /* #1a1f2e */
   --liquid-bg-dark-3: var(--c-brand-midnight-navy);    /* #0f1419 */
 
+  /* --- Typography: semantic roles; locale families remain in globals.css.
+     Values mirror approved current UI typography; opt in via text-riva-*.
+     These do not globally override existing feature composition. */
+  --type-size-micro: 10px;
+  --type-size-label: 12.5px;
+  --type-size-ui: 13px;
+  --type-size-body: 14px;
+  --type-size-card-title: 15px;
+  --type-size-page-title: 17px;
+  --type-size-section: 24px;
+  --type-size-figure: 26px;
+  --type-leading-micro: 1.3;
+  --type-leading-label: 1.55;
+  --type-leading-ui: 1.5;
+  --type-leading-body: 1.55;
+  --type-leading-title: 1.45;
+  --type-leading-heading: 1.3;
+  --type-leading-section: 1.2;
+  --type-leading-figure: 1;
+  --type-tracking-figures: -0.01em;
+  --type-weight-regular: 400;
+  --type-weight-medium: 500;
+  --type-weight-semibold: 600;
+  --type-weight-bold: 700;
+
+  /* Component sizing and stacking: explicit roles rather than new magic values.
+     Feature-specific scales may opt in; preserve current control geometry. */
+  --control-h-sm: 32px;
+  --control-h-md: 40px;
+  --control-h-lg: 48px;
+  --control-h-touch: var(--touch-min);
+  --layer-content: 0;
+  --layer-sticky: 20;
+  --layer-navigation: 40;
+  --layer-dialog: 50;
+
   /* --- Radius ------------------------------------------------------------
      Restrained on purpose. Financial UI reads as trustworthy when its
      corners are tight. Only the floating navigation and full-screen sheets
@@ -363,7 +401,7 @@
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* --- Layout -------------------------------------------------------------- */
-  --content-max: 1120px; /* matches max-w-content in tailwind.config.ts */
+  --content-max: 100%; /* workspace fills available inline space; prose is capped locally */
   --topbar-h: 64px;
   --sidebar-w: 248px;
   --sidebar-w-collapsed: 76px;
@@ -393,13 +431,15 @@
   --c-fin-health: 130 197 194;
   --c-fin-savings-surface: 46 51 55;
   --c-fin-savings-fill: var(--c-brand-luminous-gold);
-  --c-fin-savings: 239 217 176;
+  --c-fin-savings: var(--c-warning);
   --c-fin-cash-surface: 14 53 62;
   --c-fin-cash-fill: var(--c-brand-electric-teal);
   --c-fin-expense-surface: 66 39 52;
-  --c-fin-expense-fill: var(--c-brand-vibrant-coral);
+  --c-fin-expense-fill: 217 97 112; /* #D96170 */
+  --c-fin-expense-depth: 135 56 73; /* #873849 */
   --c-fin-revenue-surface: 15 60 49;
-  --c-fin-revenue-fill: var(--c-brand-vibrant-emerald);
+  --c-fin-revenue-fill: 57 185 138; /* #39B98A */
+  --c-fin-revenue-depth: 25 120 92; /* #19785C */
   --c-loader-navy: var(--c-brand-midnight-navy);
   --c-loader-white: var(--c-brand-soft-white);
   --c-loader-steel: var(--c-brand-steel-blue);
@@ -419,8 +459,8 @@
   /* Sidebar navigation in dark mode */
   --c-sidebar: var(--c-brand-deep-navy);
   --c-sidebar-foreground: var(--c-brand-soft-white);
-  --c-sidebar-accent: 18 56 70;
-  --c-sidebar-accent-foreground: 77 173 169;
+  --c-sidebar-accent: var(--c-primary-soft);
+  --c-sidebar-accent-foreground: var(--c-primary-soft-fg);
   --c-sidebar-border: 38 53 70;
 
   /* Steel mixed into navy. Full steel is *lighter* than the card surface
@@ -429,35 +469,35 @@
   --c-line-soft: 29 42 58;
 
   /* Vibrant Intelligence palette. */
-  --c-signal-50: 19 41 55;
-  --c-signal-100: 21 50 63;
-  --c-signal-300: 32 100 104;
+  --c-signal-50: var(--c-info-surface);
+  --c-signal-100: var(--c-info-surface);
+  --c-signal-300: 128 175 255;
   --c-signal-400: var(--c-brand-steel-blue);
-  --c-signal-500: var(--c-brand-electric-teal);
-  --c-signal-600: 48 167 168;
-  --c-signal-700: 42 143 142;
+  --c-signal-500: 128 175 255;
+  --c-signal-600: var(--c-signal-500);
+  --c-signal-700: var(--c-signal-500);
   --c-signal-900: var(--c-brand-midnight-navy);
 
   --c-on-signal: var(--c-brand-midnight-navy);
 
   --c-amber-100: 50 54 57;
   --c-amber-500: var(--c-brand-luminous-gold);
-  --c-amber-700: 241 221 184;
+  --c-amber-700: var(--c-warning);
 
   --c-rose-100: 66 39 52;
-  --c-rose-500: var(--c-brand-vibrant-coral);
-  --c-rose-700: 255 138 146;
+  --c-rose-500: var(--c-danger-fill);
+  --c-rose-700: var(--c-danger);
 
   --c-moss-100: 15 60 49;
-  --c-moss-500: var(--c-brand-vibrant-emerald);
-  --c-moss-700: 92 228 165;
+  --c-moss-500: var(--c-success-fill);
+  --c-moss-700: var(--c-success);
 
   /* Vibrant Intelligence palette. */
-  --c-chart-1: var(--c-brand-vibrant-emerald);
+  --c-chart-1: var(--c-fin-revenue-fill);
   --c-chart-2: var(--c-brand-electric-teal);
   --c-chart-3: var(--c-brand-slate-blue);
   --c-chart-4: var(--c-brand-luminous-gold);
-  --c-chart-5: var(--c-brand-vibrant-coral);
+  --c-chart-5: var(--c-fin-expense-fill);
 
   --c-scrollbar: 54 70 89;
   --c-receipt-punch: var(--c-brand-midnight-navy);
@@ -479,29 +519,29 @@
   --c-border-subtle: 29 42 58;
   --c-border-strong: 82 101 119;
 
-  --c-primary: var(--c-brand-electric-teal);
-  --c-primary-hover: 48 167 168;
-  --c-primary-active: 42 143 142;
-  --c-primary-fg: var(--c-brand-midnight-navy);
-  --c-primary-soft: 18 56 70;
-  --c-primary-soft-fg: 77 173 169;
+  --c-primary: 40 104 232;
+  --c-primary-hover: 20 81 204;
+  --c-primary-active: var(--c-primary-hover);
+  --c-primary-fg: var(--c-brand-soft-white);
+  --c-primary-soft: var(--c-info-surface);
+  --c-primary-soft-fg: 128 175 255;
   --c-ring: var(--c-brand-electric-blue);
 
-  --c-accent: 18 56 70;
-  --c-accent-fg: 77 173 169;
+  --c-accent: var(--c-primary-soft);
+  --c-accent-fg: var(--c-primary-soft-fg);
 
-  --c-success: 92 228 165;
-  --c-success-fill: var(--c-brand-vibrant-emerald);
+  --c-success: 74 218 186;
+  --c-success-fill: var(--c-success);
   --c-success-surface: 15 60 49;
   --c-success-fg: var(--c-brand-midnight-navy);
 
-  --c-warning: 241 221 184;
+  --c-warning: 255 188 98;
   --c-warning-fill: var(--c-brand-luminous-gold);
   --c-warning-surface: 50 54 57;
   --c-warning-fg: var(--c-brand-midnight-navy);
 
-  --c-danger: 255 138 146;
-  --c-danger-fill: var(--c-brand-vibrant-coral);
+  --c-danger: 255 148 122;
+  --c-danger-fill: var(--c-danger);
   --c-danger-surface: 66 39 52;
   --c-danger-fg: var(--c-brand-midnight-navy);
 
@@ -510,20 +550,20 @@
   --c-info-surface: 28 50 86;
   --c-info-fg: var(--c-brand-midnight-navy);
 
-  --c-fin-positive: 92 228 165;
-  --c-fin-positive-fill: var(--c-brand-vibrant-emerald);
+  --c-fin-positive: var(--c-fin-revenue-fill);
+  --c-fin-positive-fill: var(--c-fin-revenue-fill);
   --c-fin-positive-surface: 15 60 49;
   --c-fin-negative: 255 138 146;
-  --c-fin-negative-fill: var(--c-brand-vibrant-coral);
+  --c-fin-negative-fill: var(--c-fin-expense-fill);
   --c-fin-negative-surface: 66 39 52;
-  --c-fin-caution: 239 217 176;
+  --c-fin-caution: var(--c-warning);
   --c-fin-caution-fill: var(--c-brand-luminous-gold);
   --c-fin-caution-surface: 46 51 55;
   --c-fin-neutral: 164 178 191;
-  --c-fin-revenue: 92 228 165;
-  --c-fin-expense: 255 138 146;
+  --c-fin-revenue: var(--c-fin-revenue-fill);
+  --c-fin-expense: var(--c-fin-negative);
   --c-fin-cash: 130 197 194;
-  --c-fin-debt: 239 217 176;
+  --c-fin-debt: var(--c-warning);
 
   --c-advisor-insight: 126 219 231;
   --c-advisor-insight-surface: 15 51 71;
@@ -584,4 +624,83 @@
   --liquid-bg-dark-1: var(--c-brand-midnight-navy);
   --liquid-bg-dark-2: var(--c-brand-deep-navy);
   --liquid-bg-dark-3: var(--c-brand-midnight-navy);
+}
+
+/* Advisor workspace compatibility.
+   Keep the existing shared-control colors inside both Advisor implementations.
+   The core application uses the original Advisor action and chart palette above. */
+:is(.advisor, .advisor-live) {
+  --c-primary: var(--c-brand-electric-teal);
+  --c-primary-hover: 48 167 168;
+  --c-primary-active: 42 143 142;
+  --c-primary-fg: var(--c-brand-midnight-navy);
+  --c-primary-soft: 218 244 240;
+  --c-accent: 218 244 240;
+  --c-accent-fg: 36 109 109;
+  --c-signal-50: 234 245 245;
+  --c-signal-100: 219 239 238;
+  --c-signal-300: 140 202 199;
+  --c-primary-soft-fg: 36 109 109;
+  --c-signal-500: var(--c-brand-electric-teal);
+  --c-signal-600: 48 167 168;
+  --c-signal-700: 42 143 142;
+  --c-on-signal: var(--c-brand-midnight-navy);
+  --c-success-fill: var(--c-brand-vibrant-emerald);
+  --c-success-fg: var(--c-brand-midnight-navy);
+  --c-moss-500: var(--c-brand-vibrant-emerald);
+  --c-danger-fill: var(--c-brand-vibrant-coral);
+  --c-danger-fg: var(--c-brand-midnight-navy);
+  --c-rose-500: var(--c-brand-vibrant-coral);
+  --c-warning: 126 108 75;
+  --c-amber-700: 126 108 75;
+  --c-fin-caution: 133 114 79;
+  --c-fin-debt: 133 114 79;
+  --c-fin-savings: 133 114 79;
+}
+
+.dark :is(.advisor, .advisor-live) {
+  --c-primary: var(--c-brand-electric-teal);
+  --c-primary-hover: 48 167 168;
+  --c-primary-active: 42 143 142;
+  --c-primary-fg: var(--c-brand-midnight-navy);
+  --c-primary-soft: 18 56 70;
+  --c-accent: 18 56 70;
+  --c-accent-fg: 77 173 169;
+  --c-signal-50: 19 41 55;
+  --c-signal-100: 21 50 63;
+  --c-signal-300: 32 100 104;
+  --c-primary-soft-fg: 77 173 169;
+  --c-signal-500: var(--c-brand-electric-teal);
+  --c-signal-600: 48 167 168;
+  --c-signal-700: 42 143 142;
+  --c-on-signal: var(--c-brand-midnight-navy);
+  --c-success-fill: var(--c-brand-vibrant-emerald);
+  --c-success-fg: var(--c-brand-midnight-navy);
+  --c-moss-500: var(--c-brand-vibrant-emerald);
+  --c-danger-fill: var(--c-brand-vibrant-coral);
+  --c-danger-fg: var(--c-brand-midnight-navy);
+  --c-rose-500: var(--c-brand-vibrant-coral);
+  --c-warning: 241 221 184;
+  --c-amber-700: 241 221 184;
+  --c-fin-caution: 239 217 176;
+  --c-fin-debt: 239 217 176;
+  --c-fin-savings: 239 217 176;
+  --c-success: 92 228 165;
+  --c-moss-700: 92 228 165;
+  --c-danger: 255 138 146;
+  --c-rose-700: 255 138 146;
+}
+
+/* The transaction dot expands into the button background on hover. */
+.overview-log-transaction {
+  --c-primary: var(--c-brand-electric-teal);
+  --c-on-signal: var(--c-brand-midnight-navy);
+}
+
+/* Health factor bars keep their original teal in both dashboard layouts. */
+.health-report progress {
+  --c-sidebar-accent-foreground: 36 109 109;
+}
+.dark .health-report progress {
+  --c-sidebar-accent-foreground: 77 173 169;
 }

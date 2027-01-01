@@ -1,0 +1,17 @@
+.entry-review { display: grid; gap: var(--space-3); padding: var(--space-3); border: 1px solid rgb(var(--c-line)); border-radius: var(--r-md); background: rgb(var(--c-surface-2)); margin-block: var(--space-4); }
+.entry-review-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.entry-review-heading > span { font-size: var(--type-size-ui); font-weight: var(--type-weight-semibold); color: rgb(var(--c-text)); }
+.entry-review-heading small { font-size: var(--type-size-label); color: rgb(var(--c-text-soft)); }
+.entry-review[data-ready="true"] .entry-review-heading small { color: rgb(var(--c-fin-cash)); }
+.entry-review-pair { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: stretch; gap: var(--space-2); }
+.entry-review-pair > div { display: grid; align-content: start; gap: var(--space-1); min-width: 0; border-radius: var(--r-sm); border: 1px solid rgb(var(--c-line)); background: rgb(var(--c-surface-1)); padding: var(--space-2); }
+.entry-review-pair > div > span { font-size: var(--type-size-label); color: rgb(var(--c-text-soft)); }
+.entry-review-pair strong { font-size: var(--type-size-ui); line-height: var(--type-leading-ui); overflow-wrap: anywhere; color: rgb(var(--c-text)); }
+.entry-review-pair bdi { font-size: var(--type-size-ui); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.entry-review-equation { display: grid; align-content: center; justify-items: center; font-weight: var(--type-weight-semibold); color: rgb(var(--c-text-soft)); }
+.entry-review-equation i { width: var(--space-3); height: 1px; background: rgb(var(--c-line)); }
+.entry-review[data-ready="true"] .entry-review-equation { color: rgb(var(--c-fin-cash)); }
+.entry-review[data-ready="true"] .entry-review-equation i { background: rgb(var(--c-fin-cash-fill)); }
+.entry-review p { font-size: var(--type-size-label); color: rgb(var(--c-text-soft)); margin: 0; line-height: var(--type-leading-label); }
+@keyframes entry-review-confirmation { from { transform: scaleX(.3); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: no-preference) { .entry-review[data-ready="true"] .entry-review-equation i { animation: entry-review-confirmation var(--dur-base) var(--ease-reveal) both; } }

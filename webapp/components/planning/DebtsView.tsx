@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { CalendarDays, Check, Trash2 } from "lucide-react";
+import { dayFraction, debtPriority } from "../../../design-system/planning-data";
 import { Button } from "@/components/ui/Button";
 import {
   Actions,
@@ -32,14 +33,10 @@ export function DebtsView({
   const [selected, setSelected] = useState<string>();
   const [filter, setFilter] = useState("all");
   const [strategy, setStrategy] = useState("none");
-  const items = data.items.filter(
+  const items = debtPriority(data.items.filter(
     (d) =>
       filter === "all" || (filter === "complete" ? d.complete : !d.complete),
-  );
-  if (strategy === "avalanche")
-    items.sort((a, b) => Number(b.interest_rate) - Number(a.interest_rate));
-  if (strategy === "snowball")
-    items.sort((a, b) => Number(a.balance) - Number(b.balance));
+  ), strategy);
   const debt = items.find((d) => d.id === selected) ?? items[0];
   const upcoming = data.items
     .filter((d) => !d.complete && d.due_date)
@@ -75,7 +72,7 @@ export function DebtsView({
           </div>
         </div>
         {Number(data.summary.outstanding) > 0 && (
-          <div className="debt-composition" aria-label={l.label("composition")}>
+          <div className="debt-composition" role="group" aria-label={l.label("composition")}>
             {data.items
               .filter((item) => !item.complete)
               .map((item, index) => (
@@ -87,6 +84,8 @@ export function DebtsView({
                   }}
                   title={`${item.name} · ${l.percent(item.share)}`}
                   aria-label={`${item.name} · ${l.percent(item.share)}`}
+                  aria-pressed={debt?.id === item.id}
+                  className={debt?.id === item.id ? "chosen" : ""}
                   onClick={() => {
                     setSelected(item.id);
                     setFilter("all");
@@ -154,6 +153,10 @@ export function DebtsView({
                   </p>
                 )}
               </div>
+              {!items.length && (
+                <EmptyPlan title={l.label("noMatchingPlans")} body={l.label("filterHint")}
+                  action={<Button variant="outline" onClick={() => setFilter("all")}>{l.label("all")}</Button>} />
+              )}
               <div className="plan-list">
                 {items.map((item) => (
                   <button
@@ -201,6 +204,7 @@ export function DebtsView({
                   {upcoming.map((item) => (
                     <button
                       key={item.id}
+                      aria-pressed={debt?.id === item.id}
                       onClick={() => {
                         setSelected(item.id);
                         setFilter("all");
@@ -256,7 +260,7 @@ export function DebtsView({
                     label={l.label("outstanding")}
                     value={l.money(debt.balance)}
                   />
-                  <DebtJourney debt={debt} asOf={data.as_of} l={l} />
+                  <DebtJourney key={debt.id} debt={debt} asOf={data.as_of} l={l} />
                 </div>
                 <div className="plan-metrics debt-terms">
                   <Metric
@@ -356,11 +360,14 @@ function DebtJourney({
   asOf: string;
   l: Labels;
 }) {
-  const start = Date.parse(debt.start_date),
-    span = Math.max(86400000, Date.parse(asOf) - start);
+  const [selected, setSelected] = useState("current");
+  const event = debt.events.find((entry) => entry.id === selected);
+  const selectedKey = selected === "opening" ? "opening" : event ? event.id : "current";
+  const selectedBalance = selectedKey === "opening" ? debt.starting_balance : event?.balance_after ?? debt.balance;
+  const selectedDate = selectedKey === "opening" ? debt.start_date : event?.date ?? asOf;
   const y = (value: string) =>
     12 + (1 - Number(value) / Number(debt.principal)) * 100;
-  const x = (date: string) => 10 + ((Date.parse(date) - start) / span) * 300;
+  const x = (date: string) => 10 + dayFraction(date, debt.start_date, asOf) * 300;
   let path = `M10 ${y(debt.starting_balance)}`;
   for (const event of debt.events)
     path += ` H${x(event.date)} V${y(event.balance_after)}`;
@@ -383,17 +390,28 @@ function DebtJourney({
           d={`${path} L${x(asOf)} 112 L10 112 Z`}
         />
         <path d={path} className="debt-step-line" />
-        <circle
-          cx={x(asOf)}
-          cy={y(debt.balance)}
-          r="5"
-          className="plan-line-point"
-        />
+        <line x1={x(selectedDate)} x2={x(selectedDate)} y1="12" y2="112" className="plan-chart-cursor" />
+        <circle cx={x(selectedDate)} cy={y(selectedBalance)} r="5" className="plan-line-point" />
       </svg>
-      <div className="plan-record-top plan-subtle">
-        <span>{l.date(debt.start_date)}</span>
-        <span>{l.label("today")}</span>
+      <div className="plan-record-top plan-subtle" dir="ltr">
+        <span dir="auto">{l.date(debt.start_date)}</span>
+        <span dir="auto">{l.label("today")}</span>
       </div>
+      {debt.events.length > 0 && (
+        <div className="debt-payment-review">
+          <label className="plan-timeline-control">
+            <span>{l.label("selectPayment")}</span>
+            <select value={selectedKey} onChange={(e) => setSelected(e.target.value)}>
+              <option value="current">{l.label("today")} · {l.date(asOf)}</option>
+              {[...debt.events].reverse().map((entry) => <option key={entry.id} value={entry.id}>{l.date(entry.date)} · {l.money(entry.total)}{entry.note ? ` · ${entry.note}` : ""}</option>)}
+              <option value="opening">{l.label("openingBalance")} · {l.date(debt.start_date)}</option>
+            </select>
+          </label>
+          <Metric label={l.label("recordedBalance")} value={l.money(selectedBalance)} />
+          {event && <Metric label={l.label("principalAmount")} value={l.money(event.principal_amount)} />}
+          {event && <Metric label={l.label("interestAmount")} value={l.money(event.interest_amount)} />}
+        </div>
+      )}
     </div>
   );
 }

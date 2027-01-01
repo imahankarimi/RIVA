@@ -1,4 +1,9 @@
 .account-atlas[data-slot="card"] {
+  /* Match the note lift, engraving and silk transitions in accounts/ledger.css. */
+  --account-lift: 300ms;
+  --account-ink: 600ms;
+  --account-silk: 650ms;
+  --account-engrave: 1100ms;
   container: accounts / inline-size;
   height: 100%;
   min-width: 0;
@@ -10,10 +15,11 @@
 
 .account-heading,
 .account-toggle,
-.account-selection,
+.account-switch,
 .account-step,
 .account-kind,
 .account-heading a,
+.account-heading button,
 .account-find {
   display: flex;
   align-items: center;
@@ -28,7 +34,8 @@
   font-size: 16px;
   font-weight: 600;
 }
-.account-heading a {
+.account-heading a,
+.account-heading button {
   gap: var(--space-1);
   min-height: var(--touch-min);
   font-size: 13px;
@@ -53,13 +60,15 @@
   min-height: 284px;
 }
 .account-overview {
-  justify-content: space-evenly;
-  padding: 0 var(--space-3) var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  padding-block-end: var(--space-3);
   gap: var(--space-2);
 }
 .account-dial {
   position: relative;
-  width: min(100%, 334px);
+  width: min(100%, 280px);
   aspect-ratio: 340 / 214;
   margin-inline: auto;
   align-self: center;
@@ -101,39 +110,68 @@
 }
 
 .account-selection {
-  gap: var(--space-1);
-  padding-inline: var(--space-1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: var(--space-1) var(--space-3) 0;
+  padding: var(--space-2) var(--space-5) 0;
+  border-radius: var(--r-xl);
+  background: radial-gradient(ellipse at 75% 65%, rgb(var(--tone) / .22), transparent 58%), rgb(var(--c-brand-midnight-navy));
+  border: 1px solid rgb(var(--tone) / .24);
+  color: rgb(var(--c-brand-soft-white));
 }
+.account-wave {
+  display: block;
+  width: calc(100% + 2 * var(--space-5));
+  margin-inline: calc(-1 * var(--space-5));
+  height: clamp(94px, 26cqw, 140px);
+  position: absolute;
+  inset-block-end: 0;
+  z-index: -1;
+  opacity: .84;
+  mask-image: linear-gradient(transparent, black 28%);
+}
+.account-wave:dir(rtl) { transform: scaleX(-1); }
+.account-switch {
+  margin-inline-end: calc(-1 * var(--space-3));
+  min-height: var(--touch-min);
+}
+.account-switch .account-kind {
+  margin-inline-end: auto;
+  justify-content: flex-start;
+  color: rgb(var(--c-brand-soft-white) / .82);
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.account-switch .account-kind svg { color: color-mix(in srgb, rgb(var(--tone)) 72%, currentColor); }
 .account-step {
   flex: none;
   justify-content: center;
   width: var(--touch-min);
   height: var(--touch-min);
   border-radius: var(--r-pill);
-  background: rgb(var(--c-surface-muted));
-  color: rgb(var(--c-ink));
 }
-.account-identity {
-  min-width: 0;
-  flex: 1;
-  text-align: center;
+.account-readout {
   overflow-wrap: anywhere;
+  padding-block: var(--space-2) clamp(80px, 22cqw, 120px);
 }
-.account-readout h4 {
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.35;
-}
+.account-readout h4 { font-size: var(--type-size-card-title); opacity: .85; }
 .account-readout [data-account-balance] {
   display: block;
-  font-size: clamp(20px, 7.7cqw, 30px);
-  line-height: 1.3;
-  font-weight: 600;
-  letter-spacing: -.055em;
-  margin-block: 4px 6px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(27px, 9cqw, 44px);
+  font-weight: 550;
+  letter-spacing: -.05em;
+  line-height: 1.18;
+  margin-block-start: var(--space-1);
 }
-.account-readout [data-length="medium"] { font-size: clamp(16px, 5.4cqw, 24px); }
-.account-readout [data-length="long"] { font-size: clamp(15px, 4.5cqw, 19px); }
+.account-readout [data-length="medium"] { font-size: clamp(18px, 6.7cqw, 34px); }
+.account-readout [data-length="long"] { font-size: clamp(15px, 4.5cqw, 24px); }
+.account-readout [data-negative="true"] {
+  color: color-mix(in srgb, rgb(var(--c-fin-negative-fill)) 68%, rgb(var(--c-brand-soft-white)));
+}
+
 .account-kind {
   justify-content: center;
   gap: 6px;
@@ -169,13 +207,14 @@
 .account-toggle svg { color: rgb(var(--c-ink-soft)); flex: none; }
 .account-toggle[aria-expanded="true"] svg:last-child { rotate: 180deg; }
 
-.account-explorer[data-expanded="true"] .account-overview { visibility: hidden; }
+.account-explorer[data-expanded="true"] .account-overview { opacity: 0; pointer-events: none; }
 .account-comparison[hidden] { display: none; }
 .account-comparison {
   position: absolute;
   inset: 0;
   padding-inline: var(--space-4);
   background: rgb(var(--c-surface));
+  min-height: 0;
 }
 .account-find {
   position: relative;
@@ -206,18 +245,21 @@
 .account-comparison p:empty { display: none; }
 .account-rows {
   overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   scrollbar-width: thin;
   padding-block: 4px;
   scrollbar-color: rgb(var(--c-brand-steel-blue) / .45) transparent;
 }
 .account-rows button {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   width: 100%;
   min-height: 56px;
   align-items: center;
   text-align: start;
-  gap: 8px;
+  gap: var(--space-1) var(--space-2);
   border-radius: var(--r-sm);
   padding: var(--space-2);
   font-size: 13px;
@@ -226,7 +268,8 @@
   overflow-wrap: anywhere;
 }
 .account-row-label { flex: 1; min-width: 0; }
-.account-row-value { text-align: end; max-width: 57%; }
+.account-row-value { text-align: end; min-width: 0; }
+.account-row-label svg { display: inline; margin-inline-end: var(--space-1); }
 .account-rows button .account-kind {
   justify-content: flex-start;
   font-size: 11px;
@@ -266,38 +309,33 @@
 }
 
 @container accounts (max-width: 310px) {
-  .account-overview { padding-inline: var(--space-1); }
-  .account-selection { gap: 0; }
   .account-toggle { margin-inline: var(--space-2); gap: var(--space-1); }
   .account-heading { padding-inline: var(--space-3); }
   .account-comparison { padding-inline: var(--space-2); }
-  .account-readout [data-account-balance] { font-size: 6.7cqw; }
-  .account-readout [data-length="medium"], .account-readout [data-length="long"] { font-size: 15px; }
 }
-@container accounts (min-width: 535px) {
-  .account-overview {
-    flex-direction: row;
-    align-items: center;
-    padding-inline: var(--space-4);
-  }
-  .account-dial { width: 48%; flex: none; }
-  .account-selection { flex: 1; min-width: 0; }
-  .account-readout [data-account-balance] { font-size: clamp(19px, 3.8cqw, 28px); }
-  .account-readout [data-length="medium"], .account-readout [data-length="long"] { font-size: 16px; }
+@container accounts (min-width: 600px) {
+  .account-wave { width: 58%; height: 100%; inset-inline-end: var(--space-5); mask-image: none; }
+  .account-readout { padding-block-end: var(--space-6); max-width: 55%; }
+  .account-switch { max-width: 50%; }
 }
 @media (hover: hover) {
   .account-rows button:hover, .account-step:hover {
     background-color: rgb(var(--c-brand-steel-blue) / .19);
   }
   .account-toggle:hover { color: var(--riva-interaction); }
-  .account-heading a:hover svg { translate: 1px -1px; }
+  .account-heading a:hover svg, .account-heading button:hover svg { translate: 1px -1px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .account-heading svg, .account-toggle svg { transition: rotate var(--dur-base) var(--ease-riva), translate var(--dur-fast) var(--ease-riva); }
-  .account-readout, .account-dial-center bdi { animation: account-roll var(--dur-moderate) var(--ease-riva); }
+  .account-wave stop { transition: stop-color var(--account-silk); }
+  .account-step { transition: background-color var(--dur-fast) var(--ease-riva); }
+  .account-seal { transition: transform var(--account-engrave) cubic-bezier(.2,.8,.2,1), opacity var(--account-ink); }
+  .account-mix-key { transition: border-color var(--account-lift), box-shadow var(--account-lift), translate var(--account-lift); }
+  .account-mix-track i { animation: account-measure var(--dur-slow) var(--ease-reveal); }
+  .account-dial-center bdi { animation: account-roll var(--dur-moderate) var(--ease-riva); }
   .account-comparison:not([hidden]) { animation: account-expand var(--dur-moderate) var(--ease-riva); }
-  .account-overview { transition: transform var(--dur-moderate) var(--ease-riva), visibility 0s; }
-  .account-explorer[data-expanded="true"] .account-overview { transform: scale(.92) translateY(-12px); transition-delay: 0s, var(--dur-moderate); }
+  .account-overview { transition: transform var(--dur-moderate) var(--ease-riva), opacity var(--dur-base) var(--ease-standard); }
+  .account-explorer[data-expanded="true"] .account-overview { transform: scale(.92) translateY(-12px); transition-delay: 0s, var(--dur-fast); }
   .account-step:active svg { scale: .85; }
   .account-step svg { transition: scale var(--dur-fast) var(--ease-riva); }
 }
@@ -308,4 +346,195 @@
 @keyframes account-expand {
   from { transform: translateY(18px); clip-path: inset(95% 0 0 round var(--r-lg)); }
   to { transform: translateY(0); clip-path: inset(0 round 0); }
+}
+
+.account-visual {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  align-content: center;
+}
+.account-visual .account-quiet { width: 100%; }
+.account-dial canvas[hidden] { display: none; }
+.account-dial[data-canvas-ready="false"] {
+  aspect-ratio: auto;
+  min-height: calc(var(--touch-min) * 2);
+  border: 1px solid rgb(var(--c-line));
+  border-radius: var(--r-lg);
+  background: rgb(var(--c-surface-muted));
+}
+.account-dial-note,
+.account-partial {
+  text-align: center;
+  color: rgb(var(--c-ink-soft));
+  line-height: 1.4;
+  font-size: 11px;
+  padding-inline: var(--space-2);
+}
+.account-partial { margin-block-start: var(--space-1); }
+.account-row-value [data-negative="true"] { color: rgb(var(--c-fin-negative)); }
+.account-views {
+  display: flex;
+  margin-inline: var(--space-4);
+  gap: var(--space-1);
+}
+.account-views button {
+  flex: 1;
+  min-height: var(--touch-min);
+  border-radius: var(--r-md);
+  font-size: var(--type-size-label);
+  font-weight: var(--type-weight-medium);
+  color: rgb(var(--c-ink-soft));
+}
+.account-views button[aria-pressed="true"] {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface));
+  box-shadow: inset 0 0 0 1px rgb(var(--c-line)), var(--shadow-card);
+}
+.account-views bdi { margin-inline-start: var(--space-1); font-weight: var(--type-weight-semibold); }
+.account-probe {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  pointer-events: none;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-md);
+  text-align: center;
+  font-size: var(--type-size-ui);
+  font-weight: var(--type-weight-semibold);
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface));
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+.account-mix {
+  display: grid;
+  margin-inline: var(--space-4);
+  gap: var(--space-1);
+}
+.account-mix-key {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.45fr) 7ch;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: var(--touch-min);
+  padding-inline: var(--space-3);
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  text-align: start;
+  font-size: var(--type-size-ui);
+  overflow-wrap: anywhere;
+}
+.account-mix-key > svg:first-child { color: color-mix(in srgb, var(--foil) 72%, rgb(var(--c-ink))); }
+.account-mix-key bdi { justify-self: end; font-weight: var(--type-weight-semibold); }
+.account-mix-key[data-current="true"] {
+  background: linear-gradient(112deg, transparent 42%, color-mix(in srgb, var(--foil) 12%, transparent));
+  border-color: rgb(var(--c-line));
+}
+.account-seal {
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--space-6));
+  inset-block-end: -52px;
+  width: 112px;
+  z-index: -1;
+  fill: none;
+  stroke: var(--foil);
+  stroke-width: .8;
+  opacity: 0;
+  mask-image: linear-gradient(270deg, black 35%, transparent 95%);
+}
+.account-seal:dir(rtl) { scale: -1 1; }
+.account-mix-key[data-current="true"] .account-seal { opacity: .44; }
+.account-mix-track { height: var(--space-1); background: rgb(var(--c-line)); border-radius: var(--r-pill); overflow: hidden; }
+.account-mix-track i { display: block; height: 100%; background: var(--foil); transform-origin: left; }
+.account-mix-track:dir(rtl) i { transform-origin: right; }
+.account-comparison-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+}
+.account-comparison-heading h4 { font-size: var(--type-size-ui); font-weight: var(--type-weight-semibold); }
+.account-comparison-heading select {
+  min-height: var(--touch-min);
+  max-width: 100%;
+  padding-inline: var(--space-2);
+  border-radius: var(--r-sm);
+  background: rgb(var(--c-surface-muted));
+  color: rgb(var(--c-ink));
+  font-size: 16px;
+}
+.account-reference {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline: var(--space-1);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid rgb(var(--c-line));
+  color: rgb(var(--c-ink-soft));
+  font-size: var(--type-size-label);
+  overflow-wrap: anywhere;
+}
+.account-reference bdi { color: rgb(var(--c-ink)); font-weight: var(--type-weight-semibold); }
+.account-reference > bdi { margin-inline-start: auto; flex: none; }
+.account-reference i, .account-row-track > span {
+  width: 2px;
+  height: var(--space-3);
+  background: var(--riva-interaction);
+  flex: none;
+}
+.account-row-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: var(--space-1);
+  margin-block: var(--space-1);
+  background: rgb(var(--c-line));
+}
+.account-row-track > span {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-1));
+  margin-inline-start: -1px;
+  box-shadow: 0 0 0 1px rgb(var(--c-surface));
+}
+.account-row-track i {
+  display: block;
+  height: 100%;
+  transform-origin: left center;
+}
+.account-row-track:dir(rtl) i { transform-origin: right center; }
+@media (hover: hover) {
+  .account-mix-key:hover { border-color: color-mix(in srgb, var(--foil) 72%, transparent); box-shadow: var(--shadow-card); }
+  .account-mix-key:hover .account-seal { opacity: .44; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .account-mix-key:hover { translate: 0 -3px; }
+  .account-mix-key:hover .account-seal { transform: rotate(32deg) scale(1.13); }
+}
+@keyframes account-measure {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .account-probe { animation: account-roll var(--dur-fast) var(--ease-riva); }
+  .account-row-track i {
+    animation: account-measure var(--dur-slow) var(--ease-reveal) var(--dur-fast) backwards;
+    transition: transform var(--dur-moderate) var(--ease-riva);
+  }
+  .account-rows button:nth-child(2) .account-row-track i { animation-delay: calc(var(--dur-fast) + var(--dur-stagger)); }
+  .account-rows button:nth-child(n+3) .account-row-track i { animation-delay: var(--dur-base); }
+}
+
+/* The desktop overlay deliberately keeps its footprint; on a phone, a
+   one-result filter should not leave a full-screen blank panel. */
+@media (max-width: 639px) {
+  .account-explorer[data-expanded="true"] .account-overview { display: none; }
+  .account-explorer[data-expanded="true"] .account-stage { min-height: 0; }
+  .account-explorer[data-expanded="true"] .account-comparison { position: relative; inset: auto; }
+  .account-explorer[data-expanded="true"] .account-rows { max-height: min(45dvh, 360px); flex: none; }
+  .account-explorer[data-expanded="true"] .account-toggle { margin-block-start: var(--space-2); }
 }

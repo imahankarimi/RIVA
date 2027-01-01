@@ -134,7 +134,7 @@ export function DateRangePicker({
               type="button"
               aria-label={t("common.close")}
               onClick={() => setOpen(false)}
-              className="grid size-9 place-items-center rounded-full hover:bg-surfaceMuted"
+              className="grid size-11 place-items-center rounded-full hover:bg-surfaceMuted"
             >
               <X size={16} />
             </button>
@@ -186,7 +186,7 @@ export function DateRangePicker({
                   aria-label={name}
                   title={name}
                   onClick={() => navigate(delta)}
-                  className="grid size-9 place-items-center rounded-full hover:bg-surfaceMuted"
+                  className="grid size-11 place-items-center rounded-full hover:bg-surfaceMuted"
                 >
                   {delta < 0 && <Icon className="size-4 rtl:rotate-180" />}
                   {Math.abs(delta) === 12
@@ -251,7 +251,7 @@ export function DateRangePicker({
                       {Array.from({ length: 42 }, (_, i) => {
                         const n = i - first.getDay() + 1;
                         if (n < 1 || n > days)
-                          return <span key={i} className="h-9" />;
+                          return <span key={i} className="h-11" />;
                         const day = new Date(
                           first.getFullYear(),
                           first.getMonth(),
@@ -271,6 +271,16 @@ export function DateRangePicker({
                             aria-label={label.format(day)}
                             aria-pressed={!!(edge || inside)}
                             onClick={() => choose(day)}
+                            onKeyDown={event => {
+                              const forward = dir === "rtl" ? -1 : 1;
+                              const delta = ({ArrowLeft:-forward, ArrowRight:forward, ArrowUp:-7, ArrowDown:7} as Record<string,number>)[event.key];
+                              if (!delta) return;
+                              event.preventDefault();
+                              const days = dialog.current?.querySelectorAll<HTMLButtonElement>("section button[aria-pressed]");
+                              if (!days) return;
+                              const visible = Array.from(days).filter(node => node.getClientRects().length);
+                              visible[visible.indexOf(event.currentTarget)+delta]?.focus();
+                            }}
                             onMouseEnter={() => {
                               if (anchor) setHover(day);
                             }}
@@ -278,7 +288,7 @@ export function DateRangePicker({
                               if (anchor) setHover(day);
                             }}
                             className={cn(
-                              "h-9 rounded-full transition-colors duration-180",
+                              "h-11 rounded-full transition-colors duration-base",
                               edge
                                 ? "bg-primary text-primary-foreground"
                                 : inside

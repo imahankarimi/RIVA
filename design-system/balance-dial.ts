@@ -1,3 +1,5 @@
+import { accountColors } from "./account-colors";
+export { accountColors };
 import { DURATION } from "./motion";
 
 const turn = Math.PI * 2;
@@ -7,16 +9,8 @@ const radius = 121;
 const tilt = 0.555;
 const resolution = 152;
 
-export const accountColors = {
-  asset: "fin-cash-fill",
-  liability: "brand-luminous-gold",
-  equity: "brand-electric-blue",
-  revenue: "fin-revenue-fill",
-  expense: "fin-expense-fill",
-};
-
 type Balance = { id: string; type: keyof typeof accountColors; balance: number };
-type Sector = { id: string; type: Balance["type"]; index: number; start: number; share: number };
+type Sector = { id: string; type: Balance["type"]; index: number; start: number; share: number; available: boolean };
 
 // Normalize only for relative geometry. Display amounts come from the ledger.
 export function balanceSectors(accounts: readonly Balance[]): Sector[] {
@@ -28,10 +22,24 @@ export function balanceSectors(accounts: readonly Balance[]): Sector[] {
   let start = 0;
   return weights.map((weight, index) => {
     const share = sum ? weight / sum : 0;
-    const sector = { index, id: accounts[index]!.id, type: accounts[index]!.type, start, share };
+    const sector = { index, id: accounts[index]!.id, type: accounts[index]!.type, start, share, available: Number.isFinite(accounts[index]!.balance) };
     start += share;
     return sector;
   });
+}
+
+// Type groups are a view of the same absolute-balance denominator, not
+// financial totals. Zero and unavailable accounts stay discoverable via count.
+export function groupBalanceSectors(sectors: readonly Sector[]) {
+  const groups = new Map<Balance["type"], { type: Balance["type"]; share: number; count: number; available: number }>();
+  for (const sector of sectors) {
+    const group = groups.get(sector.type) ?? { type: sector.type, share: 0, count: 0, available: 0 };
+    group.share += sector.share;
+    group.count++;
+    if (sector.available) group.available++;
+    groups.set(sector.type, group);
+  }
+  return [...groups.values()].sort((a, b) => b.share - a.share);
 }
 
 // Sample sector boundaries cumulatively so a large ledger still draws a fixed
@@ -129,7 +137,7 @@ function paintDial(ctx: CanvasRenderingContext2D, blades: Blade[], rotation: num
 
 // Keep animation outside React. The canvas only needs frames while the plates
 // are opening, moving under the pointer or settling into a new selection.
-export function createBalanceDial(canvas: HTMLCanvasElement, select: (id: string) => void) {
+export function createBalanceDial(canvas: HTMLCanvasElement, select: (id: string) => void, preview?: (index: number) => void) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const tones = materials(canvas);
@@ -138,6 +146,12 @@ export function createBalanceDial(canvas: HTMLCanvasElement, select: (id: string
   let blades: Blade[] = [];
   let active = 0;
   let hover = -1;
+  function setHover(next: number) {
+    if (hover === next) return;
+    hover = next;
+    preview?.(next);
+    schedule();
+  }
   let direction = 1;
   let pointer: { id: number; x: number } | null = null;
   let drag = 0;
@@ -189,7 +203,7 @@ export function createBalanceDial(canvas: HTMLCanvasElement, select: (id: string
       for (const blade of blades) blade.lift = Number(blade.index === selected);
     }
     active = selected;
-    hover = -1;
+    setHover(-1);
     const sector = sectors[active]!;
     if (sector.share) {
       const angle = 0.32 - turn * (sector.start + sector.share / 2);
@@ -212,6 +226,7 @@ export function createBalanceDial(canvas: HTMLCanvasElement, select: (id: string
 
   function start(event: PointerEvent) {
     if (!event.isPrimary || event.button !== 0 || sectors.length < 2) return;
+    setHover(-1);
     pointer = { id: event.pointerId, x: event.clientX };
     canvas.setPointerCapture(event.pointerId);
   }
@@ -219,27 +234,21 @@ export function createBalanceDial(canvas: HTMLCanvasElement, select: (id: string
     if (pointer) {
       if (pointer.id !== event.pointerId || reduced.matches) return;
       drag = direction * Math.tanh((event.clientX - pointer.x) / 130);
-      hover = -1;
+      setHover(-1);
       schedule();
-    } else if (event.pointerType === "mouse" && !reduced.matches) {
-      const over = hit(event);
-      if (over !== hover) {
-        hover = over;
-        schedule();
-      }
+    } else if (event.pointerType === "mouse") {
+      setHover(hit(event));
     }
   }
   function clearHover() {
-    if (hover < 0) return;
-    hover = -1;
-    schedule();
+    setHover(-1);
   }
   function end(event: PointerEvent) {
     if (pointer?.id !== event.pointerId) return;
     const delta = event.clientX - pointer.x;
     pointer = null;
     drag = 0;
-    hover = -1;
+    setHover(-1);
     schedule();
     if (event.type !== "pointerup") return;
     const step = Math.abs(delta) >= 26 ? -Math.sign(delta) * direction : 0;
@@ -268,6 +277,7 @@ export function createBalanceDial(canvas: HTMLCanvasElement, select: (id: string
   canvas.addEventListener("pointermove", move, options);
   canvas.addEventListener("pointerleave", clearHover, options);
   canvas.addEventListener("pointerup", end, options);
+  canvas.addEventListener("pointercancel", end, options);
   canvas.addEventListener("lostpointercapture", end, options);
   return {
     update,

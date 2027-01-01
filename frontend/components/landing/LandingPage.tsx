@@ -11,7 +11,7 @@ import { useI18n } from "@/lib/i18n";
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { CapabilitySequence } from "./CapabilitySequence";
 import { PaymentLanding } from "./PaymentLanding";
 import { useJourney } from "./useJourney";
@@ -24,30 +24,11 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingNav } from "@/components/landing/LandingNav";
 
 import { cn } from "@/lib/utils";
+import tail from "./Continuum.module.css";
 
 /* --------------------------------------------------------------------------
    Shared bits
    -------------------------------------------------------------------------- */
-
-function SectionLabel({
-  children,
-  tone = "default",
-}: {
-  children: ReactNode;
-  tone?: "default" | "light";
-}) {
-  return (
-    <p
-      className={cn(
-        "flex items-center gap-2.5 text-[10.5px] font-semibold uppercase tracking-[0.2em]",
-        tone === "light" ? "text-warm-white/50" : "text-ink-faint"
-      )}
-    >
-      <span className="h-px w-6 bg-current opacity-50" aria-hidden />
-      {children}
-    </p>
-  );
-}
 
 function PrimaryCta({
   href,
@@ -88,7 +69,7 @@ function titleRun(text: string, start: number, rtl: boolean) {
   const parts = rtl ? [text] : Array.from(text);
   return parts.map((part, index) => part === " " ? " " : (
     <span key={index} className={styles.letter}
-      style={{animationDelay: (150 + (start + index) * 42) + "ms"}}>{part}</span>
+      style={{animationDelay: (80 + (start + index) * 22) + "ms"}}>{part}</span>
   ));
 }
 
@@ -109,9 +90,9 @@ function Hero() {
               <span className={styles.emphasis}>{titleRun(last,rtl ? 2 : first.length+into.length+1,rtl)}</span>
             </span>
           </h1>
-          <p className="text-ink-soft">{dir === "rtl" ? "یک پلتفرم مالی هوشمند که داده‌های کسب‌وکارتان را یکجا جمع می‌کند، پیچیدگی را به شفافیت تبدیل می‌کند و بینش‌هایی را آشکار می‌کند که کسب‌وکارتان را پیش می‌برند." : "An intelligent financial platform that brings your business data together, turns complexity into clarity, and reveals the insights that move your business forward."}</p>
+          <p className="text-ink-soft">{t("landingStory.hero")}</p>
           <div className={styles.actions}>
-            <PrimaryCta href="/login">{dir === "rtl" ? "شروع کنید" : "Get Started"}</PrimaryCta>
+            <PrimaryCta href="/login">{t("landing.GetStarted")}</PrimaryCta>
             <a
               href="#riva-ai"
               onClick={(event) => {
@@ -126,7 +107,7 @@ function Hero() {
                 target.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              {dir === "rtl" ? "کاوش در ریوا" : "Explore RIVA"} <span aria-hidden>↓</span>
+              {t("landingStory.explore")} <span aria-hidden>↓</span>
             </a>
           </div>
         </div>
@@ -136,30 +117,15 @@ function Hero() {
   );
 }
 
-/* --------------------------------------------------------------------------
-   Performance and verification
-   -------------------------------------------------------------------------- */
-
-function Performance() {
-  const { t } = useI18n();
-  return (
-    <section id="visibility">
-      <div className={styles.year}>
-        <div id="decision">
-          <SectionLabel>{t("story.profitLabel")}</SectionLabel>
-          <h2>{t("story.reportTitle")}</h2>
-          <p>{t("story.reportBody")}</p>
-        </div>
-        <p className={styles.bridge}>{t("story.bridge")}</p>
-        <HeroVisual />
-      </div>
-    </section>
-  );
+// The question follows the month selected in the preceding report.
+function CashStory() {
+  const [month, select] = useState(2);
+  const [costs, compareCosts] = useState(false);
+  return <>
+    <Reach index={month} choose={index => { select(index); compareCosts(false); }} />
+    <MeetRivaAI month={month} costs={costs} onChange={compareCosts} />
+  </>;
 }
-
-/* --------------------------------------------------------------------------
-   Page
-   -------------------------------------------------------------------------- */
 
 export function LandingPage() {
   const { dir, t } = useI18n();
@@ -181,16 +147,17 @@ export function LandingPage() {
         <div data-opening="">
           <Hero />
           <IntelligenceStory />
-          <Reach />
-          <MeetRivaAI />
+          <CashStory />
           <AdvisorIntro />
           <Advisor />
+        </div>
+        <div className={tail.story}>
           <Architecture />
           <PaymentLanding />
+          <HeroVisual />
+          <CapabilitySequence />
+          <Closing />
         </div>
-        <Performance />
-        <CapabilitySequence />
-        <Closing />
       </main>
       <LandingFooter />
     </div>

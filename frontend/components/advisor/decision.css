@@ -460,14 +460,14 @@
 .advisor .growth-track span {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #23bdc8, #84f6ef);
+  background: linear-gradient(90deg, rgb(var(--c-fin-revenue-depth)), rgb(var(--c-fin-revenue-fill)));
   transform-origin: left;
   left: 20%;
   width: 100%;
   border-radius: 4px;
 }
 .advisor .growth + .growth .growth-track span {
-  background: linear-gradient(90deg, #ff886c, #ffd490);
+  background: linear-gradient(90deg, rgb(var(--c-fin-expense-depth)), rgb(var(--c-fin-expense-fill)));
 }
 .advisor .compare-months {
   display: grid;
@@ -539,8 +539,8 @@
 /* Overview — the same series colors carry through the brief, scale and cursor. */
 .advisor [data-overview] {
   & .decision {
-    --sales: #72f2e4;
-    --cost: #ffb38b;
+    --sales: rgb(var(--c-fin-revenue-fill));
+    --cost: rgb(var(--c-fin-expense-fill));
     --night: #071831;
     border-color: #85dfff40;
     background:

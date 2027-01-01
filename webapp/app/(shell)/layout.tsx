@@ -1,5 +1,6 @@
 import "./workspace.css";
 import "../../../design-system/internal-motion.css";
+import "../../../design-system/workspace-layout.css";
 import { WebappShell } from "@/components/webapp/WebappShell";
 
 /**

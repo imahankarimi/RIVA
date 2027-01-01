@@ -111,6 +111,45 @@ class ResendServiceTests(unittest.TestCase):
         self.assertEqual(post.call_count, 1)
         self.assertIn("http_401", result.error)
 
+    def test_retry_uses_the_same_idempotency_header_and_reply_to_is_opt_in(self):
+        from resend_service import ResendService
+        svc = ResendService(api_key="re_test", welcome_template_id="tmpl_test", reply_to="")
+        with patch("resend_service.httpx.post", side_effect=[_FakeResponse(500, {"name":"internal_server_error"}), _FakeResponse()]) as post, patch("resend_service.time.sleep"):
+            result = svc.send_welcome("a@example.com", {}, idempotency_key="riva-mail/fixture")
+        self.assertTrue(result.ok)
+        self.assertEqual([x.kwargs["headers"]["Idempotency-Key"] for x in post.call_args_list],["riva-mail/fixture"]*2)
+        self.assertNotIn("reply_to", post.call_args.kwargs["json"])
+        svc = ResendService(api_key="re_test", welcome_template_id="tmpl_test", reply_to="support@theriva.ir")
+        with patch("resend_service.httpx.post", return_value=_FakeResponse()) as post:
+            self.assertTrue(svc.send_html("a@example.com","Hello","<p>Hello</p>","Hello").ok)
+        self.assertEqual(post.call_args.kwargs["json"]["reply_to"],"support@theriva.ir")
+
+    def test_only_concurrent_idempotency_conflict_is_retryable(self):
+        from resend_service import ResendService
+        svc = ResendService(api_key="re_test", welcome_template_id="tmpl_test")
+        with patch("resend_service.httpx.post", side_effect=[_FakeResponse(409, {"name":"concurrent_idempotent_requests"}),_FakeResponse()]) as post, patch("resend_service.time.sleep"):
+            self.assertTrue(svc.send_welcome("a@example.com",{}).ok)
+            self.assertEqual(post.call_count,2)
+        with patch("resend_service.httpx.post", return_value=_FakeResponse(409,{"name":"invalid_idempotent_request"})) as post:
+            self.assertFalse(svc.send_welcome("a@example.com",{}).ok)
+            self.assertEqual(post.call_count,1)
+
+    def test_provider_error_prose_is_never_returned(self):
+        from resend_service import ResendService
+        svc = ResendService(api_key="re_test", welcome_template_id="tmpl_test")
+        with patch("resend_service.httpx.post", return_value=_FakeResponse(422, {"message":"Sensitive recipient token fixture", "name":"a@example.com"})):
+            result = svc.send_welcome("a@example.com",{})
+        self.assertEqual(result.error,"http_422:provider_error")
+
+    def test_ambiguous_success_retries_safely_and_requires_message_id(self):
+        from resend_service import ResendService
+        svc = ResendService(api_key="re_test", welcome_template_id="tmpl_test")
+        with patch("resend_service.httpx.post", return_value=_FakeResponse(200, {"unexpected":True})) as post, patch("resend_service.time.sleep"):
+            result = svc.send_welcome("a@example.com",{})
+        self.assertFalse(result.ok)
+        self.assertEqual(result.error,"invalid_provider_response")
+        self.assertEqual(len({x.kwargs["headers"]["Idempotency-Key"] for x in post.call_args_list}),1)
+
 
 class SignupWelcomeFlowTests(unittest.TestCase):
     @classmethod
@@ -155,6 +194,8 @@ class SignupWelcomeFlowTests(unittest.TestCase):
 
     def setUp(self):
         self.email = f"resend-test-{uuid.uuid4().hex[:10]}@example.com"
+        import rate_limiter
+        rate_limiter._limiter._buckets.clear()
         # Reset the email provider singleton so provider selection is per-test.
         import email_provider
         email_provider._provider = None
@@ -262,6 +303,43 @@ class SignupWelcomeFlowTests(unittest.TestCase):
             self.assertEqual(response.status_code, 201, response.text)
             post.assert_not_called()
 
+    def test_verification_and_reset_track_distinct_token_events(self):
+        from email_delivery import EmailDelivery
+        from models import User
+        from token_models import VerificationToken, PasswordResetToken
+        import email_provider
+        config = {"RESEND_API_KEY":"re_test","RESEND_WELCOME_TEMPLATE_ID":"tmpl_test","FRONTEND_BASE_URL":"https://app.theriva.ir"}
+        def fake_send(*args, **kwargs):
+            return _FakeResponse(body={"id":"msg_"+uuid.uuid4().hex})
+        with patch.dict(os.environ, config), patch("resend_service.httpx.post", side_effect=fake_send) as post:
+            response = self._signup(self.email)
+            self.assertEqual(response.status_code,201,response.text)
+            headers={"Authorization":"Bearer "+response.json()["access_token"]}
+            # Both requests create independent, committed single-use tokens.
+            for _ in range(2):
+                self.assertEqual(self.client.post("/api/auth/resend-verification",headers=headers).status_code,200)
+            known=self.client.post("/api/auth/request-password-reset",json={"email":self.email})
+            unknown=self.client.post("/api/auth/request-password-reset",json={"email":"missing-"+uuid.uuid4().hex+"@example.com"})
+            self.assertEqual(known.json(),unknown.json())
+            self.assertEqual(post.call_count,4)
+            self.assertEqual(len({x.kwargs["headers"]["Idempotency-Key"] for x in post.call_args_list}),4)
+            self.assertIn("verify-email?token=",post.call_args_list[1].kwargs["json"]["html"])
+            self.assertIn("reset-password?token=",post.call_args_list[3].kwargs["json"]["html"])
+        email_provider._provider=None
+        db=self.Session()
+        try:
+            user=db.query(User).filter(User.email==self.email).one()
+            rows=db.query(EmailDelivery).filter(EmailDelivery.user_id==user.id).all()
+            verification={r.event_key for r in rows if r.email_type=="verification"}
+            reset={r.event_key for r in rows if r.email_type=="password_reset"}
+            self.assertEqual(verification,{r.id for r in db.query(VerificationToken).filter_by(user_id=user.id)})
+            self.assertEqual(reset,{r.id for r in db.query(PasswordResetToken).filter_by(user_id=user.id)})
+            self.assertEqual(len(verification),2)
+            self.assertEqual(len(reset),1)
+            self.assertTrue(all(r.status=="accepted" for r in rows))
+        finally:
+            db.close()
+
 
 class WebhookTests(unittest.TestCase):
     @classmethod
@@ -307,10 +385,9 @@ class WebhookTests(unittest.TestCase):
         import resend_webhook
         resend_webhook._session_factory = cls._orig_session
 
-    def _sign(self, payload: bytes, secret: str, ts: int | None = None):
+    def _sign(self, payload: bytes, secret: str, ts: int | None = None, svix_id: str = "msg_1"):
         raw = base64.b64decode(secret.replace("whsec_", ""))
         ts = ts or int(time.time())
-        svix_id = "msg_1"
         signed = f"{svix_id}.{ts}.".encode() + payload
         sig = base64.b64encode(hmac.new(raw, signed, hashlib.sha256).digest()).decode()
         return {
@@ -349,16 +426,13 @@ class WebhookTests(unittest.TestCase):
         # Seed a user + accepted delivery row.
         db = SessionLocal()
         try:
-            user = db.query(User).first()
-            if not user:
-                from models import Business
-
-                b = Business(name="WH Co", language="en", base_currency="USD")
-                db.add(b)
-                db.flush()
-                user = User(email="wh@example.com", password_hash="x", business_id=b.id)
-                db.add(user)
-                db.commit()
+            from models import Business
+            b = Business(name="WH Co", language="en", base_currency="USD")
+            db.add(b)
+            db.flush()
+            user = User(email="wh-" + uuid.uuid4().hex + "@example.com", password_hash="x", business_id=b.id)
+            db.add(user)
+            db.commit()
             row = EmailDelivery(
                 user_id=user.id,
                 email_type="welcome",
@@ -414,6 +488,60 @@ class WebhookTests(unittest.TestCase):
                 payload, "msg_9", str(ts - 3600), f"v1,{sig}"
             )
             self.assertFalse(stale)
+
+    def test_oversized_unauthenticated_webhook_body_rejected(self):
+        from resend_webhook import MAX_WEBHOOK_BODY_BYTES
+        with patch("resend_webhook.handle_event") as handler:
+            r=self.client.post("/api/webhooks/resend",content=b"x"*(MAX_WEBHOOK_BODY_BYTES+1))
+        self.assertEqual(r.status_code,413)
+        handler.assert_not_called()
+
+    def test_wrong_signature_version_and_transient_storage_failure(self):
+        secret="whsec_"+base64.b64encode(b"mock-secret-key").decode()
+        payload=json.dumps({"type":"email.sent","data":{"email_id":"fixture"}}).encode()
+        headers=self._sign(payload,secret,svix_id="fixture-wrong-version")
+        headers["svix-signature"]=headers["svix-signature"].replace("v1,","v9,")
+        with patch.dict(os.environ,{"RESEND_WEBHOOK_SECRET":secret}):
+            self.assertEqual(self.client.post("/api/webhooks/resend",content=payload,headers=headers).status_code,401)
+            with patch("resend_webhook.handle_event", return_value="error"):
+                self.assertEqual(self.client.post("/api/webhooks/resend",content=payload,headers=self._sign(payload,secret,svix_id="fixture-transient")).status_code,503)
+
+    def test_early_and_out_of_order_receipts_are_reconciled_without_downgrade(self):
+        from email_delivery import EmailDelivery, EmailDeliveryEvent
+        from email_service import _finish
+        from resend_service import SendResult
+        from models import User, Business
+        secret="whsec_"+base64.b64encode(b"mock-secret-key").decode()
+        provider_id="fixture-"+uuid.uuid4().hex
+        def emit(event_type):
+            payload=json.dumps({"type":event_type,"data":{"email_id":provider_id,"to":["private@example.com"]}}).encode()
+            with patch.dict(os.environ,{"RESEND_WEBHOOK_SECRET":secret}):
+                return self.client.post("/api/webhooks/resend",content=payload,headers=self._sign(payload,secret,svix_id="event-"+uuid.uuid4().hex))
+        early=emit("email.delivered")
+        self.assertEqual(early.json()["action"],"unknown_message")
+        db=self.Session()
+        try:
+            business=Business(name="WH early",language="en",base_currency="USD")
+            db.add(business);db.flush()
+            user=User(email="wh-early-"+uuid.uuid4().hex+"@example.com",password_hash="x",business_id=business.id)
+            db.add(user);db.flush()
+            row=EmailDelivery(user_id=user.id,email_type="welcome",status="pending",provider="resend")
+            db.add(row);db.commit();row_id=row.id
+            _finish(db,row,SendResult(ok=True,email_id=provider_id))
+            self.assertEqual(db.get(EmailDelivery,row_id).status,"delivered")
+        finally: db.close()
+        self.assertEqual(emit("email.sent").json()["action"],"unchanged")
+        self.assertEqual(emit("email.delivery_delayed").json()["action"],"unchanged")
+        self.assertEqual(emit("email.complained").json()["action"],"updated")
+        self.assertEqual(emit("email.delivered").json()["action"],"unchanged")
+        db=self.Session()
+        try:
+            self.assertEqual(db.get(EmailDelivery,row_id).status,"complained")
+            events=db.query(EmailDeliveryEvent).filter_by(provider_message_id=provider_id).all()
+            self.assertEqual(len(events),5)
+            self.assertTrue(all(e.delivery_id==row_id for e in events))
+            self.assertNotIn("to", EmailDeliveryEvent.__table__.columns.keys())
+        finally: db.close()
 
 
 if __name__ == "__main__":

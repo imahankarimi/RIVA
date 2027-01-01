@@ -65,7 +65,7 @@ export interface ChatMessage {
   exports?: ReportExport[];
   /** Once a "choices" message has been answered, the option the user picked — the buttons then render as resolved instead of staying live. */
   selectedChoice?: string;
-  status?: "pending" | "confirmed" | "cancelled";
+  status?: "pending" | "confirmed" | "cancelled" | "archived";
 }
 
 export interface Account {

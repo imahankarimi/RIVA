@@ -10,8 +10,8 @@ const toneStyles = {
   expense: { tile: "bg-fin-expense-surface text-fin-expense", bar: "from-fin-expense-fill" },
   cash: { tile: "bg-fin-cash-surface text-fin-cash", bar: "from-fin-cash-fill" },
   default: { tile: "bg-signal-100 text-signal-700", bar: "from-signal-500/40" },
-  positive: { tile: "bg-moss-100 text-moss-700", bar: "from-moss-500" },
-  negative: { tile: "bg-rose-100 text-rose-700", bar: "from-rose-500" },
+  positive: { tile: "bg-fin-positive-surface text-fin-positive", bar: "from-fin-positive-fill" },
+  negative: { tile: "bg-fin-negative-surface text-fin-negative", bar: "from-fin-negative-fill" },
 } as const;
 
 export function StatCard({
@@ -74,11 +74,11 @@ export function StatCard({
         className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-400 group-hover:opacity-100"
         style={{
           background: `radial-gradient(400px circle at 50% 50%, ${
-            (tone === "positive" || tone === "cash")
+            tone === "cash"
               ? "rgb(var(--c-fin-cash-fill) / 0.06)"
               : (tone === "negative" || tone === "expense")
               ? "rgb(var(--c-fin-expense-fill) / 0.06)"
-              : tone === "revenue" ? "rgb(var(--c-fin-revenue-fill) / 0.06)" : "rgb(var(--c-brand-steel-blue) / 0.04)"
+              : (tone === "revenue" || tone === "positive") ? "rgb(var(--c-fin-revenue-fill) / 0.06)" : "rgb(var(--c-brand-steel-blue) / 0.04)"
           }, transparent 40%)`,
         }}
       />
@@ -97,8 +97,8 @@ export function StatCard({
             className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-inset transition-all duration-300 group-hover:shadow-md sm:h-9 sm:w-9",
               t.tile,
-              tone === "positive" && "ring-moss-200/40",
-              tone === "negative" && "ring-rose-200/40",
+              tone === "positive" && "ring-fin-positive-fill/40",
+              tone === "negative" && "ring-fin-negative-fill/40",
               tone === "default" && "ring-signal-200/40"
             )}
           >
@@ -111,7 +111,7 @@ export function StatCard({
           value={value}
           format={format}
           className={cn(
-            "relative block font-mono font-figures text-[20px] font-bold tabular-nums tracking-tight transition-colors duration-300 sm:text-[22px]",
+            "relative block break-words font-mono font-figures text-[20px] font-bold tabular-nums tracking-tight transition-colors duration-300 sm:text-[22px]",
             tone === "positive" && "text-fin-positive",
             tone === "negative" && "text-fin-negative",
             tone === "revenue" && "text-fin-revenue",
@@ -132,8 +132,8 @@ export function StatCard({
                 className={cn(
                   "inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold ring-1 ring-inset",
                   trendFavorable
-                    ? "bg-moss-100/80 text-moss-700 ring-moss-200/50"
-                    : "bg-rose-100/80 text-rose-700 ring-rose-200/50"
+                    ? "bg-fin-positive-surface/80 text-fin-positive ring-fin-positive-fill/50"
+                    : "bg-fin-negative-surface/80 text-fin-negative ring-fin-negative-fill/50"
                 )}
               >
                 {trendUp ? (

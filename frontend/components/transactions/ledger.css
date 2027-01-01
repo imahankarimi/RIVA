@@ -210,7 +210,7 @@
 .ledger-summary {
   --tone: var(--c-fin-revenue-fill);
   display: grid;
-  --flow-start: var(--c-brand-bright-cyan);
+  --flow-start: var(--c-fin-revenue-depth);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 0.9fr);
   align-items: center;
   gap: clamp(18px, 3cqw, 48px);
@@ -228,7 +228,7 @@
 }
 .ledger-summary[data-mode="expenses"] {
   --tone: var(--c-fin-expense-fill);
-  --flow-start: var(--c-brand-luminous-gold);
+  --flow-start: var(--c-fin-expense-depth);
 }
 .ledger-summary .ledger-top {
   display: grid;

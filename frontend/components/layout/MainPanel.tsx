@@ -100,12 +100,13 @@ export function MainPanel({
                 id={"page-" + i}
                 key={href}
                 role="option"
+                tabIndex={-1}
                 aria-selected={index === i}
                 onClick={() => go(href)}
               >
                 <Icon size={17} />
                 {t(labelKey)}
-                <ChevronRight size={14} />
+                <ChevronRight size={14} className="flip-rtl" />
               </button>
             ))}
           </div>

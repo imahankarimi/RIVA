@@ -63,7 +63,7 @@ function ChangeLabel(props: Record<string, unknown>) {
       textAnchor="middle"
       className={cn(
         "text-[10px] font-medium tabular-nums",
-        isUp ? "fill-rose-500" : "fill-moss-500"
+        isUp ? "fill-fin-negative" : "fill-fin-positive"
       )}
     >
       {isUp ? "+" : ""}
@@ -165,8 +165,8 @@ export function MonthComparison({
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums",
               changePct > 0
-                ? "bg-rose-100/70 text-rose-700"
-                : "bg-moss-100/70 text-moss-700"
+                ? "bg-fin-negative-surface/70 text-fin-negative"
+                : "bg-fin-positive-surface/70 text-fin-positive"
             )}
           >
             {changePct > 0 ? "+" : ""}
@@ -186,7 +186,7 @@ export function MonthComparison({
             <defs>
               <linearGradient id={`${gradientId}-expense`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={CC.expenses} />
-                <stop offset="100%" stopColor={CC.expenses} stopOpacity={0.48} />
+                <stop offset="100%" stopColor={CC.expensesDepth} />
               </linearGradient>
             </defs>
             <CartesianGrid

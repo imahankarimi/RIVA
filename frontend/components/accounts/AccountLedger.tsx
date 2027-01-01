@@ -1,3 +1,6 @@
+import { Silk } from "./Silk";
+import { AccountSeal } from "../../../design-system/AccountSeal";
+import { accountColors as colors } from "../../../design-system/account-colors";
 import { memo, useEffect, useRef, useId, useState, type CSSProperties } from "react";
 import { Check, Plus, ArrowDown, ArrowUp, Search, ChevronDown, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -5,14 +8,13 @@ import { formatCurrency, type BackendCurrency } from "@/lib/currency";
 import type { Account } from "@/lib/types";
 import { motion, useReducedMotion } from "framer-motion";
 import "./ledger.css";
+import { AccountDetails } from "./AccountDetails";
 
 type Kind = Account["type"];
 type Column = "name" | "type" | "balance";
 type Metadata = Record<Kind, { labelKey: string; icon: React.ComponentType<{ className?: string }> }>;
-const colors: Record<Kind, string> = {
-  asset: "signal-500", liability: "rose-500", equity: "info-fill",
-  revenue: "moss-500", expense: "amber-500",
-};
+const Seal = memo(AccountSeal);
+const COMPOSER_TYPES = ["asset", "liability", "equity", "expense"] as const;
 
 export function AccountLedger({ accounts, currency, total, types }: {
   accounts: Account[];
@@ -25,6 +27,7 @@ export function AccountLedger({ accounts, currency, total, types }: {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<{ by: Column; ascending: boolean }>();
   const [picked, pick] = useState<string>();
+  const [exploring, explore] = useState(false);
   const reduce = useReducedMotion();
   // Keep the old tracks until React commits the new count so Motion can
   // measure both layouts while the desktop rail is changing width.
@@ -112,15 +115,19 @@ export function AccountLedger({ accounts, currency, total, types }: {
               initial={reduce ? false : {opacity:0, y:18, rotateX: -12}}
               animate={{opacity:1, y:0, rotateX:0}}
               transition={{duration:.38, delay: Math.min(index,8)*.04, layout:{type:"spring", stiffness:340, damping:32}}}
-              aria-pressed={active} onClick={() => pick(active ? undefined : a.id)}>
+              aria-pressed={active} aria-haspopup="dialog" onClick={() => {
+                pick(active ? undefined : a.id);
+                explore(!active);
+              }}>
               <Seal seed={seed} />
               <span className="ledger-kind"><Icon className="size-[17px]" />{t(labelKey)}<ChevronDown size={16}/></span>
               <bdi>{a.name}</bdi>
-              <strong className={a.balance < 0 ? "text-rose-700" : ""}><bdi>{formatCurrency(a.balance, currency, locale)}</bdi></strong>
+              <strong className={a.balance < 0 ? "text-fin-negative" : ""}><bdi>{formatCurrency(a.balance, currency, locale)}</bdi></strong>
               {active && <span className="ledger-id" dir="ltr">ID · {a.id}</span>}
             </motion.button>;
           })}
         </div>
+        <AccountDetails rows={rows} selected={exploring ? selected : undefined} currency={currency} choose={pick} close={() => explore(false)}/>
         {!rows.length && <div role="status" className="p-8 text-center text-sm">
           {t("accounts.noResults")}
           <button className="mx-auto mt-2 block underline" onClick={() => { select("all"); setSearch(""); }}>{t("accounts.clearFilters")}</button>
@@ -130,40 +137,6 @@ export function AccountLedger({ accounts, currency, total, types }: {
   );
 }
 
-// Decorative linework inspired by the engraving on banknotes.
-const Seal = memo(function Seal({ seed }: { seed: number }) {
-  return <svg className="ledger-seal" viewBox="-100 -100 200 200" aria-hidden="true">
-    {Array.from({length: 40}, (_, i) => <ellipse key={i} cx={14 + seed % 16} rx="68"
-      ry={21 + seed % 24} transform={`rotate(${i * 9})`} />)}
-  </svg>;
-});
-
-const Silk = memo(function Silk({ phase }: { phase: number }) {
-  const gradient = useId();
-  const reduce = useReducedMotion();
-  const bend = 74 * Math.sin(phase * 1.7);
-  return <svg className="ledger-silk" aria-hidden="true" viewBox="0 0 760 260" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id={gradient}>
-        <stop stopColor="rgb(var(--tone))" stopOpacity="0" />
-        <stop offset=".32" stopColor="rgb(var(--tone))" />
-        <stop offset=".56" stopColor="rgb(var(--c-brand-soft-white))" />
-        <stop offset=".79" stopColor="rgb(var(--tone))" />
-        <stop offset="1" stopColor="rgb(var(--c-brand-electric-blue))" />
-      </linearGradient>
-    </defs>
-    <g fill="none" stroke={`url(#${gradient})`} strokeWidth=".95">
-      {Array.from({length: 56}, (_, i) => {
-        const f = i / 55;
-        const curl = Math.sin(f * Math.PI);
-        const d = `M0 ${205-115*f} C${135+80*f} ${-90+450*f+bend} ${275-60*curl} ${380-510*f} ${410+90*curl} ${142+50*f-bend} S${655+105*f} ${-175+490*f+bend} 840 ${155-165*f}`;
-        return <motion.path key={i} d={d} initial={reduce ? false : {pathLength:0}}
-          animate={{ d, pathLength:1 }} transition={{duration:reduce ? 0 : .85, ease:[.22,1,.36,1], delay:reduce ? 0 : f*.23}}/>;
-      })}
-    </g>
-  </svg>;
-});
-
 export function AccountComposer({ types, currency }: { types: Metadata; currency: BackendCurrency }) {
   const { t, locale } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -172,18 +145,23 @@ export function AccountComposer({ types, currency }: { types: Metadata; currency
   const [kind, choose] = useState<Kind>("asset");
   const [done, finish] = useState(false);
   const { icon: Icon, labelKey } = types[kind];
-  const tone = { "--foil": `var(--c-${colors[kind]})` } as CSSProperties;
+  const foilStyle = (type: Kind) => ({ "--foil": `var(--c-${colors[type]})` } as CSSProperties);
   return (
     <>
       <button className="composer-open" onClick={() => dialog.current?.showModal()} aria-haspopup="dialog">
         <Plus size={17} />{t("accounts.linkNew")}
       </button>
-      <dialog ref={dialog} className="account-composer" aria-labelledby={title} style={tone}
+      <dialog ref={dialog} className="account-composer" aria-labelledby={title} style={foilStyle(kind)}
         onClose={() => { rename(""); choose("asset"); finish(false); }}>
         <div className="composer-layout">
           <div className="composer-stage">
-            <div className="composer-card" aria-hidden="true">
-              <Seal seed={Object.keys(types).indexOf(kind) * 7 + 4} />
+            <div className="composer-card" data-kind={kind} aria-hidden="true">
+              {COMPOSER_TYPES.map(type => (
+                <span key={type} className="composer-seal-layer" data-active={type === kind}
+                  style={foilStyle(type)}>
+                  <Seal seed={Object.keys(types).indexOf(type) * 7 + 4} />
+                </span>
+              ))}
               <div><Icon className="size-5" />{t(labelKey)}</div>
               <bdi>{name.trim() || t("accounts.draftName")}</bdi>
               <strong>{formatCurrency(0, currency, locale)}</strong>
@@ -204,7 +182,7 @@ export function AccountComposer({ types, currency }: { types: Metadata; currency
               </label>
               <fieldset>
                 <legend>{t("accounts.draftType")}</legend>
-                {(["asset", "liability", "equity", "expense"] as const).map(type => {
+                {COMPOSER_TYPES.map(type => {
                   const { icon: Glyph, labelKey: key } = types[type];
                   return <label key={type}>
                     <input type="radio" name="kind" checked={kind === type} onChange={() => choose(type)} />

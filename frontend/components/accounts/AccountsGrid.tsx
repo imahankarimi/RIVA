@@ -38,8 +38,8 @@ const TYPE_META: Record<Account["type"], { labelKey: string; icon: React.Compone
   asset: { labelKey: "accounts.assets", icon: Landmark, accent: "bg-signal-500", tile: "bg-signal-100 text-signal-700" },
   liability: { labelKey: "accounts.liabilities", icon: CreditCard, accent: "bg-rose-500", tile: "bg-rose-100 text-rose-700" },
   equity: { labelKey: "accounts.equity", icon: PiggyBank, accent: "bg-moss-500", tile: "bg-moss-100 text-moss-700" },
-  revenue: { labelKey: "accounts.revenue", icon: TrendingUp, accent: "bg-moss-500", tile: "bg-moss-100 text-moss-700" },
-  expense: { labelKey: "accounts.expenses", icon: TrendingDown, accent: "bg-amber-500", tile: "bg-amber-100 text-amber-700" },
+  revenue: { labelKey: "accounts.revenue", icon: TrendingUp, accent: "bg-fin-revenue-fill", tile: "bg-fin-revenue-surface text-fin-revenue" },
+  expense: { labelKey: "accounts.expenses", icon: TrendingDown, accent: "bg-fin-expense-fill", tile: "bg-fin-expense-surface text-fin-expense" },
 };
 
 function summaryStats(accounts: Account[]) {
@@ -216,8 +216,8 @@ export function AccountsGrid({
         />
         <StatTile
           icon={isPositive ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
-          color={isPositive ? "text-moss-700" : "text-rose-700"}
-          bg={isPositive ? "bg-moss-500/10" : "bg-rose-500/10"}
+          color={isPositive ? "text-fin-positive" : "text-fin-negative"}
+          bg={isPositive ? "bg-fin-positive-fill/10" : "bg-fin-negative-fill/10"}
           label={t("accounts.netPosition")}
           value={formatCurrency(stats.total, currency, locale)}
         />
@@ -299,7 +299,7 @@ export function AccountsGrid({
                     <span
                       className={cn(
                         "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-                        account.balance >= 0 ? "bg-moss-100 text-moss-700" : "bg-rose-100 text-rose-700"
+                        account.balance >= 0 ? "bg-fin-positive-surface text-fin-positive" : "bg-fin-negative-surface text-fin-negative"
                       )}
                     >
                       {formatCurrency(account.balance, currency, locale, { signed: true })}

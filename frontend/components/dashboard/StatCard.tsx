@@ -10,8 +10,8 @@ const toneStyles = {
   expense: { tile: "bg-fin-expense-surface text-fin-expense", bar: "from-fin-expense-fill" },
   cash: { tile: "bg-fin-cash-surface text-fin-cash", bar: "from-fin-cash-fill" },
   default: { tile: "bg-signal-100 text-signal-700", bar: "from-signal-500/40" },
-  positive: { tile: "bg-moss-100 text-moss-700", bar: "from-moss-500" },
-  negative: { tile: "bg-rose-100 text-rose-700", bar: "from-rose-500" },
+  positive: { tile: "bg-fin-positive-surface text-fin-positive", bar: "from-fin-positive-fill" },
+  negative: { tile: "bg-fin-negative-surface text-fin-negative", bar: "from-fin-negative-fill" },
 } as const;
 
 export function StatCard({
@@ -75,9 +75,9 @@ export function StatCard({
         value={value}
         format={format}
         className={cn(
-          "mt-2.5 block font-mono font-figures text-[23px] font-semibold tracking-tight sm:text-[25px]",
-          tone === "positive" && "text-moss-700",
-          tone === "negative" && "text-rose-700",
+          "mt-2.5 block break-words font-mono font-figures text-[23px] font-semibold tracking-tight sm:text-[25px]",
+          tone === "positive" && "text-fin-positive",
+          tone === "negative" && "text-fin-negative",
           tone === "revenue" && "text-fin-revenue",
           tone === "expense" && "text-fin-expense",
           tone === "cash" && "text-fin-cash",
@@ -95,7 +95,7 @@ export function StatCard({
               transition={{ delay: delay + 0.15 }}
               className={cn(
                 "flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium",
-                trendFavorable ? "bg-moss-100/70 text-moss-700" : "bg-rose-100/70 text-rose-700"
+                trendFavorable ? "bg-fin-positive-surface/70 text-fin-positive" : "bg-fin-negative-surface/70 text-fin-negative"
               )}
             >
               {trendUp ? <ArrowUpRight size={12} strokeWidth={2.4} /> : <ArrowDownRight size={12} strokeWidth={2.4} />}

@@ -132,19 +132,19 @@ export default function CashPage() {
             >
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-moss-500/[0.02] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-fin-revenue-fill/[0.02] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
               />
 
               <div className="relative z-10 space-y-3.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-moss-100">
-                    <ArrowDownToLine size={16} strokeWidth={2.2} className="text-moss-700" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-fin-revenue-surface">
+                    <ArrowDownToLine size={16} strokeWidth={2.2} className="text-fin-revenue" />
                   </div>
                   <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
                     {t("webapp.cash.income")}
                   </p>
                 </div>
-                <p className="font-figures text-[20px] font-semibold tabular-nums text-moss-700 sm:text-[22px]">
+                <p className="font-figures text-[20px] font-semibold tabular-nums text-fin-revenue sm:text-[22px]">
                   {formatMoney(totals.inSum)}
                 </p>
               </div>
@@ -159,19 +159,19 @@ export default function CashPage() {
             >
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-rose-500/[0.02] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-fin-expense-fill/[0.02] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
               />
 
               <div className="relative z-10 space-y-3.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-100">
-                    <ArrowUpFromLine size={16} strokeWidth={2.2} className="text-rose-700" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-fin-expense-surface">
+                    <ArrowUpFromLine size={16} strokeWidth={2.2} className="text-fin-expense" />
                   </div>
                   <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
                     {t("webapp.cash.expense")}
                   </p>
                 </div>
-                <p className="font-figures text-[20px] font-semibold tabular-nums text-rose-700 sm:text-[22px]">
+                <p className="font-figures text-[20px] font-semibold tabular-nums text-fin-expense sm:text-[22px]">
                   {formatMoney(totals.outSum)}
                 </p>
               </div>
@@ -194,7 +194,7 @@ export default function CashPage() {
             />
 
             {/* Row 2: shared filter control on the start side, shared import/export control on the end side */}
-            <div className="grid grid-cols-[3fr_2fr] items-center gap-3">
+            <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[3fr_2fr]">
               {/* LEFT (LTR) / START (RTL): All / Income / Expenses control */}
               <SegmentedControl
                 className="cash-filter-segmented"
@@ -212,7 +212,7 @@ export default function CashPage() {
                 <Button
                   variant="glass"
                   onClick={() => setImportExportOpen(true)}
-                  className="w-full min-h-0"
+                  className="w-full min-h-11 sm:min-h-11"
                   aria-label={t("importExport.title")}
                 >
                   {t("importExport.import")} / {t("importExport.export")}

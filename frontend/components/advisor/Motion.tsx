@@ -7,6 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { CheckCircle2, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 
 // Reveal once, including sections below the fold. Content stays usable before
@@ -85,6 +86,8 @@ export function Drawer({
   children: ReactNode;
   notice: string;
 }) {
+  const { t, dir } = useI18n();
+  const label = title === "Goal" ? t("overlay.goal") : title === "New goal" ? t("planning.newGoal") : title === "Create action plan" ? t("overlay.builder") : title;
   const ref = useRef<HTMLDialogElement>(null);
   // Native close releases focus and the top layer immediately. Retain the
   // outgoing content only for the browser's discrete display transition.
@@ -92,9 +95,9 @@ export function Drawer({
   const [retained, keep] = useState(false);
   const body = title ? (
     <div key={title + detail} className="drawer-body">
-      <div className="between">
-        <h2>{title}</h2>
-        <button aria-label="Close" onClick={close}>
+      <div className="between" dir={dir}>
+        <h2>{label}</h2>
+        <button aria-label={t("common.close")} onClick={close}>
           <X />
         </button>
       </div>
@@ -130,12 +133,12 @@ export function Drawer({
     keep(true);
     if (!el.open) el.showModal();
     el.scrollTop = 0;
-    el.querySelector<HTMLElement>("[aria-label=Close]")?.focus({ preventScroll: true });
+    el.querySelector<HTMLElement>(".drawer-body > .between button")?.focus({ preventScroll: true });
   }, [title, detail]);
   return (
     <dialog
       ref={ref}
-      aria-label={title}
+      aria-label={label}
       onCancel={(e) => {
         e.preventDefault();
         close();

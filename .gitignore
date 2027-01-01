@@ -62,3 +62,5 @@ htmlcov/
 /.agents/
 /.perch/
 /skills-lock.json
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

@@ -1,6 +1,8 @@
 .activity-map {
-  --in: rgb(var(--c-sidebar-accent-foreground));
-  --out: rgb(var(--c-fin-expense));
+  --in: rgb(var(--c-fin-revenue-fill));
+  --in-depth: rgb(var(--c-fin-revenue-depth));
+  --out: rgb(var(--c-fin-expense-fill));
+  --out-depth: rgb(var(--c-fin-expense-depth));
   --muted: rgb(var(--c-ink-soft));
   --line: rgb(var(--c-line));
   display: grid;
@@ -14,10 +16,14 @@
   font-variant-numeric: tabular-nums;
 }
 .activity-map .inflow {
-  color: var(--in);
+  --series-fill: var(--in);
+  --series-depth: var(--in-depth);
+  color: rgb(var(--c-fin-revenue));
 }
 .activity-map .outflow {
-  color: var(--out);
+  --series-fill: var(--out);
+  --series-depth: var(--out-depth);
+  color: rgb(var(--c-fin-expense));
 }
 .activity-overview {
   padding: 20px 24px;
@@ -40,7 +46,7 @@
   font-weight: 600;
 }
 .activity-map h3 svg {
-  color: var(--in);
+  color: rgb(var(--c-fin-revenue));
 }
 .activity-map small,
 .activity-legend,
@@ -73,7 +79,7 @@
   width: 7px;
   height: 7px;
   border-radius: 2px;
-  background: currentColor;
+  background: var(--series-fill);
   margin-inline: 6px;
 }
 .calendar-layout {
@@ -116,8 +122,8 @@
   max-width: 22px;
   border-radius: 5px 5px 0 0;
   background: linear-gradient(
-    currentColor,
-    color-mix(in srgb, currentColor 45%, transparent)
+    var(--series-fill),
+    var(--series-depth)
   );
   transform-origin: bottom;
 }
@@ -241,7 +247,7 @@
   opacity: 0.4;
 }
 .day-controls button:enabled:hover {
-  color: var(--in);
+  color: rgb(var(--c-fin-revenue));
   border-color: currentColor;
 }
 .activity-map strong {
@@ -259,7 +265,7 @@
   overflow: hidden;
   mask: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 6px);
 }
-.day-meter i:first-child {
+.day-meter i:first-of-type {
   background: var(--in);
 }
 .day-meter i + i {
@@ -306,8 +312,8 @@
     transform-origin: top;
     border-radius: 0 0 5px 5px;
     background: linear-gradient(
-      color-mix(in srgb, currentColor 45%, transparent),
-      currentColor
+      var(--series-depth),
+      var(--series-fill)
     );
   }
   .activity-map[data-visible="true"] .active-day {

@@ -1,10 +1,10 @@
 "use client";
 
 import { PendingSignal } from "../../../design-system/FinancialLoading";
-import { DURATION, EASE_REVEAL } from "@/lib/motion/tokens";
-
-import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { DURATION, EASE_REVEAL, motionDuration } from "@/lib/motion/tokens";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowDown, Landmark, Menu } from "lucide-react";
 import { RivaAiIcon } from "@/components/ui/RivaAiIcon";
 import { ChatMessage } from "@/components/chat/ChatMessage";
 import { ChatInput } from "@/components/chat/ChatInput";
@@ -13,124 +13,86 @@ import { ThinkingIndicator } from "@/components/chat/ThinkingIndicator";
 import { useChat } from "@/lib/hooks/useChat";
 import { useI18n } from "@/lib/i18n";
 import type { ChatMessage as ChatMessageType } from "@/lib/types";
+import "../../../design-system/conversation.css";
 
-const emptyStateStagger = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
-};
-const emptyStateItem = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: DURATION.entrance, ease: EASE_REVEAL } },
-};
-
-export function AssistantChatView({
-  businessId,
-  initialMessages,
-  conversationId,
-  onConversationId,
-  selectionKey,
-}: {
+export function AssistantChatView({ businessId, businessName, initialMessages, conversationId, onConversationId, scopeStatus, retryScope, selectionKey, onToggleHistory, historyOpen }: {
   businessId: string;
+  businessName: string;
   initialMessages: ChatMessageType[];
   conversationId: string | null;
   onConversationId: (id: string) => void;
+  scopeStatus: "ready" | "loading" | "error";
+  retryScope: () => void;
   selectionKey?: string;
+  onToggleHistory?: () => void;
+  historyOpen?: boolean;
 }) {
   const { t } = useI18n();
+  const reduced = useReducedMotion();
   const { historyStatus, retryHistory, messages, aiState, sendMessage, confirmTransaction, cancelTransaction, selectChoice } = useChat(
-    businessId,
-    initialMessages,
-    conversationId,
-    onConversationId,
-    selectionKey
+    businessId, initialMessages, conversationId, onConversationId, selectionKey,
   );
   const scrollRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-
-  // Auto-scroll to bottom when messages change
+  const followLatest = useRef(true);
+  const [away, setAway] = useState(false);
+  function jump(animate = false) {
+    followLatest.current = true;
+    setAway(false);
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: animate && !reduced ? "smooth" : "instant" });
+  }
+  useEffect(() => { followLatest.current = true; setAway(false); }, [selectionKey]);
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    const el = scrollRef.current;
+    if (el && followLatest.current) el.scrollTo({ top: el.scrollHeight, behavior: "instant" });
   }, [messages, aiState]);
+  const status = scopeStatus !== "ready" ? scopeStatus : historyStatus;
+  const busy = aiState !== "idle";
+  const send = (value: string) => { if (!busy && status === "ready") { jump(); void sendMessage(value); } };
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <header className="flex shrink-0 items-center gap-2.5 border-b border-line px-4 py-3 sm:px-6">
-        <RivaAiIcon size={24} />
-        <h1 className="font-display text-[17px] font-semibold text-ink">{t("assistant.title")}</h1>
-      </header>
-      {/* Messages container - ChatGPT style center column */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto bg-paper">
-        {historyStatus !== "ready" ? (
-          <div className="grid min-h-full place-items-center p-6">
-            {historyStatus === "loading" ? <PendingSignal label={t("common.loading")} /> : (
-              <button type="button" className="p-3 text-sm text-ink" onClick={retryHistory}>{t("assistant.historyError")} · {t("common.retry")}</button>
-            )}
-          </div>
-        ) : messages.length === 0 ? (
-          // Empty state
-          <motion.div
-            initial="hidden"
-            animate="show"
-            variants={emptyStateStagger}
-            className="flex min-h-full flex-col items-center justify-center px-4 py-16 sm:px-6"
-          >
-            <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-8 text-center">
-              {/* Brand mark */}
-              <motion.div
-                variants={emptyStateItem}
-                className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-midnight-navy text-bright-cyan shadow-subtle"
-              >
-                <RivaAiIcon size={32} className="relative" />
-              </motion.div>
-
-              {/* Title and description */}
-              <motion.div variants={emptyStateItem} className="flex flex-col items-center gap-3">
-                <h2 className="font-display text-[26px] font-bold leading-tight text-ink sm:text-[30px]">
-                  {t("assistant.subtitle")}
-                </h2>
-                <p className="max-w-md text-[15px] leading-relaxed text-ink-soft">
-                  Ask about your finances, record transactions, or get insights—RIVA handles the accounting.
-                </p>
-              </motion.div>
-
-              {/* Suggestions */}
-              <motion.div variants={emptyStateItem} className="w-full">
-                <ChatSuggestions onPick={sendMessage} />
-              </motion.div>
-            </div>
-          </motion.div>
-        ) : (
-          // Conversation - ChatGPT style
-          <div className="mx-auto w-full max-w-3xl px-4 py-8">
-            <div className="flex flex-col gap-4">
-              {messages.map((message, index) => (
-                <ChatMessage
-                  key={message.id}
-                  latest={index === messages.length - 1}
-                  message={message}
-                  isSubmitting={aiState === "submitting"}
-                  onConfirm={() => confirmTransaction(message.id)}
-                  onCancel={() => cancelTransaction(message.id)}
-                  onChoice={(choice) => selectChoice(message.id, choice, message.action)}
-                />
-              ))}
-              {aiState === "thinking" && (
-                <div className="px-4 py-2">
-                  <ThinkingIndicator />
-                </div>
-              )}
-              <div ref={bottomRef} />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Input - Sticky at bottom ChatGPT style */}
-      <div className="shrink-0 border-t border-line bg-paper">
-        <div className="mx-auto max-w-3xl px-4 py-4">
-          <ChatInput onSend={sendMessage} disabled={historyStatus !== "ready" || aiState !== "idle"} />
+    <section className="riva-conversation flex h-full min-h-0 min-w-0 flex-col" aria-label={t("assistant.title")}>
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          {onToggleHistory && <button type="button" aria-label={t("assistant.history")} aria-controls="assistant-history" aria-expanded={historyOpen} onClick={onToggleHistory} className="grid size-11 shrink-0 place-items-center rounded-md border border-line lg:hidden"><Menu size={20}/></button>}
+          <span className="conversation-mark"><RivaAiIcon size={22} /></span>
+          <div className="min-w-0"><p className="text-xs font-medium text-ink-faint">{t("assistant.workspaceLabel")}</p><h1 className="font-display text-riva-page-title text-ink">{t("assistant.title")}</h1></div>
         </div>
+        <div className="flex max-w-full items-center gap-2 rounded-md border border-line px-3 py-2 text-start"><Landmark size={15} className="shrink-0 text-ink-soft"/><div className="min-w-0"><p className="text-xs text-ink-faint">{t("assistant.workspaceScope")}</p><p className="truncate text-riva-ui font-semibold text-ink" dir="auto">{businessName}</p></div></div>
+      </header>
+      <div className="relative min-h-0 flex-1">
+        <div ref={scrollRef} className="h-full overflow-y-auto overscroll-contain" onScroll={() => {
+          const el = scrollRef.current;
+          if (!el) return;
+          const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+          followLatest.current = atEnd; setAway(!atEnd);
+        }}>
+          {status !== "ready" ? (
+            <div className="grid min-h-full place-items-center p-6">
+              {status === "loading" ? <PendingSignal label={t("common.loading")} /> : <div className="space-y-3 text-center" role="alert"><p>{t("assistant.historyError")}</p><button type="button" className="rounded-md border border-line bg-surface px-4 py-3 font-medium" onClick={scopeStatus === "error" ? retryScope : retryHistory}>{t("common.retry")}</button></div>}
+            </div>
+          ) : !messages.length ? (
+            <motion.div initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionDuration(DURATION.entrance, reduced), ease: EASE_REVEAL }} className="conversation-launch">
+              <div>
+                <span className="conversation-mark"><RivaAiIcon size={24} /></span>
+                <h2 className="mt-4 font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">{t("assistant.brandLine")}</h2>
+                <p className="mt-3 max-w-xl text-riva-body leading-relaxed text-ink-soft">{t("assistant.workspaceIntro")}</p>
+              </div>
+              <section>
+                <h3 className="mb-3 text-riva-label font-semibold text-ink-soft">{t("assistant.suggestionsHeading")}</h3>
+                <ChatSuggestions onPick={send} />
+              </section>
+            </motion.div>
+          ) : (
+            <div className="flex w-full flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8" role="log" aria-label={t("assistant.title")} aria-relevant="additions">
+              {messages.map((message, index) => <ChatMessage key={message.id} latest={index === messages.length - 1} message={message} isSubmitting={busy} onConfirm={() => confirmTransaction(message.id)} onCancel={() => cancelTransaction(message.id)} onChoice={(choice) => selectChoice(message.id, choice, message.action)} />)}
+              {busy && <ThinkingIndicator label={aiState === "submitting" ? t("assistant.processing") : undefined} />}
+            </div>
+          )}
+        </div>
+        {away && messages.length > 0 && <button type="button" onClick={() => jump(true)} className="conversation-jump rounded-full border border-line bg-surface px-4 py-3 text-riva-ui font-medium shadow-raised"><ArrowDown size={16}/>{t("assistant.jumpLatest")}</button>}
       </div>
-    </div>
+      <footer className="shrink-0 border-t border-line bg-paper px-4 py-3 sm:px-6"><div className="w-full"><ChatInput key={selectionKey} onSend={send} disabled={status !== "ready" || busy}/><p className="mt-2 text-center text-xs text-ink-faint">{t("assistant.reviewNote")}</p></div></footer>
+    </section>
   );
 }

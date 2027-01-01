@@ -1,27 +1,30 @@
 import gsap from "gsap";
+import { DURATION, STAGGER_SECONDS } from "@/lib/motion/tokens";
 
 export function animatePayment(root: HTMLElement) {
-  const sector = root.querySelector("[data-deposit]")!;
-  gsap.from(sector, {
-    x:26, y:-48, opacity:0, ease:"power2.out",
-    scrollTrigger:{trigger:sector.parentElement, start:"top 92%",end:"top 38%",scrub:true}
+  const exchange=root.querySelector("#intelligence")!;
+  const rtl=()=>root.dir==="rtl"?-1:1;
+  const narrow=()=>window.innerWidth<=720;
+  const entrance=(trigger:Element)=>({
+    trigger,start:"top 96%",end:"top 36%",scrub:true,invalidateOnRefresh:true,
   });
-
-  // RTL mirrors the transfer itself. Keep the financial year chronological.
-  const transfer = root.querySelector("[data-transfer]")!;
-  gsap.from(transfer, {
-    clipPath:"inset(0 100% 0 0)", ease:"none",
-    scrollTrigger:{trigger:transfer,start:"top 94%",end:"top 63%",scrub:true}
+  gsap.from(exchange.querySelectorAll("[data-paper],[data-account]"),{
+    xPercent:i=>(i?1:-1)*rtl()*(narrow()?24:66),
+    rotation:i=>(i?-1:1)*rtl()*18,rotationX:34,yPercent:24,scale:.72,
+    stagger:.15,ease:"power2.out",scrollTrigger:entrance(exchange)
   });
-
-  // Close the separation at the start without changing either band's thickness.
-  const report = root.querySelector("[data-trends]")!;
-  gsap.from(report.querySelectorAll("[data-stream]"), {
-    attr:{transform:(i:number)=> {
-      const sign = i===0 ? 1 : -1;
-      return `matrix(1 ${sign*0.022} 0 1 0 ${sign*0.5})`;
-    }},
-    ease:"power1.out",
-    scrollTrigger:{trigger:report,start:"top 96%",end:"top 48%",scrub:true}
+  const chart=root.querySelector("[data-reports]")!;
+  // Finish the series even if the visitor stops scrolling midway through.
+  gsap.from(chart.querySelectorAll("[data-column]"),{
+    transformOrigin:"bottom",scaleY:.015,duration:DURATION.chart,stagger:STAGGER_SECONDS,ease:"power3.out",
+    scrollTrigger:{trigger:chart,start:"top 92%",once:true}
+  });
+  const ledger=root.querySelector<HTMLElement>("[data-scale]")!;
+  gsap.set(ledger,{
+    "--instrument-play":"running",
+    scrollTrigger:{trigger:ledger,start:"top 72%",once:true}
+  });
+  gsap.from(ledger,{
+    rotationX:52,scale:.58,yPercent:12,ease:"power2.out",scrollTrigger:entrance(ledger)
   });
 }

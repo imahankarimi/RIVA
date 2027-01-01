@@ -360,10 +360,10 @@ function Comparison({ data, currency }: Props) {
           <AreaChart data={curves} margin={{ top: 12, right: 14, left: 0 }}>
             <defs>
               <linearGradient id={id} x2="0" y2="1">
-                <stop stopColor={palette.primary} stopOpacity=".32" />
+                <stop stopColor={palette.expenses} stopOpacity=".32" />
                 <stop
                   offset="1"
-                  stopColor={palette.primary}
+                  stopColor={palette.expensesDepth}
                   stopOpacity=".01"
                 />
               </linearGradient>
@@ -406,7 +406,7 @@ function Comparison({ data, currency }: Props) {
                 dataKey={k}
                 name={months[1 - i]!.label}
                 type="stepAfter"
-                stroke={i ? palette.primary : palette.axis}
+                stroke={i ? palette.expenses : palette.expensesDepth}
                 strokeDasharray={i ? undefined : "5 4"}
                 strokeWidth={2.5}
                 fill={i ? `url(#${id})` : "none"}
@@ -417,7 +417,7 @@ function Comparison({ data, currency }: Props) {
             ))}
             <ReferenceLine
               x={cutoff}
-              stroke={palette.primary}
+              stroke={palette.expenses}
               strokeOpacity={0.65}
             />
           </AreaChart>

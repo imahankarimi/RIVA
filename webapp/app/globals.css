@@ -26,6 +26,7 @@
 
 /* Glisse — Apple Liquid Glass implementation */
 @import "glisse/styles.css";
+@import "../../design-system/controls.css";
 
 
 
@@ -603,12 +604,13 @@ textarea {
 /* ----------------------------------------------------------------------------
    CASH FILTERS
    ----------------------------------------------------------------------------
-   The Cash toolbar places two shared Glisse segmented controls on one row.
+   The Cash toolbar places the Glisse filter and import/export action together.
    Glisse sizes segments from a fixed 84px `--lg-tab-width`, so these scoped
    rules let both controls fill their allocated grid column while keeping the
    sliding selection thumb matched to the real segment width. */
 
 .cash-filter-segmented {
+  --lg-tab-height: var(--control-h-touch);
   display: flex;
   width: 100%;
   min-width: 0;

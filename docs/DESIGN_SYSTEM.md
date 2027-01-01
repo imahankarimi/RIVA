@@ -1,10 +1,8 @@
 # RIVA Design System
 
-**Status:** authoritative. This document, together with `design-system/`, defines
-how RIVA looks. Where this document and an existing component disagree, the
-component is wrong — fix the component.
+**Status:** authoritative design constitution. `design-system/` is the executable token and primitive source; this document defines intent, usage and acceptance. `../AGENTS.md` governs engineering process, not visual values. A mismatch is evidence to investigate, not permission to redesign an adjacent feature.
 
-**Version:** v1 — established October 2026 from RIVA's existing implementation.
+**Version:** v2.1 — audited 29 December 2026 against the active working tree. Existing source and design quality are the starting point; implementation and visual QA limitations are recorded in §12. Phase 01 is documentation-only; Phase 02 adds incremental foundation and enforcement (see §15).
 
 > **How to read this.** Sections 1–5 are *law*: they explain why the system looks
 > the way it does and what you may not break. Sections 6–11 are *reference*: the
@@ -26,6 +24,10 @@ component is wrong — fix the component.
 9. [Financial UX](#9-financial-ux)
 10. [Localisation and RTL](#10-localisation-and-rtl)
 11. [Accessibility, performance, PWA](#11-accessibility-performance-pwa)
+12. [Product-specific visual intelligence and audit](#12-product-specific-visual-intelligence-and-audit)
+13. [Design governance and quality gates](#13-design-governance-and-quality-gates)
+14. [Executable token reference](#14-executable-token-reference)
+15. [Executable quality workflow](#15-executable-quality-workflow)
 
 ---
 
@@ -60,8 +62,7 @@ is expressed through **restraint and correctness**, not decoration.
 
 ### 1.3 Brand palette
 
-The official RIVA Vibrant Intelligence palette is fixed across both themes. The
-CSS foundation uses RGB triplets to support opacity and SVG paint.
+The fixed RIVA foundation is shared by both themes. The original desktop Advisor action and financial marks define the core application’s semantic palette. The CSS foundation uses RGB triplets to support opacity and SVG paint.
 
 | Foundation token suffix | Name | Value |
 |---|---|---|
@@ -178,9 +179,9 @@ Tailwind. They resolve through theme-aware CSS variables.
 - Dark surfaces use Midnight Navy and Deep Navy, with Soft White text.
 - Steel Blue underlies secondary text and subtle borders. Text variants are
   adjusted for contrast in each theme.
-- Electric Teal is the primary action, and Electric Blue is the secondary action.
+- Primary actions use the original Advisor blue (#2868E8), with its #1451CC hover and press color and white foreground. Selection text uses Advisor’s #2260CF in light mode and #80AFFF in dark mode on the existing blue information surfaces. Electric Teal retains its cash and health meaning.
 - Legacy status ramps resolve to emerald, gold and coral with text-safe variants.
-- SVG charts consume the shared `design-system/chartColors.ts` paint values. Income uses Vibrant Emerald (#27C281), expenses and critical states use Vibrant Coral Red (#F05B64), cash flow and health use Electric Teal, savings use Luminous Gold, and AI insights use Bright Cyan.
+- SVG charts consume the shared `design-system/chartColors.ts` paint values. Income and success fills use Advisor’s #008366 (light) and #4ADABA (dark). Expense and danger fills use #C85032 (light) and #FF947A (dark). Warning text uses Advisor’s #965309 (light) and #FFBC62 (dark), with the existing gold fill. Cash and health retain Electric Teal, savings retain Luminous Gold, and AI insights retain Bright Cyan. Light-mode status text on tinted surfaces keeps the existing contrast-safe semantic variants.
 - `vibrant.css` provides selective financial and AI surfaces with semantic gradients, shared by both applications. Chart gradients preserve exact semantic stops and use unique instance IDs.
 
 ### 2.3 Layer 2 — Semantic tokens
@@ -209,8 +210,18 @@ touching a component. Each maps to a Tailwind name in `tailwind-preset.ts`.
 | `text-ink-faint` / `text-muted-foreground` | `--c-text-faint` | Labels, captions, axis text, metadata |
 | `text-text-inverse` | `--c-text-inverse` | Text on an inverted surface |
 
-`ink-faint` clears AA at **3.81:1 in light mode**. It is legal for text at 12px+
-and for non-text (dividers, disabled glyphs). It is **not** legal for body copy.
+Current opaque semantic text tokens were recalculated from the actual light/dark CSS values (sRGB relative luminance). Normal text must meet 4.5:1 regardless of a 12px label; 3:1 applies only to qualifying large text or non-text UI indicators. These measurements do not certify every rendered surface; test overlays, opacity and states separately.
+
+| Foreground | Background | Light | Dark |
+|---|---|---:|---:|
+| `--c-text` | `--c-bg` | 17.30:1 | 18.35:1 |
+| `--c-text-soft` | `--c-bg` | 6.29:1 | 8.48:1 |
+| `--c-text-faint` | `--c-bg` | 5.66:1 | 6.92:1 |
+| `--c-text-faint` | `--c-surface-1` | 6.08:1 | 6.47:1 |
+| `--c-primary-fg` | `--c-primary` | 4.96:1 | 4.96:1 |
+| `--c-fin-positive` | `--c-fin-positive-surface` | 5.56:1 | 7.03:1 |
+| `--c-fin-negative` | `--c-fin-negative-surface` | 6.27:1 | 6.22:1 |
+| `--c-ring` | `--c-bg` | 3.56:1 | 4.80:1 |
 
 **Borders** — `border-line` (default), `border-line-soft` (inner dividers),
 `border-line` + `signal-300` (active/selected), and `border-transparent`
@@ -226,7 +237,7 @@ and for non-text (dividers, disabled glyphs). It is **not** legal for body copy.
 | `bg-primary-soft` | `--c-primary-soft` (selected nav, active tab) |
 | `ring-ring` | `--c-ring` (focus outline) |
 
-**Accent** — `bg-accent` / `text-accent-foreground`. Accent surfaces use restrained teal tints for selected controls.
+**Accent** — `bg-accent` / `text-accent-foreground`. Accent surfaces use the existing blue information surfaces and Advisor interaction colors for selected controls.
 
 **Status** — each has a text-safe value, a `-fill` for solid backgrounds and
 chart series, a `-surface` for pill backgrounds, and a `-fg` for text on a fill.
@@ -264,9 +275,7 @@ chart series, a `-surface` for pill backgrounds, and a `-fg` for text on a fill.
 ### 2.4 Dark mode
 
 The `.dark` class switches surfaces, text and borders while maintaining the
-same semantic accents. Both applications use their existing ThemeProvider and
-bootstrap script. The primary action uses Electric Teal with Midnight Navy text
-in both themes.
+same semantic meanings. Both applications use their existing ThemeProvider and bootstrap script. The primary action uses Advisor blue with white text in both themes. Advisor’s existing workspace-specific shared-control values are retained in the central token stylesheet so the reference experience keeps its established appearance.
 
 ### 2.5 Rules
 
@@ -282,7 +291,7 @@ in both themes.
 
 ### 3.1 Families
 
-RIVA loads four faces. Which one applies is decided **once**, by locale, in
+RIVA uses three current type families. Which one applies is decided **once**, by locale, in
 `app/globals.css` — never per component.
 
 | Locale | UI (`font-sans`) | Display (`font-display`) | Money (`font-mono`) |
@@ -291,7 +300,7 @@ RIVA loads four faces. Which one applies is decided **once**, by locale, in
 | **en** — English | **IBM Plex Sans** | **IBM Plex Sans** | JetBrains Mono |
 
 > **CORRECTION (verified 2026-12-06).** This table previously named Inter (UI)
-> and Manrope (display). **Neither face is loaded anywhere in the repository.**
+> and Manrope (display). Neither is the active UI/display face in the current frontend layouts.
 > Both apps import IBM Plex Sans:
 > `webapp/app/layout.tsx:2` and `frontend/app/layout.tsx:2` both do
 > `import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google"`, and
@@ -313,7 +322,7 @@ tailwind:  sans: ["var(--font-ui)", …]   display: ["var(--font-ui-display)", �
 **This is the single seam that keeps bilingual typography correct.** Components
 write `font-sans` and `font-display` and stay right in both languages.
 
-> **Never hardcode `Vazirmatn`, `Inter` or `Manrope` in a component.** Doing so
+> **Never hardcode a type family in a component.** Doing so
 > fights English typography and leaves numeric contexts without a Persian
 > fallback. If a font seems "wrong", fix `tokens.css`/`layout.tsx`, not the
 > component.
@@ -323,10 +332,7 @@ write `font-sans` and `font-display` and stay right in both languages.
 - **Vazirmatn** — a genuine RTL-native Persian typeface with proper Persian
   glyph forms and diacritic positioning. Not a Latin font with Arabic fallback
   glyphs, which is what happens if you let an English face render Persian.
-- **Inter** — quiet, high x-height, extremely legible at 12–14px in dense
-  financial tables. The workhorse.
-- **Manrope** — geometric but friendly, for display headings only. Avoids both
-  the "serif premium" cliché and the "generic grotesk SaaS" cliché.
+- **IBM Plex Sans** — current English UI and display family, a technical yet human tone with legible dense financial hierarchy. Use weight and scale rather than introducing a second display face.
 - **JetBrains Mono** — money. Tabular by construction.
 
 *(Note: this paragraph previously claimed IBM Plex Sans was legacy and had been
@@ -370,8 +376,7 @@ startup landing page.
 
 - Page titles are 17px/700 in the sticky top bar — not 32px. The top bar is a
   persistent fixture; it must not shout on every scroll.
-- Section headings are 21–24px. **Never exceed 32px anywhere except the auth
-  screen.**
+- Section headings in the operational shell generally use 21–24px. A larger purpose-built headline is appropriate for a priority finding, Advisor decision surface, authentication, or editorial/marketing hero; do not copy this into dense ledger tables.
 - Line height is at least `1.4` for anything below 14px, and `1.5` for body copy.
 - Letter-spacing: `tracking-tight` on headings ≥15px, `tracking-wider` only on
   uppercase micro-labels ≤11px. Nothing in between.
@@ -421,7 +426,7 @@ This is the part that makes RIVA feel like a ledger rather than a website.
 1. `font-sans` for UI, `font-display` for headings, `font-mono` + `font-figures`
    for money.
 2. Never name a font family in a component.
-3. Never exceed 32px type except on the auth screen.
+3. In dense operational UI keep titles compact; larger editorial and intelligence headings must serve hierarchy and be tested for wrapping and responsive layout.
 4. Never mix two type sizes closer than 1px apart in the same block.
 5. Uppercase + `tracking-wider` is for 11px-and-under micro-labels only. Persian
    has no uppercase — those labels must be `normal-case` in `fa`.
@@ -432,14 +437,14 @@ This is the part that makes RIVA feel like a ledger rather than a website.
 
 ### 4.1 Page structure
 
-Every page in RIVA follows the same skeleton. Deviating is a bug.
+This is the default core financial-workspace skeleton. Advisor, auth, marketing, and the mobile PWA intentionally have different shells. They share token semantics, accessibility and navigation behavior, not identical geometry.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ Topbar  h-16, sticky, border-b, bg-paper/90, backdrop-blur   │  desktop & mobile
 ├───────────┬──────────────────────────────────────────────────┤
 │           │  Page content                                    │
-│  Sidebar  │  max-w-content (1120px), px-4 sm:px-6            │
+│  Sidebar  │  full available width, px-4 sm:px-6            │
 │  248px    │  Page header: eyebrow + title + optional action   │
 │  (76px    │  Content sections separated by --section-gap     │
 │  rail)    │                                                  │
@@ -453,20 +458,19 @@ Every page in RIVA follows the same skeleton. Deviating is a bug.
   (`m-2 rounded-xl bg-sidebar`), animates 248 ↔ 76px on hover with a spring.
 - **Topbar** — each page renders its own `Topbar`; it is not mounted at shell
   level. 64px, sticky, translucent paper with a backdrop blur.
-- **Content column** — `max-w-content` (1120px), centred, `px-4 sm:px-6`.
+- **Content column** — fills the available width after the navigation rail, using `max-w-content` (100%) and one 16px / 24px responsive gutter. No centered fixed-width islands or empty side strips.
 
 ### 4.2 Containers
 
 | Token | Value | Use |
 |---|---|---|
-| `max-w-content` | 1120px | Every page's content column, the desktop top bar |
+| `max-w-content` | 100% | Available internal workspace width, after navigation |
 | `max-w-4xl` | 896px | Auth screen split layout |
 | `max-w-2xl` | 672px | Dialogs, settings modal |
 | `max-w-sm` | 384px | Modals, add-transaction sheet |
 | `max-w-[360px]` | 360px | Chat bubbles, transaction receipt card |
 
-The 1120px figure is shared deliberately between the Tailwind token and the
-glass top bar so the bar's content aligns with the page beneath it.
+Outer workspaces always follow the navigation rail, including on ultrawide displays. Use 16px below 640px and 24px from 640px onward, with only one gutter owner. Keep localized text measures, dialogs and individual message bubbles purpose-sized; do not constrain the entire page to their measure. Public marketing/auth compositions retain intentional reading widths.
 
 ### 4.3 Grid
 
@@ -528,8 +532,7 @@ RIVA uses Tailwind defaults and nothing custom:
 
 - **Mobile is the primary target.** RIVA is a PWA; the phone layout is not a
   degraded desktop layout.
-- Touch targets are **≥ 40px**, ideally 44px (`--touch-min`, the iOS HIG
-  minimum). Inputs must be ≥ 16px font or iOS zooms on focus.
+- New touch targets must be **≥ 44px** (`--touch-min`); dense desktop-only exceptions require equivalent keyboard access and must not apply on touch. Inputs must be ≥ 16px on mobile to prevent zoom on focus.
 - Tables become cards below `md`/`lg`. `TransactionRow` ships both a grid row and
   a stacked card variant rather than hiding data.
 - Charts that cannot compress gracefully must switch to a simpler form
@@ -611,7 +614,7 @@ locally; that is drift, not a pattern.)
 
 1. **Everything respects `prefers-reduced-motion`.** `globals.css` neutralises
    all animation globally. Do not opt out with `!important`.
-2. **No parallax, no scroll-jacking, no looping background animation.**
+2. **Financial work surfaces must not scroll-jack or run gratuitous loops.** Editorial landing storytelling (`components/landing/` uses GSAP/Lenis) may use scroll-linked motion when it communicates an idea, remains skippable, and has static reduced-motion and low-power fallbacks. Brand/auth illustrations are bounded atmospheric exceptions, not reusable dashboard decoration.
 3. **No motion on numbers that the user is reading.** `AnimatedNumber` is for
    KPI cards only, and it must be short.
 4. **Directional transitions must be direction-agnostic.** A hover that lifts
@@ -628,35 +631,28 @@ Rules below are binding. Sizes are the ones actually used in the codebase.
 
 ### 6.1 Buttons — `components/ui/Button.tsx`
 
-Variants:
+Use the shared business controls in `design-system/primitives.ts` and `controls.css` through each app’s `ui/Button` and `ui/Input`. The PWA keeps Glisse event handling and native chrome. Explicit native glass and filled controls retain their treatment.
 
-| Variant | Appearance |
+| Intent | Face and label |
 |---|---|
-| `primary` (= `default`) | `bg-primary text-primary-foreground shadow-subtle` |
-| `secondary` | `bg-secondary border border-line text-ink` |
-| `ghost` | Transparent, `text-ink-soft`, hover `bg-surface-muted` |
-| `outline` | Transparent with a `border-line` outline |
-| `danger` (= `destructive`) | `bg-danger-fill text-danger-foreground` |
-| `link` | Text only, underline on hover |
+| Primary and default | Primary fill with primary foreground, pressed edge settles on activation |
+| Secondary | Primary soft surface and its paired foreground |
+| Ghost and outline | Transparent or solid surface with an ink label, muted hover |
+| Danger | Danger fill and danger foreground for the final confirmation |
+| Destructive | Danger surface and danger text for a reversible step such as opening a confirmation |
+| Link | Interaction color and hover underline |
 
-Sizes: `sm h-8 px-3 text-[12px]` · `md h-10 px-4` · `lg h-12 px-5` ·
-`icon size-9`.
-
-- Radius `rounded-md` (12px). **Never `rounded-full` except for a circular FAB.**
-- Hover `scale: 1.015`; tap `scale: 0.97`; both `SPRING_SNAPPY`.
-- Mobile: `min-h-[44px] sm:min-h-0` — the base height is too short for a thumb.
-- Icons sit at `gap-2` from the label, 16px.
-- `disabled` reduces to `opacity-50 pointer-events-none` — never hide a disabled
-  button, because a layout shift is worse than a dimmed control.
+- Maintain the small, medium, large and icon density variants with a minimum 44px target and 48px large action. Keep labels readable when wrapping.
+- Hover identifies the target without zoom. Press compresses to .985 with a one-pixel displacement over the fast duration. Release uses base timing and the RIVA curve. Reduced motion keeps the immediate face change.
+- Disabled actions retain their space. Keyboard focus uses an external interaction outline and fields gain a soft halo. Invalid fields keep their danger border during focus.
+- The incremental quality gate checks both app imports and opaque normal, hover, pressed, soft and destructive text pairs at 4.5:1 in both themes. Check rendered disabled states, outlines and overlapping layers separately.
 - **One primary button per view.** If you need two, one of them is secondary.
 - Destructive actions require a confirmation step (`AlertDialog` pattern), not
   just a `danger` button.
 
 ### 6.2 Inputs — `components/ui/Input.tsx`, `Textarea.tsx`, `Label.tsx`
 
-- Height `h-9` desktop / `min-h-[44px]` touch. Radius `rounded-sm` (8px).
-- `bg-surface border border-line`; focus:
-  `border-signal-400 shadow-card ring-4 ring-signal-100/60`.
+- Shared Input uses the surface and strong border tokens, small radius and minimum touch height. Keep a minimum 16px input on mobile and coarse pointers.
 - Placeholder is `text-ink-faint`. Label sits above at `text-[12.5px] font-medium`.
 - **Text inputs must be ≥ 16px on mobile** or iOS zooms on focus. This is not
   optional.
@@ -966,11 +962,7 @@ It must **not** feel like a generic chatbot. The distinction is concrete:
 | Says "revenue is up 12%" | Says "revenue is up 12% — but costs rose 31%, so margin fell" |
 | Generic purple/cyan | Brand navy and the status ramp |
 
-Advisor's authority comes from **being grounded in the real ledger**. Every
-figure it shows must come from a tool call against the authenticated
-business — never from the model's memory. The backend enforces this: tools
-always execute with the authenticated `business.id` and the model is
-instructed never to invent figures.
+Advisor's authority must come from **being grounded in the real ledger**. The production-facing data contract must use authenticated business evidence; the core RIVA AI chat has its own conversation and transaction confirmation contract. The desktop Advisor currently imports explicit sample data and local storage (`frontend/components/advisor/demo.ts`, `Advisor.tsx`); do not infer live integration from its polish. The webapp Advisor uses the business-scoped `/api/businesses/{id}/advisor` GET/PUT, with local derivation of findings and revision-aware saving. This is not proof every demo capability is live. Keep sample data visibly labeled and never silently substitute it for real evidence.
 
 ### 8.2 Severity model
 
@@ -1030,11 +1022,11 @@ Rules:
 ### 8.5 Prohibited
 
 - Generic purple AI gradients. Use restrained Bright Cyan and Electric Teal lighting against Midnight Navy.
-- Sparkle motifs; use the existing scan-line icon and product marks for AI experiences.
+- Random sparkle decoration or a generic AI avatar. Existing RIVA AI/Advisor marks (`RivaAiIcon`, `AdvisorBrand`) are approved brand glyphs; do not replace them with a new generic icon.
 - Avatar-with-a-robot-face.
 - Typing character-by-character animations.
 - Confidence expressed as a percentage with no basis.
-- A recommendation the user cannot act on inside RIVA.
+- A recommendation with no concrete next step or unexplained unsupported action. An externally executed business step may remain a clearly labeled recommendation; do not fake an in-app action.
 
 ---
 
@@ -1069,8 +1061,8 @@ This is business logic, not styling — but it dictates how amounts must render.
    says "۵۰ هزار تومان" into a Rial business is understood correctly. It is
    **unit scaling, not an exchange rate**, and it is deliberately not applied to
    USD/EUR/GBP.
-4. **Non-integral conversions are rejected**, not rounded. A Toman→Rial divide
-   that yields a fractional Rial amount must fail loudly rather than quietly
+4. **Non-integral conversions are rejected**, not rounded. A Rial→Toman divide
+   that yields a fractional Toman amount must fail loudly rather than quietly
    lose money.
 5. The AI is explicitly forbidden from converting currencies
    (`ai_service` system-prompt rules).
@@ -1093,7 +1085,7 @@ Rules:
   minor unit. USD/EUR/GBP always show exactly two decimals.
 - Persian shows the natural Persian name (`تومان` / `ریال`); English shows the
   ISO code. Do not show `IRR` to a Persian user.
-- `signed: true` prefixes `+` or U+2212 `−` for deltas.
+- Negative amounts retain the U+2212 `−` sign in both apps. `signed: true` also prefixes `+` for positive deltas. Prefer exact decimal strings from the ledger rather than coercing large values.
 - The business currency is the default currency for new businesses per locale:
   `fa → TOMAN`, `en → USD` (`defaultCurrencyFor`). Persian users think in Toman.
 
@@ -1103,6 +1095,8 @@ Rules:
 
 A rising expense is bad news. A falling debt is good news. That is why
 `StatCard` exposes `invertTrendColor`.
+
+Income marks use `#39B98A` and gradient depth `#19785C`. Expense marks use `#D96170` and gradient depth `#873849` in both themes and both Advisor implementations. Use the semantic text variants for readable amounts and labels, and preserve category and severity colors for their distinct meanings.
 
 | Value | Colour | Token |
 |---|---|---|
@@ -1254,9 +1248,7 @@ isolate it.
 
 ### 10.4 Known gaps
 
-`useChat`'s fallback error strings are hardcoded Persian and therefore render in
-Persian even in the English locale. This is a bug, not a pattern — see
-`AGENT.md` → Known Issues.
+Both `useChat` hooks now use localized connection, confirmation and choice fallbacks. Backend-supplied errors still need language and presentation verification. The webapp public landing still contains English-only editorial copy in `components/landing/LandingPage.tsx`; the document direction and font preference can switch to Persian independently of that copy.
 
 ---
 
@@ -1266,9 +1258,7 @@ Persian even in the English locale. This is a bug, not a pattern — see
 
 RIVA's density makes accessibility a discipline, not an afterthought.
 
-- **Contrast** — body text ≥ 4.5:1, large text and UI boundaries ≥ 3:1.
-  `ink-soft` (5.29:1) is the floor for body copy; `ink-faint` (3.81:1) is for
-  labels ≥ 12px and non-text only. See the audit table in §2.4.
+- **Contrast** — normal text ≥ 4.5:1; qualifying large text and essential UI boundaries ≥ 3:1. Test actual adjacent colors including opacity, focus and disabled context; §2.3 lists current opaque semantic pairs. Do not equate small type with large-text thresholds.
 - **Never encode meaning in colour alone.** Status always carries an icon, a
   label, or both. This is especially true for financial direction.
 - **Focus is always visible.** `:focus-visible` gives a 2px `--c-ring` outline
@@ -1294,9 +1284,7 @@ RIVA's density makes accessibility a discipline, not an afterthought.
   this). Do not reintroduce N+1 patterns in report generation.
 - **AI calls are rate-limited and expensive.** Never call `/api/chat` in a loop,
   on mount, or speculatively. The rate limiter is per-user and per-IP.
-- **Bundle discipline.** Both apps share ~88 kB of first-load JS. Charts,
-  `xlsx`, `jspdf` and `jszip` are heavy — import them **dynamically** at the
-  point of use (export flows), never at module top level.
+- **Bundle discipline.** No historical first-load size is a current benchmark. Capture build output before and after each material change. Charts, `xlsx`, `jspdf`, `jszip`, Three and GSAP are substantial; load only at the feature boundary where needed, do not move expensive marketing dependencies into the core shell.
 - **`AnimatedNumber` is for KPI cards only**, never for long lists.
 - **List rendering** — transactions can grow large. Paginate or virtualise
   before adding a hundred rows to the DOM.
@@ -1328,6 +1316,337 @@ RIVA is a **premium financial PWA**, not a marketing website. That means:
 
 ---
 
+
+## 12. Product-specific visual intelligence and audit
+
+The table below records the original evidence baseline. The subsequent integrated redesign review, executed fixture QA, and release limitations are documented in [RIVA-INTEGRATED-REVIEW.md](audits/RIVA-INTEGRATED-REVIEW.md).
+
+### 12.1 Evidence ledger and precedence
+
+Evaluate the whole product by purpose, not by recency or uniformity. This is the order of decisions: (1) truthful data, secure behavior and accessible use; (2) current approved RIVA brand and the strongest relevant working examples; (3) semantic tokens and existing suitable primitives; (4) purpose-specific composition and motion. If an established example violates accessibility, accounting accuracy or authorization, preserve its design intent while correcting that defect in an authorized implementation task. Do not copy ornamental effects simply because they are impressive. Record any new pattern, its rationale, states, accessibility and reusable boundary in this document; implement it in Phase 02 or the appropriate feature task, not in Phase 01.
+
+**Audit status (2026-12-29):** inspected active frontend/webapp route and source maps, the shared design system, representative feature and interaction source, backend route contracts, package manifests, CI and existing instructions. Rendered and visually inspected the desktop localhost landing hero, login and Advisor demo overview / evidence overlay. The authenticated main dashboard and mobile PWA were not rendered in this pass because the local session was signed out and only desktop :3000 and backend :8000 were running. Source observations below are implementation evidence, not proof of runtime accessibility or live financial correctness. Never describe these unrendered experiences as tested. Revisit them with an authorized account/test workspace; retain no real financial screenshots in public artifacts.
+
+| Context | Actual implementation anchor | Preserve / extract | Audit gap or risk |
+|---|---|---|---|
+| Core Dashboard | `frontend/app/(app)/overview/page.tsx`, `webapp/app/(shell)/home/page.tsx`, `components/dashboard/AccountCards.tsx`, `FinancePanels.tsx`, shared `balance-dial.ts` | Readable balance first, account-selection dial and share semantics, explicit previous/next and search; separate account access from marketing imagery. | Account visuals recently changed; verify zero/negative accounts, exact decimals, focus, touch, RTL and no-data/error. |
+| Accounts / Income / Expenses / Transactions | `components/accounts/AccountsGrid.tsx`, desktop `AccountLedger.tsx`, both `components/transactions/Ledger.tsx` | Searchable ledger, tabular figures, distinct direction and period, real account totals, mobile adaptation. | Verify real create vs demo connection, transaction paging, permissions, and copy divergence. |
+| Reports / Recurring Charges / AI Insights | `components/analytics/SpendingReport.tsx`, `RecurringDetector.tsx`, `AiInsights.tsx`, `FinancialActivityHeatmap.tsx` | Selectable allocation and month comparison with exact readout; use period and source evidence, reduce chart complexity rather than hiding values. | Recurring and insights are analytical heuristics until backend proves otherwise; never call flags LLM findings. Validate incomplete periods and empty series. |
+| Core RIVA AI | `components/chat/AssistantChatView.tsx`, `TransactionCard.tsx`, `lib/hooks/useChat.ts` | Financial receipt and explicit confirmation; natural composer, conversation history; reduced-motion-aware scroll. | Verify streaming only if supported, long conversations, keyboard and error translation. |
+| Advisor | desktop `components/advisor/Advisor.tsx`, `MarginComparison.tsx`, `FindingEvidence.tsx`, `Review.tsx`; webapp `app/(shell)/advisor/page.tsx` | **Rendered demo:** priority finding headline, comparison instrument with month selection, evidence + limitation alongside chart, next step and deep-linked detail; centered overlay with distinct focus. This is a visual reference, not a live-data reference. | Desktop demo state sits in local storage; webapp backend workspace differs. Preserve workspace boundaries. Review focus restore, foreground contrast and responsive overlay scrolling. |
+| Budgets / Goals / Debts | both `components/planning/{PlanningPage,BudgetsView,GoalsView,DebtsView,PlanForms}.tsx`, `design-system/planning.css`; backend planning routes | Consumption vs allocation; goal journey and target; repayment / balance history. Separate visualizations per question, shared forms and feedback only as appropriate. | Test revision conflicts, input validation, currency, empty sets, permissions, no fabricated progress. |
+| RIVA membership / Subscriptions | `components/planning/MembershipView.tsx`, `GET /api/membership` | Honest membership status, account lifecycle. | Billing provider/plan/renewal data explicitly unavailable; do not confuse merchant recurring charges with RIVA membership. |
+| Calendar | both `components/calendar/CalendarDemo.tsx` | Temporal organization and legible date grouping. | Sample/demo; do not invent events or silently make demo operational. |
+| Help / Settings | `app/(app)/help/page.tsx`, `app/(app)/settings/page.tsx`, webapp corresponding shell pages | Useful instructions and direct actions; settings grouped by task, not analytics dashboards. | Verify labels, validation, account/currency locks, destructive-action confirmation, and integration states. |
+| Auth / onboarding | `components/auth/AuthScreen.tsx`, `AuthInstrument.tsx`, shared `AuthVisual.tsx`, `auth-experience.css` | **Rendered:** high-contrast dark split layout, brand mark, focused form with visible fields, bespoke product illustration, controlled entrance; after settle the login form becomes fully readable. | Inputs must not remain hidden if JS/motion fails; verify reduced motion, narrow width, errors, keyboard, verification and reset. |
+| Navigation / shell / guest preview | desktop `SidebarFrame.tsx`, `Topbar.tsx`; webapp `WebappShell.tsx`, `MobileTabBar.tsx`, `SessionNavigation.tsx`, `components/glisse/`, `components/preview/` | Shared recognizable brand, clear active route, deliberate glass in chrome, touch-safe native-like actions, guest states visibly differentiated. | Next 14 desktop vs Next 15 webapp and different breakpoints; preserve context-specific navigation and inspect parity instead of mechanically copying. |
+| Marketing / landing | desktop `components/landing/{LandingPage,HeroArt,Reach,Advisor,MeetRivaAI}.tsx`, shared `landing.css` | **Rendered:** expressive navy/teal world, distinct brand geometry, editorial hierarchy. Interactive cash-vs-profit examples and explicit fictional/preview labels model meaningful storytelling. | Maintain skippable controls, no decorative loops in app, reduced-motion alternative, mobile fallback and performance budget. |
+| Shared controls / secondary surfaces | `components/ui/{Button,Input,Modal,Dialog,Sheet,StateViews,Toast}.tsx`, webapp `components/glisse/`, Advisor `Motion.tsx` | Shared semantic anatomy, keyboard/focus states, consistent feedback; distinct composition for evidence, planning and detail. | Modal implementations diverge; compare semantics and behavior, not CSS likeness. Never use a generic modal as the only solution for every workflow. |
+
+**Revalidation (2026-12-30):** the original audit remains the reference for authenticated feature composition. A subsequent infrastructure-only pass inspected the current route implementations, shared primitives, locale/theme providers, token reference, motion recipes and quality workflows. Both local builds passed. Public and demo Chromium smoke completed 18/18 desktop English/dark and 12/12 desktop Persian/light checks. Both webapp English/dark and Persian/light public/guest suites completed 36/36 checks each on repeat, using signed-out home, cash, reports and locked Advisor with the explicit guest banner. Earlier webapp smoke runs recorded intermittent React hydration error #418; retain this as an open reliability finding until reproduced and diagnosed under controlled conditions. The guest sign-in sheet opened with Enter and dismissed with Escape at 375px English/dark and 1280px Persian/light; initial focus did not enter the dialog in either case. Its custom overlay needs a scoped accessibility review. Actual authenticated finance, planning, settings, calendar, core AI and Advisor data workflows were outside this read-only revalidation. No product runtime source or financial records were edited for this pass.
+
+### 12.2 Design language by context
+
+- **Operational ledger:** dense aligned rows, honest signs, neutral surfaces and discreet separators, fast single-purpose controls. Each chart must answer a named question. No ambient animation or unnecessary decorative gradient.
+- **Financial intelligence:** lead with the amount/period and the change; use one strong linked visual and a drilldown or evidence route. Positive/negative is a financial semantic, not generic green/red decoration.
+- **Advisor / Ask RIVA:** prioritize what matters, link observation → evidence / uncertainty → decision or action. Existing brand blue and teal are allowed in this context as seen in the demo; use approved semantic tokens, not arbitrary purple. Do not claim that a recommendation or forecast is a recorded fact.
+- **RIVA AI:** conversational rhythm with answers, figures, explanations and confirmation receipts; not a dashboard in every answer. User and assistant roles, streaming/loading/error and action boundaries remain clear.
+- **Planning:** budgets communicate consumption/remaining, goals distance and milestones, debt balance/reduction and payment history, membership factual account/billing status. One shared form/feedback system; each visual has a distinct domain meaning. Budget allocation uses a proportional segmented rail weighted by recorded limits, with a taller selected segment, an exact amount and share readout, and synchronized category cards. Category cards and previous/next controls provide full-size keyboard and touch alternatives for small segments. The rail reveals in reading direction, selected segments change height, and reduced motion presents the final state. Allocation and consumption have separate meters.
+- **Settings/help:** task-based hierarchy, clear inputs, save feedback, actionable errors, no forced charts or excessive animation.
+- **Auth and marketing:** broader editorial scale, deliberate contrast, purposeful brand imagery and headline. Preserve visually rich compositions without carrying their full effects and heavy dependencies into financial screens.
+
+### 12.3 Interaction composition
+
+When a secondary experience opens, choose a surface based on the action: quick edit = small anchored form, multi-step creation = guided flow, evidence detail = wide record/chart + evidence panel, history = timeline or list with filters, mobile = scrollable sheet or full screen, critical confirmation = explicit action/consequence. The default dialog or drawer provides focus, Escape, close/return and scroll containment; the feature defines content hierarchy and relevant visual. On open, focus the heading or first meaningful control; tab stays inside a modal; close restores the trigger. Escape closes without saving; unsaved drafts prompt only where necessary. Save only after successful validation and server confirmation; disable duplicate submission, report recoverable errors and preserve entered values. Avoid animation that delays the ability to type or read.
+
+### 12.4 State and data-visualization contracts
+
+All async surfaces support initial loading, refresh (retain valid prior data only if it is the same business and clearly marked), empty, partial/unavailable, forbidden, validation, network error and success. Never fill gaps with fabricated figures. If totals are zero, distinguish no activity from zero net flow; preserve negatives and exact currency; do not form percentage shares across incompatible currencies or signed denominators without a clear stated definition. Chart data has named metric, units, period, accessible labels or text/table equivalent, keyboard/touch selection, explicit tooltip value, accessible series distinction, and off/empty states. Use animation to reveal relationships; the final frame is accurate and readable, and the reduced-motion version is equally usable.
+
+## 13. Design governance and quality gates
+
+### 13.1 Scope and precedence
+
+This document is the design authority; `design-system/tokens.css`, `tailwind-preset.ts`, `motion.ts` are implementation authorities for current exact values. If a mismatch is discovered, record the source and user intent, decide explicitly which is the intended contract, then update both in a scoped design-system task. `AGENTS.md` governs implementation, verification and protection of user changes. Existing local component CSS is evidence, not automatic license to repeat drift. Preserve approved feature-specific exceptions until their owning task authorizes a change.
+
+### 13.2 Acceptance gates
+
+| Change | Required evidence before saying done |
+|---|---|
+| Documentation only | Cross-link validation, verify current source references and exact values, no runtime files modified, list what was not rendered or tested. |
+| Token or primitive | Both app imports/theme parity; validate declared and consumed tokens; both typechecks/lints/builds; render the primitive in light/dark, RTL/LTR, keyboard, focus, disabled/invalid/loading. Compare representative consuming surfaces and snapshot before/after. |
+| Financial feature | Existing API contract and permission retained, exact business-scoped currency/amounts, missing/zero/negative and failure states, no mock fallback; test live behavior through supported entry points with safe test data. |
+| Visual redesign | Before/after screenshots for 375px, 768px and 1280px (also 320px and large desktop when applicable); screenshot key interaction states; use contextual hierarchy and readable typography; no overflow or hidden control. Compare actual rendered result, not compilation alone. |
+| Motion | Verify all paths with and without reduced motion; animation does not block input, retain focus or lose content. Prefer composited transform/opacity, batch chart writes, cancel RAF/observers on unmount, pause offscreen/inactive. Inspect a performance trace when introducing complex animation; report whether smoothness was measured. |
+| Accessibility | Keyboard paths and visible focus, correct semantic structure and accessible name/state, contrast 4.5:1/3:1 as applicable, 44px touch targets, responsive reflow and textual chart equivalents. Automated accessibility findings are not full WCAG certification. |
+| New dependency or shared abstraction | Explain existing alternatives and smallest boundary; report bundle/build impact and preserve public APIs. No new dependency solely for decorative motion. |
+
+The shareable acceptance report records the exact check, scope, command, status (pass/fail/blocked/not run), failure origin where known, screenshots where permitted, and residual risk. Never mark blocked test as pass. Baseline pre-existing failures are kept separate from introduced ones.
+
+### 13.3 Evolution and exceptions
+
+Before proposing a new token, use an existing role. Add only a named semantic need with exact light/dark values, contrast pair, preset alias where applicable, one example and safe migration plan. Before proposing a shared component, compare both apps and existing primitives; abstract when at least two genuine consumers need the same semantics, not just the same shape. Maintain a small intentional exception list (brand asset colors, PWA metadata, SVG series with explicit data semantics, feature-specific illustrated marketing, native-platform chrome) with reason, path and review. Never broaden exceptions to suppress a violation. Preserve signatures (balance dial, receipt tear, Advisor evidence narrative) unless a feature owner explicitly asks for a redesign. Deprecate only after consumers migrate, not by deleting working code. Visual regression tooling in Phase 02 should start with a baseline, report debt separately and fail newly introduced violations; do not bulk-reformat or mutate every screen to satisfy a checker.
+
+## 14. Executable token reference
+
+Current reference of all root declarations in `design-system/tokens.css`, including every theme override. Values are literal CSS strings or named aliases; a dash under dark means the root declaration remains in effect. For RGB triplets consumers use `rgb(var(--token) / alpha)`; never concatenate arbitrary values. Roles below derive from token names and sections; §2–§11 define specific usage/contrast and the source remains authoritative when tokens evolve. This registry is an auditable baseline. Its root and dark values are compared with the executable tokens by a contract test in both app pipelines and documentation CI.
+
+| Token | Light / root | Dark override | Role |
+|---|---|---|---|
+| `--riva-interaction` | `#2260cf` | `#80afff` | Scoped semantic role; use the matching property or component |
+| `--c-brand-midnight-navy` | `7 21 38` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-deep-navy` | `16 28 44` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-electric-teal` | `46 158 154` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-bright-cyan` | `54 198 217` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-electric-blue` | `63 123 255` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-vibrant-orange` | `240 120 62` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-warm-copper` | `212 132 90` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-vibrant-emerald` | `39 194 129` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-vibrant-coral` | `240 91 100` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-luminous-gold` | `229 192 123` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-warm-ivory` | `247 247 243` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-soft-white` | `255 255 255` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-steel-blue` | `113 135 155` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-slate-blue` | `96 125 148` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-brand-deep-ink` | `16 19 26` | — | Fixed brand / illustration; semantic alias preferred |
+| `--c-warm-white` | `var(--c-brand-warm-ivory)` | `var(--c-brand-warm-ivory)` | Scoped semantic role; use the matching property or component |
+| `--c-secondary-action-fg` | `var(--c-brand-midnight-navy)` | `var(--c-brand-midnight-navy)` | Action/selection role |
+| `--c-secondary-action` | `var(--c-brand-electric-blue)` | `var(--c-brand-electric-blue)` | Action/selection role |
+| `--c-advisor-critical-fill` | `var(--c-brand-vibrant-coral)` | `var(--c-brand-vibrant-coral)` | Advisor evidence/status |
+| `--c-advisor-risk-fill` | `var(--c-brand-luminous-gold)` | `var(--c-brand-luminous-gold)` | Advisor evidence/status |
+| `--c-advisor-forecast-fill` | `var(--c-brand-slate-blue)` | `var(--c-brand-slate-blue)` | Advisor evidence/status |
+| `--c-advisor-recommendation-fill` | `var(--c-brand-electric-teal)` | `var(--c-brand-electric-teal)` | Advisor evidence/status |
+| `--c-advisor-insight-fill` | `var(--c-brand-bright-cyan)` | `var(--c-brand-bright-cyan)` | Advisor evidence/status |
+| `--c-fin-health-surface` | `222 246 243` | `14 53 62` | Finance meaning; text/fill/surface as named |
+| `--c-fin-health-fill` | `var(--c-brand-electric-teal)` | `var(--c-brand-electric-teal)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-health` | `32 95 96` | `130 197 194` | Finance meaning; text/fill/surface as named |
+| `--c-fin-savings-surface` | `251 246 237` | `46 51 55` | Finance meaning; text/fill/surface as named |
+| `--c-fin-savings-fill` | `var(--c-brand-luminous-gold)` | `var(--c-brand-luminous-gold)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-savings` | `var(--c-warning)` | `var(--c-warning)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-cash-surface` | `222 246 243` | `14 53 62` | Finance meaning; text/fill/surface as named |
+| `--c-fin-cash-fill` | `var(--c-brand-electric-teal)` | `var(--c-brand-electric-teal)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-expense-surface` | `255 235 235` | `66 39 52` | Finance meaning; text/fill/surface as named |
+| `--c-fin-expense-fill` | `217 97 112` | `217 97 112` | Finance meaning; text/fill/surface as named |
+| `--c-fin-expense-depth` | `135 56 73` | `135 56 73` | Finance meaning; text/fill/surface as named |
+| `--c-fin-revenue-surface` | `224 250 237` | `15 60 49` | Finance meaning; text/fill/surface as named |
+| `--c-fin-revenue-fill` | `57 185 138` | `57 185 138` | Finance meaning; text/fill/surface as named |
+| `--c-fin-revenue-depth` | `25 120 92` | `25 120 92` | Finance meaning; text/fill/surface as named |
+| `--c-loader-navy` | `var(--c-brand-midnight-navy)` | `var(--c-brand-midnight-navy)` | Scoped semantic role; use the matching property or component |
+| `--c-loader-white` | `var(--c-brand-soft-white)` | `var(--c-brand-soft-white)` | Scoped semantic role; use the matching property or component |
+| `--c-loader-steel` | `var(--c-brand-steel-blue)` | `var(--c-brand-steel-blue)` | Scoped semantic role; use the matching property or component |
+| `--c-paper` | `var(--c-brand-warm-ivory)` | `var(--c-brand-midnight-navy)` | Surface/elevation |
+| `--c-surface` | `var(--c-brand-soft-white)` | `var(--c-brand-deep-navy)` | Surface/elevation |
+| `--c-surface-muted` | `244 245 247` | `24 37 53` | Surface/elevation |
+| `--c-surface-raised` | `var(--c-brand-soft-white)` | `30 43 60` | Surface/elevation |
+| `--c-ink` | `var(--c-brand-deep-ink)` | `var(--c-brand-soft-white)` | Readable text hierarchy |
+| `--c-ink-soft` | `78 93 109` | `164 178 191` | Readable text hierarchy |
+| `--c-ink-faint` | `84 100 116` | `144 161 177` | Readable text hierarchy |
+| `--c-line` | `222 227 232` | `38 53 70` | Boundary/focus treatment |
+| `--c-line-soft` | `237 239 242` | `29 42 58` | Boundary/focus treatment |
+| `--c-signal-50` | `var(--c-info-surface)` | `var(--c-info-surface)` | Action/selection role |
+| `--c-signal-100` | `var(--c-info-surface)` | `var(--c-info-surface)` | Action/selection role |
+| `--c-signal-300` | `var(--c-brand-electric-blue)` | `128 175 255` | Action/selection role |
+| `--c-signal-400` | `var(--c-brand-steel-blue)` | `var(--c-brand-steel-blue)` | Action/selection role |
+| `--c-signal-500` | `var(--c-primary)` | `128 175 255` | Action/selection role |
+| `--c-signal-600` | `var(--c-primary-hover)` | `var(--c-signal-500)` | Action/selection role |
+| `--c-signal-700` | `var(--c-primary-hover)` | `var(--c-signal-500)` | Action/selection role |
+| `--c-signal-900` | `var(--c-brand-midnight-navy)` | `var(--c-brand-midnight-navy)` | Action/selection role |
+| `--c-on-signal` | `var(--c-primary-fg)` | `var(--c-brand-midnight-navy)` | Scoped semantic role; use the matching property or component |
+| `--c-amber-100` | `251 245 234` | `50 54 57` | Status ramp; label required |
+| `--c-amber-500` | `var(--c-brand-luminous-gold)` | `var(--c-brand-luminous-gold)` | Status ramp; label required |
+| `--c-amber-700` | `var(--c-warning)` | `var(--c-warning)` | Status ramp; label required |
+| `--c-rose-100` | `255 235 235` | `66 39 52` | Status ramp; label required |
+| `--c-rose-500` | `var(--c-danger-fill)` | `var(--c-danger-fill)` | Status ramp; label required |
+| `--c-rose-700` | `166 35 58` | `var(--c-danger)` | Status ramp; label required |
+| `--c-moss-100` | `224 250 237` | `15 60 49` | Status ramp; label required |
+| `--c-moss-500` | `var(--c-success-fill)` | `var(--c-success-fill)` | Status ramp; label required |
+| `--c-moss-700` | `12 112 74` | `var(--c-success)` | Status ramp; label required |
+| `--c-chart-1` | `var(--c-fin-revenue-fill)` | `var(--c-fin-revenue-fill)` | Chart series; never color alone |
+| `--c-chart-2` | `var(--c-brand-electric-teal)` | `var(--c-brand-electric-teal)` | Chart series; never color alone |
+| `--c-chart-3` | `var(--c-brand-slate-blue)` | `var(--c-brand-slate-blue)` | Chart series; never color alone |
+| `--c-chart-4` | `var(--c-brand-luminous-gold)` | `var(--c-brand-luminous-gold)` | Chart series; never color alone |
+| `--c-chart-5` | `var(--c-fin-expense-fill)` | `var(--c-fin-expense-fill)` | Chart series; never color alone |
+| `--c-scrollbar` | `201 209 214` | `54 70 89` | Scoped semantic role; use the matching property or component |
+| `--c-receipt-punch` | `var(--c-brand-warm-ivory)` | `var(--c-brand-midnight-navy)` | Scoped semantic role; use the matching property or component |
+| `--c-bg` | `var(--c-brand-warm-ivory)` | `var(--c-brand-midnight-navy)` | Surface/elevation |
+| `--c-surface-1` | `var(--c-brand-soft-white)` | `var(--c-brand-deep-navy)` | Surface/elevation |
+| `--c-surface-2` | `244 245 247` | `24 37 53` | Surface/elevation |
+| `--c-surface-3` | `var(--c-brand-soft-white)` | `30 43 60` | Surface/elevation |
+| `--c-surface-sunken` | `239 240 238` | `13 28 45` | Surface/elevation |
+| `--c-overlay-scrim` | `var(--c-brand-midnight-navy)` | `var(--c-brand-midnight-navy)` | Surface/elevation |
+| `--c-text` | `var(--c-brand-deep-ink)` | `var(--c-brand-soft-white)` | Readable text hierarchy |
+| `--c-text-soft` | `78 93 109` | `164 178 191` | Readable text hierarchy |
+| `--c-text-faint` | `84 100 116` | `144 161 177` | Readable text hierarchy |
+| `--c-text-inverse` | `var(--c-brand-soft-white)` | `var(--c-brand-deep-ink)` | Readable text hierarchy |
+| `--c-border` | `222 227 232` | `38 53 70` | Boundary/focus treatment |
+| `--c-border-subtle` | `237 239 242` | `29 42 58` | Boundary/focus treatment |
+| `--c-border-strong` | `158 173 187` | `82 101 119` | Boundary/focus treatment |
+| `--c-primary` | `40 104 232` | `40 104 232` | Action/selection role |
+| `--c-primary-hover` | `20 81 204` | `20 81 204` | Action/selection role |
+| `--c-primary-active` | `var(--c-primary-hover)` | `var(--c-primary-hover)` | Action/selection role |
+| `--c-primary-fg` | `var(--c-brand-soft-white)` | `var(--c-brand-soft-white)` | Action/selection role |
+| `--c-primary-soft` | `var(--c-info-surface)` | `var(--c-info-surface)` | Action/selection role |
+| `--c-primary-soft-fg` | `34 96 207` | `128 175 255` | Action/selection role |
+| `--c-ring` | `var(--c-brand-electric-blue)` | `var(--c-brand-electric-blue)` | Boundary/focus treatment |
+| `--c-accent` | `var(--c-primary-soft)` | `var(--c-primary-soft)` | Action/selection role |
+| `--c-accent-fg` | `var(--c-primary-soft-fg)` | `var(--c-primary-soft-fg)` | Action/selection role |
+| `--c-sidebar` | `var(--c-brand-soft-white)` | `var(--c-brand-deep-navy)` | Scoped semantic role; use the matching property or component |
+| `--c-sidebar-foreground` | `var(--c-brand-deep-ink)` | `var(--c-brand-soft-white)` | Scoped semantic role; use the matching property or component |
+| `--c-sidebar-accent` | `var(--c-primary-soft)` | `var(--c-primary-soft)` | Scoped semantic role; use the matching property or component |
+| `--c-sidebar-accent-foreground` | `var(--c-primary-soft-fg)` | `var(--c-primary-soft-fg)` | Scoped semantic role; use the matching property or component |
+| `--c-sidebar-border` | `222 227 232` | `38 53 70` | Scoped semantic role; use the matching property or component |
+| `--c-success` | `12 112 74` | `74 218 186` | Scoped semantic role; use the matching property or component |
+| `--c-success-fill` | `0 131 102` | `var(--c-success)` | Status ramp; label required |
+| `--c-success-surface` | `224 250 237` | `15 60 49` | Status ramp; label required |
+| `--c-success-fg` | `var(--c-brand-soft-white)` | `var(--c-brand-midnight-navy)` | Status ramp; label required |
+| `--c-warning` | `150 83 9` | `255 188 98` | Scoped semantic role; use the matching property or component |
+| `--c-warning-fill` | `var(--c-brand-luminous-gold)` | `var(--c-brand-luminous-gold)` | Status ramp; label required |
+| `--c-warning-surface` | `251 245 234` | `50 54 57` | Status ramp; label required |
+| `--c-warning-fg` | `var(--c-brand-midnight-navy)` | `var(--c-brand-midnight-navy)` | Status ramp; label required |
+| `--c-danger` | `166 35 58` | `255 148 122` | Scoped semantic role; use the matching property or component |
+| `--c-danger-fill` | `200 80 50` | `var(--c-danger)` | Status ramp; label required |
+| `--c-danger-surface` | `255 235 235` | `66 39 52` | Status ramp; label required |
+| `--c-danger-fg` | `var(--c-brand-soft-white)` | `var(--c-brand-midnight-navy)` | Status ramp; label required |
+| `--c-info` | `39 82 176` | `153 188 255` | Scoped semantic role; use the matching property or component |
+| `--c-info-fill` | `var(--c-brand-electric-blue)` | `var(--c-brand-electric-blue)` | Status ramp; label required |
+| `--c-info-surface` | `231 239 255` | `28 50 86` | Status ramp; label required |
+| `--c-info-fg` | `var(--c-brand-midnight-navy)` | `var(--c-brand-midnight-navy)` | Status ramp; label required |
+| `--c-fin-positive` | `var(--c-fin-revenue-depth)` | `var(--c-fin-revenue-fill)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-positive-fill` | `var(--c-fin-revenue-fill)` | `var(--c-fin-revenue-fill)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-positive-surface` | `224 250 237` | `15 60 49` | Finance meaning; text/fill/surface as named |
+| `--c-fin-negative` | `var(--c-fin-expense-depth)` | `255 138 146` | Finance meaning; text/fill/surface as named |
+| `--c-fin-negative-fill` | `var(--c-fin-expense-fill)` | `var(--c-fin-expense-fill)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-negative-surface` | `255 235 235` | `66 39 52` | Finance meaning; text/fill/surface as named |
+| `--c-fin-caution` | `var(--c-warning)` | `var(--c-warning)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-caution-fill` | `var(--c-brand-luminous-gold)` | `var(--c-brand-luminous-gold)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-caution-surface` | `251 246 237` | `46 51 55` | Finance meaning; text/fill/surface as named |
+| `--c-fin-neutral` | `78 93 109` | `164 178 191` | Finance meaning; text/fill/surface as named |
+| `--c-fin-revenue` | `var(--c-fin-revenue-depth)` | `var(--c-fin-revenue-fill)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-expense` | `var(--c-fin-expense-depth)` | `var(--c-fin-negative)` | Finance meaning; text/fill/surface as named |
+| `--c-fin-cash` | `32 95 96` | `130 197 194` | Finance meaning; text/fill/surface as named |
+| `--c-fin-debt` | `var(--c-warning)` | `var(--c-warning)` | Finance meaning; text/fill/surface as named |
+| `--c-advisor-insight` | `34 105 118` | `126 219 231` | Advisor evidence/status |
+| `--c-advisor-insight-surface` | `224 248 251` | `15 51 71` | Advisor evidence/status |
+| `--c-advisor-insight-fg` | `var(--c-brand-midnight-navy)` | `var(--c-brand-midnight-navy)` | Advisor evidence/status |
+| `--c-advisor-recommendation` | `30 86 87` | `121 193 190` | Advisor evidence/status |
+| `--c-advisor-recommendation-surface` | `228 242 242` | `20 45 58` | Advisor evidence/status |
+| `--c-advisor-forecast` | `54 70 85` | `153 172 187` | Advisor evidence/status |
+| `--c-advisor-forecast-surface` | `234 238 241` | `26 41 58` | Advisor evidence/status |
+| `--c-advisor-risk` | `118 102 73` | `238 215 171` | Advisor evidence/status |
+| `--c-advisor-risk-surface` | `252 247 238` | `44 49 54` | Advisor evidence/status |
+| `--c-advisor-critical` | `166 35 58` | `255 138 146` | Advisor evidence/status |
+| `--c-advisor-critical-surface` | `255 235 235` | `66 39 52` | Advisor evidence/status |
+| `--shadow-subtle` | `0 1px 2px rgba(16, 28, 44, 0.04), 0 1px 1px rgba(16, 28, 44, 0.03)` | `0 1px 2px rgba(0, 0, 0, 0.32), 0 1px 1px rgba(0, 0, 0, 0.24)` | Elevation shadow |
+| `--shadow-card` | `0 1px 2px rgba(16, 28, 44, 0.05), 0 8px 24px -12px rgba(16, 28, 44, 0.1)` | `0 1px 2px rgba(0, 0, 0, 0.36), 0 8px 24px -12px rgba(0, 0, 0, 0.56)` | Elevation shadow |
+| `--shadow-raised` | `0 12px 32px -16px rgba(16, 28, 44, 0.2)` | `0 12px 32px -16px rgba(0, 0, 0, 0.68)` | Elevation shadow |
+| `--shadow-nav` | `0 16px 40px -12px rgba(16, 28, 44, 0.22)` | `0 12px 32px -10px rgba(0, 0, 0, 0.62)` | Elevation shadow |
+| `--shadow-float` | `0 12px 28px -8px rgba(16, 28, 44, 0.24)` | `0 12px 28px -8px rgba(0, 0, 0, 0.7)` | Elevation shadow |
+| `--glass-bg-light` | `255 255 255` | — | Chrome / glass material |
+| `--glass-bg-light-alpha` | `0.65` | — | Chrome / glass material |
+| `--glass-bg-dark` | `16 28 44` | — | Chrome / glass material |
+| `--glass-bg-dark-alpha` | `0.52` | — | Chrome / glass material |
+| `--glass-border-light-alpha` | `0.5` | — | Chrome / glass material |
+| `--glass-border-dark-alpha` | `0.1` | — | Chrome / glass material |
+| `--glass-blur` | `20px` | — | Chrome / glass material |
+| `--glass-blur-topbar` | `18px` | — | Chrome / glass material |
+| `--glass-specular-light-alpha` | `0.45` | — | Chrome / glass material |
+| `--glass-specular-dark-alpha` | `0.15` | — | Chrome / glass material |
+| `--lens-gradient-light` | `radial-gradient( 180px circle at var(--lens-x, 50%) var(--lens-y, 50%), rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.28) 18%, rgba(255, 255, 255, 0.08) 38%, transparent 58% )` | `radial-gradient( 140px circle at var(--lens-x, 50%) var(--lens-y, 50%), rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.14) 28%, rgba(255, 255, 255, 0.04) 48%, transparent 68% )` | Chrome / glass material |
+| `--lens-gradient-dark` | `radial-gradient( 180px circle at var(--lens-x, 50%) var(--lens-y, 50%), rgba(247, 247, 243, 0.45) 0%, rgba(247, 247, 243, 0.2) 18%, rgba(247, 247, 243, 0.06) 38%, transparent 58% )` | `radial-gradient( 140px circle at var(--lens-x, 50%) var(--lens-y, 50%), rgba(247, 247, 243, 0.28) 0%, rgba(247, 247, 243, 0.1) 28%, rgba(247, 247, 243, 0.02) 48%, transparent 68% )` | Chrome / glass material |
+| `--lens-base-gradient-light` | `linear-gradient( 135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 42%, rgba(255, 255, 255, 0.02) 100% )` | `linear-gradient( 145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 46%, rgba(255, 255, 255, 0.01) 100% )` | Chrome / glass material |
+| `--lens-base-gradient-dark` | `linear-gradient( 135deg, rgba(247, 247, 243, 0.14) 0%, rgba(247, 247, 243, 0.05) 42%, rgba(247, 247, 243, 0.02) 100% )` | `linear-gradient( 145deg, rgba(247, 247, 243, 0.08) 0%, rgba(247, 247, 243, 0.02) 46%, rgba(247, 247, 243, 0.01) 100% )` | Chrome / glass material |
+| `--lens-inner-light` | `inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -12px 24px rgba(255, 255, 255, 0.04)` | `inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -10px 20px rgba(255, 255, 255, 0.03)` | Chrome / glass material |
+| `--lens-inner-dark` | `inset 0 1px 0 rgba(247, 247, 243, 0.22), inset 0 -12px 24px rgba(247, 247, 243, 0.03)` | `inset 0 1px 0 rgba(247, 247, 243, 0.16), inset 0 -10px 20px rgba(247, 247, 243, 0.02)` | Chrome / glass material |
+| `--liquid-bg-dark-1` | `var(--c-brand-midnight-navy)` | `var(--c-brand-midnight-navy)` | Chrome / glass material |
+| `--liquid-bg-dark-2` | `var(--c-brand-deep-navy)` | `var(--c-brand-deep-navy)` | Chrome / glass material |
+| `--liquid-bg-dark-3` | `var(--c-brand-midnight-navy)` | `var(--c-brand-midnight-navy)` | Chrome / glass material |
+| `--r-xs` | `6px` | — | Surface radius |
+| `--r-sm` | `8px` | — | Surface radius |
+| `--r-md` | `12px` | — | Surface radius |
+| `--r-lg` | `16px` | — | Surface radius |
+| `--r-xl` | `20px` | — | Surface radius |
+| `--r-2xl` | `28px` | — | Surface radius |
+| `--r-pill` | `9999px` | — | Surface radius |
+| `--space-1` | `4px` | — | Spatial/layout |
+| `--space-2` | `8px` | — | Spatial/layout |
+| `--space-3` | `12px` | — | Spatial/layout |
+| `--space-4` | `16px` | — | Spatial/layout |
+| `--space-5` | `20px` | — | Spatial/layout |
+| `--space-6` | `24px` | — | Spatial/layout |
+| `--space-8` | `32px` | — | Spatial/layout |
+| `--space-10` | `40px` | — | Spatial/layout |
+| `--space-12` | `48px` | — | Spatial/layout |
+| `--space-16` | `64px` | — | Spatial/layout |
+| `--gutter` | `16px` | — | Spatial/layout |
+| `--section-gap` | `24px` | — | Spatial/layout |
+| `--touch-min` | `44px` | — | Spatial/layout |
+| `--dur-fast` | `150ms` | — | Motion timing |
+| `--dur-base` | `240ms` | — | Motion timing |
+| `--dur-moderate` | `360ms` | — | Motion timing |
+| `--dur-slow` | `460ms` | — | Motion timing |
+| `--dur-entrance` | `420ms` | — | Motion timing |
+| `--dur-reveal` | `700ms` | — | Motion timing |
+| `--dur-chart` | `800ms` | — | Motion timing |
+| `--dur-bar-chart` | `600ms` | — | Motion timing |
+| `--dur-donut-chart` | `680ms` | — | Motion timing |
+| `--dur-chart-point` | `200ms` | — | Motion timing |
+| `--dur-stagger` | `50ms` | — | Motion timing |
+| `--dur-logo-trace` | `780ms` | — | Motion timing |
+| `--dur-logo-sweep` | `2800ms` | — | Motion timing |
+| `--ease-riva` | `cubic-bezier(0.16, 1, 0.3, 1)` | — | Motion timing |
+| `--ease-reveal` | `cubic-bezier(0.22, 0.61, 0.36, 1)` | — | Motion timing |
+| `--ease-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` | — | Motion timing |
+| `--content-max` | `100%` | — | Spatial/layout |
+| `--topbar-h` | `64px` | — | Spatial/layout |
+| `--sidebar-w` | `248px` | — | Spatial/layout |
+| `--sidebar-w-collapsed` | `76px` | — | Spatial/layout |
+| `--mobile-nav-h` | `72px` | — | Spatial/layout |
+| `--type-size-micro` | `10px` | — | Typography role and scale |
+| `--type-size-label` | `12.5px` | — | Typography role and scale |
+| `--type-size-ui` | `13px` | — | Typography role and scale |
+| `--type-size-body` | `14px` | — | Typography role and scale |
+| `--type-size-card-title` | `15px` | — | Typography role and scale |
+| `--type-size-page-title` | `17px` | — | Typography role and scale |
+| `--type-size-section` | `24px` | — | Typography role and scale |
+| `--type-size-figure` | `26px` | — | Typography role and scale |
+| `--type-leading-micro` | `1.3` | — | Typography role and scale |
+| `--type-leading-label` | `1.55` | — | Typography role and scale |
+| `--type-leading-ui` | `1.5` | — | Typography role and scale |
+| `--type-leading-body` | `1.55` | — | Typography role and scale |
+| `--type-leading-title` | `1.45` | — | Typography role and scale |
+| `--type-leading-heading` | `1.3` | — | Typography role and scale |
+| `--type-leading-section` | `1.2` | — | Typography role and scale |
+| `--type-leading-figure` | `1` | — | Typography role and scale |
+| `--type-tracking-figures` | `-0.01em` | — | Typography role and scale |
+| `--type-weight-regular` | `400` | — | Typography role and scale |
+| `--type-weight-medium` | `500` | — | Typography role and scale |
+| `--type-weight-semibold` | `600` | — | Typography role and scale |
+| `--type-weight-bold` | `700` | — | Typography role and scale |
+| `--control-h-sm` | `32px` | — | Control geometry |
+| `--control-h-md` | `40px` | — | Control geometry |
+| `--control-h-lg` | `48px` | — | Control geometry |
+| `--control-h-touch` | `var(--touch-min)` | — | Control geometry |
+| `--layer-content` | `0` | — | Layering and z-index |
+| `--layer-sticky` | `20` | — | Layering and z-index |
+| `--layer-navigation` | `40` | — | Layering and z-index |
+| `--layer-dialog` | `50` | — | Layering and z-index |
+
+---
+
+## 15. Executable quality workflow
+
+The existing shared color and motion system remains canonical. Phase 02 adds semantic typography (`text-riva-*`), explicit control sizing (`h-riva-control-*`), optional named spacing (`p-riva-space-*`, `gap-riva-space-*`), and layer roles (`z-riva-dialog`, `z-riva-navigation`) in `tokens.css` / `tailwind-preset.ts`; `foundation.ts` maps typography and unchanged Tailwind breakpoints. Locale-dependent families still originate in the app globals. These aliases are opt-in, not blanket restyling. Migrate a component only when its existing geometry and computed appearance can be preserved or the owner authorizes a redesign.
+
+Shared primitive class contracts (`primitives.ts`) eliminate duplicate label, badge variant and separator strings without changing DOM structure, class values, or props. Both Tailwind configs scan that source. Desktop custom controls and webapp Glisse wrappers stay separate; the native dialog and desktop custom overlay use separate motion recipes from `motion.ts`. Desktop custom overlay now receives explicit focus/tab/return behavior through `dialog-focus.ts`; webapp retains native modal behavior. Do not copy one dialog design over every contextual interaction. Existing account dial, Advisor evidence overlays, and planning visualizations remain feature-specific.
+
+**Commands** (frontend npm, webapp pnpm): `design:tokens` runs the legacy integrity checker; `design:check` also runs the incremental quality gate; `design:test` runs shared and app-specific deterministic design/feature contracts; `design:report` prints the full auditable finding inventory. `node design-system/quality.mjs --json` from repo root is machine-readable. Newly introduced findings fail the gate; invariant failures (token alias cycles/missing refs, duplicate declarations in a theme, mismatched motion constants, lost shared primitive contract or disconnected foundation wiring) always fail. Existing findings are baseline review candidates, not a claim that every one is a defect: exact path/rule/value fingerprints and occurrence counts allow gradual reduction. `--prune-baseline` only removes resolved findings when there are no new failures. The initial `--write-baseline` refuses an existing baseline. A narrow, documented intentional exception can be added with exact path, rule, value, reason and review date; never use folder-wide bypasses. Invariant failures cannot be exempted. Active CSS imports, preset registration, primitive content scanning, shared primitive imports and the motion re-export are checked in both apps. The check is intentionally heuristic, not a CSS/TypeScript parser or accessibility certification. Same-name component and duplicate-token-value inventories are informational; semantic roles may intentionally resolve to identical values.
+
+The existing GitHub frontend/webapp workflows run design check and deterministic design/feature tests before typecheck/lint/build. CI supplies the PR base or previous pushed commit as `RIVA_DESIGN_BASE_REF`; a reviewed baseline may only shrink and resolved occurrences must be pruned. The first tracked baseline requires explicit code review. No new dependency or paid service was added. `design:visual` is an optional read-only local public/demo Playwright smoke with 375/768/1280px and reduced-motion states, output screenshots, and a JSON report. Provide `RIVA_QA_BASE_URL` (loopback only), `RIVA_QA_DIR`, optional `PLAYWRIGHT_CORE` and browser path; set `RIVA_QA_ADVISOR_DEMO=yes` for the explicitly fictional demo. Use `RIVA_QA_LOCALE=fa` and `RIVA_QA_THEME=light` to check Persian/light document direction and theme; default English/dark remains supported. The smoke waits for the global entry loader and desktop hero canvas or fallback and blocks external-origin requests. The webapp uses the same script with its local URL and without the desktop demo option. `RIVA_QA_GUEST=yes` adds signed-out home, cash, reports and locked Advisor checks with an explicit preview banner; this exercises the real shell without credentials. The report flags screenshot differences for human visual review. The project already has authenticated webapp workspace QA scripts requiring **disposable** backend fixtures; do not run them against a real business. Actual authenticated, theme/RTL and keyboard workflow review remains mandatory for feature redesigns.
+
+See `design-system/README.md` for developer commands and practical migration procedure. See `AGENTS.md` for engineering acceptance and rollback procedure.
+
+---
+
 ## Appendix A — Quick reference
 
 **Most-used classes**
@@ -1343,7 +1662,7 @@ rounded-sm (8)  rounded-md (12)  rounded-lg (16)  rounded-2xl (16 card)  rounded
 shadow-subtle  shadow-card  shadow-raised  shadow-nav
 font-sans  font-display  font-mono  font-figures
 text-[13px] (UI)  text-[15px] (card title)  text-[17px] (page title)  text-[21-24px] (section)
-max-w-content (1120px)  px-4 sm:px-6  space-y-6
+max-w-content (100%)  px-4 sm:px-6  space-y-6
 ```
 
 **Before you commit**
@@ -1359,6 +1678,8 @@ npm run build            # both apps
 | Date | Change |
 |---|---|
 | 2026-10 | Established `design-system/` as the single source of truth. Extracted the token layer out of two duplicated `globals.css` files and two duplicated `tailwind.config.ts` files into `design-system/tokens.css` + `design-system/tailwind-preset.ts`. Added the semantic layer (surfaces, text, borders, primary, accent, status, financial, advisor), non-colour tokens (elevation, radius, spacing, motion, layout), and dark-mode shadows. Unified the Liquid Glass material into `design-system/glass.ts`. Added `design-system/validate.mjs` to enforce token/theme parity and prevent the system from forking again. |
-| 2026-10 | RIVA Main: aligned the font stack with RIVA Web (Inter / Manrope / JetBrains Mono / Vazirmatn), added the PWA manifest + service worker registration + viewport, and replaced the static bottom nav with the floating Liquid Glass bar. |
+| 2026-10 | RIVA Main: aligned the font stack with RIVA Web (historical; current IBM Plex Sans / JetBrains Mono / Vazirmatn as recorded in §3), added the PWA manifest + service worker registration + viewport, and replaced the static bottom nav with the floating Liquid Glass bar. |
 | 2026-10 | Fixed the missing `labels.*` i18n namespace, which caused raw dotted key paths (`labels.categories.rent`) to render in transaction rows, the overview table and expense charts. |
 | 2026-10-07 | Added §6.17 Charts and §6.18 Financial metric displays (StatCard/KPI/money-cell rules, `chartColors.ts` contract, RTL chart exception, trend-favourability semantics). Added root `AGENT.md` as the companion working document (product, architecture, rules); this document remains the visual/behavioral source of truth. |
+
+| 2026-12-29 | Phase 01 constitution: reconciled actual type/color/motion and desktop/webapp boundaries; added source-grounded visual audit, quality gates, contextual design and token reference. No feature or runtime code changed by Phase 01. |

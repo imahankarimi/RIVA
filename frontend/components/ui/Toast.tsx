@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useI18n } from "@/lib/i18n";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, CheckCircle2, X, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SPRING_SOFT } from "@/lib/motion/tokens";
@@ -96,28 +97,30 @@ function ToastContainer({
   toasts: Toast[];
   onDismiss: (id: string) => void;
 }) {
+  const { t: translate } = useI18n();
+  const reduced = useReducedMotion();
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[9999] flex flex-col items-end gap-2" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-24 lg:bottom-4 end-4 max-w-[calc(100vw-2rem)] z-[9999] flex flex-col items-end gap-2" aria-live="polite">
       <AnimatePresence mode="popLayout">
         {toasts.map((t) => (
           <motion.div
             key={t.id}
-            layout
+            layout={!reduced}
             initial={{ opacity: 0, y: 8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.95 }}
-            transition={SPRING_SOFT}
+            transition={reduced ? {duration:0}:SPRING_SOFT}
             className={cn(
               "pointer-events-auto flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 shadow-raised max-w-sm",
               bgMap[t.variant]
             )}
           >
             <span className="mt-0.5 shrink-0">{iconMap[t.variant]}</span>
-            <span className={cn("flex-1 text-[13px] leading-snug", textMap[t.variant])}>{t.message}</span>
+            <span className={cn("min-w-0 flex-1 break-words text-[13px] leading-snug", textMap[t.variant])}>{t.message}</span>
             <button
               onClick={() => onDismiss(t.id)}
-              className={cn("glass-lens shrink-0 mt-0.5 rounded p-0.5 transition-colors hover:bg-black/5", textMap[t.variant])}
-              aria-label="Dismiss"
+              className={cn("grid size-11 shrink-0 -my-3 -me-2 place-items-center rounded transition-colors hover:bg-black/5", textMap[t.variant])}
+              aria-label={translate("common.close")}
             >
               <X size={13} />
             </button>

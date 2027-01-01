@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Flag, Plus, Minus, Check, Trash2 } from "lucide-react";
+import { Flag, Plus, Minus, Check, Trash2, Target, Wallet, CircleCheck, Info } from "lucide-react";
+import { chartPercent, dayFraction, goalHistoryPoints } from "../../../design-system/planning-data";
+import { GoalSummit } from "../../../design-system/GoalSummit";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 import {
   Actions,
@@ -29,6 +32,9 @@ export function GoalsView({
   onActivity: (item: Goal, mode: "contribute" | "withdraw") => void;
   onDeleteEvent: (item: Goal, event: GoalEvent) => void;
 }) {
+  const { locale } = useI18n();
+  const count = new Intl.NumberFormat(locale);
+  const empty = data.items.length === 0;
   const [selected, setSelected] = useState<string>();
   const [filter, setFilter] = useState("all");
   const items = data.items.filter(
@@ -43,36 +49,41 @@ export function GoalsView({
   return (
     <>
       <section className="plan-goals-summary">
-        <div>
-          <h2>{l.label("goalTotal")}</h2>
-          <strong className="plan-hero-number">
-            {l.money(data.summary.saved)}
-          </strong>
+        {empty && (
+          <div className="goal-welcome">
+            <GoalSummit />
+            <div className="goal-copy">
+              <h2>{l.label(data.can_write ? "emptyGoals" : "noGoals")}</h2>
+              {data.can_write && <p>{l.label("emptyGoalsBody")}</p>}
+              {create}
+            </div>
+          </div>
+        )}
+        <div className="goal-totals">
+          <div className="goal-total">
+            <Wallet aria-hidden size={18} />
+            <Metric label={l.label("goalTotal")} value={l.money(data.summary.saved)} />
+          </div>
+          <div className="goal-total">
+            <Target aria-hidden size={18} />
+            <Metric label={l.label("targetTotal")} value={l.money(data.summary.target)} />
+          </div>
+          <div className="goal-total">
+            <CircleCheck aria-hidden size={18} />
+            <Metric label={l.label("complete")} value={empty
+              ? count.format(data.summary.completed)
+              : `${count.format(data.summary.completed)} / ${count.format(data.items.length)}`} />
+          </div>
+          {!empty && create}
         </div>
-        <div className="plan-metrics">
-          <Metric
-            label={l.label("targetTotal")}
-            value={l.money(data.summary.target)}
-          />
-          <Metric
-            label={l.label("complete")}
-            value={`${data.summary.completed} / ${data.items.length}`}
-          />
-        </div>
-        {create}
+        {empty && <p className="goal-note"><Info size={16} aria-hidden />{l.label("manualGoal")}</p>}
       </section>
-      {!data.items.length ? (
-        <EmptyPlan
-          title={l.label("emptyGoals")}
-          body={l.label("emptyGoalsBody")}
-          action={create}
-        />
-      ) : (
+      {!empty && (
         <div className="goal-workspace">
           <aside className="plan-panel goal-index">
             <div className="plan-section-head">
               <h2>
-                {l.label("all")} · {data.items.length}
+                {l.label("all")} · {count.format(data.items.length)}
               </h2>
               <select
                 aria-label={l.label("status")}
@@ -136,6 +147,7 @@ export function GoalsView({
                   {l.label("goalTotal")} · {l.percent(goal.progress)}
                 </span>
                 <GoalJourney goal={goal} l={l} />
+                <GoalHistory goal={goal} asOf={data.as_of} l={l} />
                 <div className="plan-metrics">
                   <Metric
                     label={l.label("opening")}
@@ -164,8 +176,8 @@ export function GoalsView({
                 </div>
                 {!goal.complete &&
                   goal.target_date &&
-                  goal.target_date < data.as_of && (
-                    <p className="plan-warning">{l.label("overdueGoal")}</p>
+                  goal.target_date <= data.as_of && (
+                    <p className="plan-warning">{l.label(goal.target_date === data.as_of ? "dueTodayGoal" : "overdueGoal")}</p>
                   )}
                 {data.can_write && (
                   <div className="plan-actions">
@@ -176,6 +188,7 @@ export function GoalsView({
                     <Button
                       variant="outline"
                       onClick={() => onActivity(goal, "withdraw")}
+                      disabled={Number(goal.balance) <= 0}
                     >
                       <Minus size={16} />
                       {l.label("withdraw")}
@@ -238,7 +251,8 @@ export function GoalsView({
               </section>
             </div>
           ) : (
-            <EmptyPlan title={l.label("noActivity")} body="" />
+            <EmptyPlan title={l.label("noMatchingPlans")} body={l.label("filterHint")}
+              action={<Button variant="outline" onClick={() => setFilter("all")}>{l.label("all")}</Button>} />
           )}
         </div>
       )}
@@ -248,7 +262,6 @@ export function GoalsView({
 
 function GoalJourney({ goal, l }: { goal: Goal; l: Labels }) {
   const progress = clamp(Number(goal.progress));
-  const target = Number(goal.target_amount);
   const milestones = goal.milestone_details;
   return (
     <div className="goal-journey">
@@ -267,14 +280,14 @@ function GoalJourney({ goal, l }: { goal: Goal; l: Labels }) {
             key={m.amount}
             className={`goal-milestone ${m.reached_on ? "reached" : ""}`}
             style={{
-              insetInlineStart: `${(Number(m.amount) / target) * 100}%`,
+              insetInlineStart: `${chartPercent(m.amount, goal.target_amount)}%`,
             }}
           />
         ))}
       </div>
       <div className="plan-record-top plan-subtle">
-        <span>0%</span>
-        <span>100%</span>
+        <span>{l.percent("0")}</span>
+        <span>{l.percent("100")}</span>
       </div>
       <div className="goal-milestones">
         {milestones.map((m) => (
@@ -290,6 +303,49 @@ function GoalJourney({ goal, l }: { goal: Goal; l: Labels }) {
             </span>
           </span>
         ))}
+      </div>
+    </div>
+  );
+}
+
+
+/** A recorded-balance timeline, not a projection: the opening amount and daily
+ * net changes are the same history the server uses to validate withdrawals. */
+function GoalHistory({ goal, asOf, l }: { goal: Goal; asOf: string; l: Labels }) {
+  const points = goalHistoryPoints(goal, asOf);
+  const [selected, setSelected] = useState("current");
+  const point = points.find((entry) => entry.key === selected) ?? points[points.length - 1];
+  if (!point || !goal.events.length) return null;
+  const highest = points.reduce((max, entry) => Math.max(max, Number(entry.balance)), Math.max(1, Number(goal.target_amount)));
+  const x = (date: string) => 12 + dayFraction(date, goal.start_date, asOf) * 296;
+  const y = (value: string) => 112 - (Number(value) / highest) * 100;
+  let path = `M${x(goal.start_date)} ${y(goal.starting_amount)}`;
+  for (const entry of points.slice(1)) path += ` H${x(entry.date)} V${y(entry.balance)}`;
+  const describe = (entry: typeof point) => `${l.date(entry.date)} · ${l.label(entry.kind === "opening" ? "opening" : entry.kind === "current" ? "today" : "dailyNetChange")}`;
+  return (
+    <div className="goal-history-instrument">
+      <div className="plan-section-head">
+        <h3>{l.label("recordedProgress")}</h3>
+        <span>{l.label("manual")}</span>
+      </div>
+      <svg viewBox="0 0 320 124" className="goal-history-plot" role="img"
+        aria-label={`${l.label("opening")}: ${l.money(goal.starting_amount)} · ${l.label("goalTotal")}: ${l.money(goal.balance)}`}>
+        <line x1="12" x2="308" y1={y(goal.target_amount)} y2={y(goal.target_amount)} className="plan-chart-limit" />
+        <path d={`${path} L${x(asOf)} 112 L12 112 Z`} className="goal-history-area" />
+        <path d={path} className="goal-history-line" />
+        <line x1={x(point.date)} x2={x(point.date)} y1="12" y2="112" className="plan-chart-cursor" />
+        <circle cx={x(point.date)} cy={y(point.balance)} r="5" className="plan-line-point" />
+      </svg>
+      <div className="plan-record-top plan-subtle" dir="ltr"><span dir="auto">{l.date(goal.start_date)}</span><span dir="auto">{l.date(asOf)}</span></div>
+      <div className="goal-history-controls">
+        <label className="plan-timeline-control">
+          <span>{l.label("selectRecordedDate")}</span>
+          <select value={point.key} onChange={(e) => setSelected(e.target.value)}>
+            {points.map((entry) => <option key={entry.key} value={entry.key}>{describe(entry)}</option>)}
+          </select>
+        </label>
+        <Metric label={l.label("recordedBalance")} value={l.money(point.balance)} />
+        {point.change !== undefined && <Metric label={l.label("dailyNetChange")} value={l.money(point.change)} danger={Number(point.change) < 0} />}
       </div>
     </div>
   );

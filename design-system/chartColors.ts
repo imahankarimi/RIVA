@@ -5,6 +5,8 @@ export const CHART_COLORS = {
   primary: color("fin-cash-fill"),
   revenue: color("fin-revenue-fill"),
   expenses: color("fin-expense-fill"),
+  revenueDepth: color("fin-revenue-depth"),
+  expensesDepth: color("fin-expense-depth"),
   cashFlowPositive: color("fin-cash-fill"),
   cashFlowNegative: color("fin-negative-fill"),
   grid: color("brand-steel-blue", 0.23),

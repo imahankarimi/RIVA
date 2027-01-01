@@ -1,6 +1,7 @@
 "use client";
 
 import "../../../design-system/internal-motion.css";
+import "../../../design-system/workspace-layout.css";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
 import {

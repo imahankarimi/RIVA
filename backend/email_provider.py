@@ -49,15 +49,9 @@ class ConsoleEmailProvider(EmailProvider):
     """
 
     def send(self, message: EmailMessage) -> bool:
-        print(f"\n{'='*60}")
-        print(f"📧 EMAIL (console-only, not sent)")
-        print(f"{'='*60}")
-        print(f"To: {message.to}")
-        print(f"Subject: {message.subject}")
-        print(f"\n{message.text_body}")
-        if message.html_body:
-            print(f"\nHTML: {message.html_body[:200]}...")
-        print(f"{'='*60}\n")
+        # Development stub: do not log recipient data, raw action tokens, or HTML.
+        # Tests obtain tokens explicitly from test fixtures; this never sends mail.
+        print("EMAIL (console-only simulation, not sent)")
         return True
 
     def is_configured(self) -> bool:
@@ -93,7 +87,7 @@ class SendGridEmailProvider(EmailProvider):
             return response.status_code in (200, 201, 202)
         except Exception as e:
             # Log but don't crash - email failure is not a server error
-            print(f"SendGrid delivery failed: {e}")
+            print(f"SendGrid delivery failed: {type(e).__name__}")
             return False
 
     def is_configured(self) -> bool:
@@ -137,7 +131,7 @@ class SMTPEmailProvider(EmailProvider):
                 server.send_message(msg)
                 return True
         except Exception as e:
-            print(f"SMTP delivery failed: {e}")
+            print(f"SMTP delivery failed: {type(e).__name__}")
             return False
 
     def is_configured(self) -> bool:
@@ -228,105 +222,33 @@ def get_provider() -> EmailProvider:
     return _provider
 
 
-def send_verification_email(email: str, token: str, base_url: str) -> bool:
-    """Send email verification link.
-
-    Args:
-        email: Recipient email
-        token: Raw verification token (not hashed)
-        base_url: Frontend base URL for constructing link
-
-    Returns:
-        True if sent successfully, False otherwise
-    """
-    verification_link = f"{base_url}/verify-email?token={token}"
-
-    message = EmailMessage(
-        to=email,
-        subject="Verify your RIVA account",
-        text_body=f"""Welcome to RIVA AI!
-
-Please verify your email address by clicking the link below:
-
-{verification_link}
-
-This link will expire in 24 hours.
-
-If you didn't create a RIVA account, you can safely ignore this email.
-
-— RIVA Team
-""",
-        html_body=f"""
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"></head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <h2 style="color: #101C2C;">Welcome to RIVA AI</h2>
-    <p>Please verify your email address by clicking the button below:</p>
-    <p style="margin: 30px 0;">
-        <a href="{verification_link}" style="display: inline-block; background: #101C2C; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Verify Email</a>
-    </p>
-    <p style="color: #666; font-size: 14px;">This link will expire in 24 hours.</p>
-    <p style="color: #666; font-size: 14px;">If you didn't create a RIVA account, you can safely ignore this email.</p>
-    <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 30px 0;">
-    <p style="color: #999; font-size: 12px;">RIVA AI — Intelligent Financial Management</p>
-</body>
-</html>
-""",
-    )
-
-    return get_provider().send(message)
+def _send_rendered(email: str, rendered, *, delivery_db=None, user_id=None, event_id=None, email_type=None) -> bool:
+    """Use the configured legacy provider, or the tracked Resend event path."""
+    provider = get_provider()
+    if isinstance(provider, ResendEmailProvider) and delivery_db is not None and user_id and event_id and email_type:
+        from email_service import send_tracked_html
+        return send_tracked_html(delivery_db, user_id, email_type, event_id, email, rendered).ok
+    return provider.send(EmailMessage(email, rendered.subject, rendered.text, rendered.html))
 
 
-def send_password_reset_email(email: str, token: str, base_url: str) -> bool:
-    """Send password reset link.
+def send_verification_email(email: str, token: str, base_url: str, *, delivery_db=None, user_id=None, event_id=None, language="en") -> bool:
+    """Render and send a single-use verification link; reject invalid origins."""
+    from email_templates import verification_email
+    try:
+        rendered = verification_email(base_url, token, language)
+    except (ValueError, TypeError):
+        return False
+    return _send_rendered(email, rendered, delivery_db=delivery_db, user_id=user_id, event_id=event_id, email_type="verification")
 
-    Args:
-        email: Recipient email
-        token: Raw reset token (not hashed)
-        base_url: Frontend base URL for constructing link
 
-    Returns:
-        True if sent successfully, False otherwise
-    """
-    reset_link = f"{base_url}/reset-password?token={token}"
-
-    message = EmailMessage(
-        to=email,
-        subject="Reset your RIVA password",
-        text_body=f"""You requested to reset your RIVA password.
-
-Click the link below to choose a new password:
-
-{reset_link}
-
-This link will expire in 2 hours.
-
-If you didn't request a password reset, you can safely ignore this email. Your password will not be changed.
-
-— RIVA Team
-""",
-        html_body=f"""
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"></head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <h2 style="color: #101C2C;">Reset Your Password</h2>
-    <p>You requested to reset your RIVA password.</p>
-    <p>Click the button below to choose a new password:</p>
-    <p style="margin: 30px 0;">
-        <a href="{reset_link}" style="display: inline-block; background: #101C2C; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Reset Password</a>
-    </p>
-    <p style="color: #666; font-size: 14px;">This link will expire in 2 hours.</p>
-    <p style="color: #666; font-size: 14px;">If you didn't request a password reset, you can safely ignore this email. Your password will not be changed.</p>
-    <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 30px 0;">
-    <p style="color: #999; font-size: 12px;">RIVA AI — Intelligent Financial Management</p>
-</body>
-</html>
-""",
-    )
-
-    return get_provider().send(message)
+def send_password_reset_email(email: str, token: str, base_url: str, *, delivery_db=None, user_id=None, event_id=None, language="en") -> bool:
+    """Render and send a single-use reset link; reject invalid origins."""
+    from email_templates import password_reset_email
+    try:
+        rendered = password_reset_email(base_url, token, language)
+    except (ValueError, TypeError):
+        return False
+    return _send_rendered(email, rendered, delivery_db=delivery_db, user_id=user_id, event_id=event_id, email_type="password_reset")
 
 
 def is_email_configured() -> bool:

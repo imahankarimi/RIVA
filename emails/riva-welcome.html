@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="x-apple-disable-message-reformatting">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-<meta name="color-scheme" content="light dark">
-<meta name="supported-color-schemes" content="light dark">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
 <title>Welcome to RIVA</title>
 <!--[if mso]>
 <style>
@@ -34,17 +34,21 @@
     .btn a { padding-left: 34px !important; padding-right: 34px !important; }
     .foot-logo { width: 132px !important; height: 33px !important; }
   }
+</style>
+<style>
   /* ===================== DARK MODE OVERLAY =====================
      Light design below is unchanged; these rules only apply when the
-     client reports a dark colour scheme (Gmail app, Apple Mail, Outlook). */
-
-  .dm-logo-dark { display: none !important; }
+     client honors prefers-color-scheme (e.g. Apple Mail). Gmail mobile may
+     ignore this overlay. The documented light-only metadata keeps Google
+     accounts in branded light mode where supported; other accounts can
+     still recolor. Explicit paired cell
+     colors below and opaque official logo images are the primary fallback. */
 
   @media (prefers-color-scheme: dark) {
     .dm-page { background-color: #0A0F15 !important; }
     .dm-card-surface { background-color: #111923 !important; }
     .dm-warm { background-color: #0D141C !important; }
-    .dm-navy { background-color: #0A121C !important; }
+    .dm-navy { background-color: #101C2C !important; }
 
     .dm-title { color: #F4F3EE !important; }
     .dm-body { color: #C2CCD6 !important; }
@@ -52,7 +56,7 @@
     .dm-accent { color: #A9BAC8 !important; }
     .dm-quote { color: #F7F7F3 !important; }
     .dm-soft { color: #8B99A8 !important; }
-    .dm-faint { color: #778594 !important; }
+    .dm-faint { color: #A2B0BE !important; }
     .dm-label { color: #93A8BA !important; }
     .dm-label-soft { color: #8DA2B4 !important; }
 
@@ -60,44 +64,46 @@
     .dm-dot { background-color: #C8C4B8 !important; }
     .dm-bd { border-top-color: #24313F !important; }
     .dm-bd-strong { border-top-color: #3A4C5E !important; }
-    .dm-flink { border-bottom-color: #33475A !important; }
+    .dm-flink { color: #C2CCD6 !important; border-bottom-color: #33475A !important; }
+    .dm-footer-lockup { background-color: #FFFFFF !important; padding: 8px 10px !important; border-radius: 4px !important; }
 
     .dm-btn-cell { background-color: #F4F3EE !important; }
-    .dm-btn-link { color: #0A121C !important; }
+    .dm-btn-link { background-color: #F4F3EE !important; color: #0A121C !important; }
 
-    .dm-logo-light { display: none !important; }
-    .dm-logo-dark { display: block !important; }
   }
 
-  /* Outlook.com dark mode (data-ogsc instead of media queries) */
+</style>
+<style>
+  /* Outlook dark mode attribute selectors, not a Gmail workaround. */
   [data-ogsb] .dm-page { background-color: #0A0F15 !important; }
   [data-ogsb] .dm-card-surface { background-color: #111923 !important; }
   [data-ogsb] .dm-warm { background-color: #0D141C !important; }
-  [data-ogsb] .dm-navy { background-color: #0A121C !important; }
+  [data-ogsb] .dm-navy { background-color: #101C2C !important; }
   [data-ogsb] .dm-btn-cell { background-color: #F4F3EE !important; }
   [data-ogsc] .dm-page { background-color: #0A0F15 !important; }
   [data-ogsc] .dm-card-surface { background-color: #111923 !important; }
   [data-ogsc] .dm-warm { background-color: #0D141C !important; }
-  [data-ogsc] .dm-navy { background-color: #0A121C !important; }
+  [data-ogsc] .dm-navy { background-color: #101C2C !important; }
   [data-ogsc] .dm-title { color: #F4F3EE !important; }
   [data-ogsc] .dm-body { color: #C2CCD6 !important; }
   [data-ogsc] .dm-muted { color: #A2B0BE !important; }
   [data-ogsc] .dm-accent { color: #A9BAC8 !important; }
   [data-ogsc] .dm-quote { color: #F7F7F3 !important; }
   [data-ogsc] .dm-soft { color: #8B99A8 !important; }
-  [data-ogsc] .dm-faint { color: #778594 !important; }
+  [data-ogsc] .dm-faint { color: #A2B0BE !important; }
   [data-ogsc] .dm-label { color: #93A8BA !important; }
   [data-ogsc] .dm-label-soft { color: #8DA2B4 !important; }
   [data-ogsc] .dm-rule { background-color: #24313F !important; }
   [data-ogsc] .dm-bd { border-top-color: #24313F !important; }
   [data-ogsc] .dm-bd-strong { border-top-color: #3A4C5E !important; }
-  [data-ogsc] .dm-flink { border-bottom-color: #33475A !important; }
+  [data-ogsc] .dm-flink { color: #C2CCD6 !important; border-bottom-color: #33475A !important; }
+  [data-ogsc] .dm-footer-lockup { background-color: #FFFFFF !important; padding: 8px 10px !important; border-radius: 4px !important; }
   [data-ogsc] .dm-btn-cell { background-color: #F4F3EE !important; }
-  [data-ogsc] .dm-btn-link { color: #0A121C !important; }
-  [data-ogsc] .dm-logo-light { display: none !important; }
-  [data-ogsc] .dm-logo-dark { display: block !important; }
+  [data-ogsc] .dm-btn-link { background-color: #F4F3EE !important; color: #0A121C !important; }
 
-  /* Hardening for Gmail / Apple Mail automatic recolouring */
+</style>
+<style>
+  /* Native Apple Mail link detection only; not a Gmail workaround. */
   a[x-apple-data-detectors] {
     color: inherit !important;
     text-decoration: none !important;
@@ -106,11 +112,11 @@
     font-weight: inherit !important;
     line-height: inherit !important;
   }
-  u + #body a { color: inherit !important; text-decoration: none !important; }
-  #MessageViewBody a { color: inherit !important; text-decoration: none !important; }
+
+
 </style>
 </head>
-<body id="body" class="dm-page" style="margin:0; padding:0; background-color:#E9E7DF;">
+<body id="body" class="dm-page" bgcolor="#E9E7DF" style="margin:0; padding:0; background-color:#E9E7DF; color:#10131A;">
 
 <!-- ===================== PREHEADER ===================== -->
 <div style="display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
@@ -119,30 +125,30 @@
 </div>
 
 <!-- ===================== PAGE ===================== -->
-<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="dm-page" style="background-color:#E9E7DF;">
-  <tr>
-    <td align="center" style="padding:0;">
+<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="dm-page" style="background-color:#E9E7DF;" bgcolor="#E9E7DF">
+  <tr class="dm-page" style="background-color:#E9E7DF;" bgcolor="#E9E7DF">
+    <td align="center" style="padding:0; background-color:#E9E7DF;" class="dm-page" bgcolor="#E9E7DF">
 
       <!--[if mso]><table role="presentation" width="600" border="0" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
-      <table role="presentation" class="container dm-card-surface" width="600" border="0" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; background-color:#FFFFFF;">
+      <table role="presentation" class="container dm-card-surface" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%; max-width:600px; background-color:#FFFFFF;" bgcolor="#FFFFFF">
 
         <!-- ===================== HEADER / BRAND SYSTEM ===================== -->
-        <tr>
+        <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
           <td bgcolor="#101C2C" class="dm-navy" style="background-color:#101C2C; padding:0;">
-            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="#101C2C" style="background-color:#101C2C;">
-              <tr>
-                <td height="2" style="height:2px; line-height:2px; font-size:1px; background-color:#71879B;">&nbsp;</td>
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="#101C2C" style="background-color:#101C2C;" class="dm-navy">
+              <tr class="dm-navy" style="background-color:#101C2C;" bgcolor="#101C2C">
+                <td height="2" style="height:2px; line-height:2px; font-size:1px; background-color:#71879B;" bgcolor="#71879B">&nbsp;</td>
               </tr>
-              <tr>
-                <td class="px" align="center" style="padding:48px 40px 42px 40px;">
+              <tr class="dm-navy" style="background-color:#101C2C;" bgcolor="#101C2C">
+                <td class="px dm-navy" align="center" style="padding:48px 40px 42px 40px; background-color:#101C2C;" bgcolor="#101C2C">
                   <!-- Official RIVA lockup, dark-surface edition -->
                   <a href="https://theriva.ir" target="_blank" style="display:inline-block; line-height:0;">
-                    <img class="logo-img" src="https://raw.githubusercontent.com/imahankarimi/RIVA/main/RIVA-Brand-Assets/01-Primary-Logo/Dark/riva-logo-dark.png" width="212" height="53" alt="RIVA" style="display:block; width:212px; height:53px; margin:0 auto;">
+                    <img class="logo-img" src="https://theriva.ir/brand/riva-email-logo-dark.png" width="212" height="53" alt="RIVA" style="display:block; width:212px; height:53px; margin:0 auto;">
                   </a>
                   <div style="height:30px; line-height:30px; font-size:1px;">&nbsp;</div>
-                  <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
-                    <tr>
-                      <td class="dm-rule" height="1" width="44" style="height:1px; width:44px; line-height:1px; font-size:1px; background-color:#3C5064;">&nbsp;</td>
+                  <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" class="dm-navy" style="background-color:#101C2C;" bgcolor="#101C2C">
+                    <tr class="dm-navy" style="background-color:#101C2C;" bgcolor="#101C2C">
+                      <td class="dm-rule" height="1" width="44" style="height:1px; width:44px; line-height:1px; font-size:1px; background-color:#3C5064;" bgcolor="#3C5064">&nbsp;</td>
                     </tr>
                   </table>
                   <div style="height:18px; line-height:18px; font-size:1px;">&nbsp;</div>
@@ -156,10 +162,10 @@
         </tr>
 
         <!-- ===================== HERO ===================== -->
-        <tr>
+        <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
           <td bgcolor="#F7F7F3" class="px pad-t pad-b dm-warm" align="center" style="background-color:#F7F7F3; padding:60px 52px 56px 52px;">
 
-            <p class="dm-label" style="margin:0; padding:0 0 20px 0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:14px; letter-spacing:3.6px; color:#71879B; text-transform:uppercase; padding-left:3.6px;">
+            <p class="dm-label" style="margin:0; padding:0 0 20px 0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:14px; letter-spacing:3.6px; color:#52687A; text-transform:uppercase; padding-left:3.6px;">
               Welcome to RIVA
             </p>
 
@@ -168,13 +174,13 @@
             </h1>
 
             <div style="height:28px; line-height:28px; font-size:1px;">&nbsp;</div>
-            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
-              <tr>
-                <td class="dm-rule" height="1" width="36" style="height:1px; width:36px; line-height:1px; font-size:1px; background-color:#CFCCC0;">&nbsp;</td>
-                <td width="10" style="width:10px; font-size:1px; line-height:1px;">&nbsp;</td>
-                <td class="dm-dot" width="4" height="4" style="width:4px; height:4px; line-height:4px; font-size:1px; background-color:#101C2C; border-radius:2px;">&nbsp;</td>
-                <td width="10" style="width:10px; font-size:1px; line-height:1px;">&nbsp;</td>
-                <td class="dm-rule" height="1" width="36" style="height:1px; width:36px; line-height:1px; font-size:1px; background-color:#CFCCC0;">&nbsp;</td>
+            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" class="dm-warm" style="background-color:#F7F7F3;" bgcolor="#F7F7F3">
+              <tr class="dm-warm" style="background-color:#F7F7F3;" bgcolor="#F7F7F3">
+                <td class="dm-rule" height="1" width="36" style="height:1px; width:36px; line-height:1px; font-size:1px; background-color:#CFCCC0;" bgcolor="#CFCCC0">&nbsp;</td>
+                <td width="10" style="width:10px; font-size:1px; line-height:1px; background-color:#F7F7F3;" class="dm-warm" bgcolor="#F7F7F3">&nbsp;</td>
+                <td class="dm-dot" width="4" height="4" style="width:4px; height:4px; line-height:4px; font-size:1px; background-color:#101C2C; border-radius:2px;" bgcolor="#101C2C">&nbsp;</td>
+                <td width="10" style="width:10px; font-size:1px; line-height:1px; background-color:#F7F7F3;" class="dm-warm" bgcolor="#F7F7F3">&nbsp;</td>
+                <td class="dm-rule" height="1" width="36" style="height:1px; width:36px; line-height:1px; font-size:1px; background-color:#CFCCC0;" bgcolor="#CFCCC0">&nbsp;</td>
               </tr>
             </table>
             <div style="height:28px; line-height:28px; font-size:1px;">&nbsp;</div>
@@ -193,18 +199,18 @@
         </tr>
 
         <!-- ===================== HAIRLINE ===================== -->
-        <tr>
-          <td class="dm-card-surface" style="padding:0; background-color:#FFFFFF;">
-            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
-              <tr><td class="dm-rule" height="1" style="height:1px; line-height:1px; font-size:1px; background-color:#E7E4DB;">&nbsp;</td></tr>
+        <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+          <td class="dm-card-surface" style="padding:0; background-color:#FFFFFF;" bgcolor="#FFFFFF">
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+              <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF"><td class="dm-rule" height="1" style="height:1px; line-height:1px; font-size:1px; background-color:#E7E4DB;" bgcolor="#E7E4DB">&nbsp;</td></tr>
             </table>
           </td>
         </tr>
 
         <!-- ===================== WHAT THAT MEANS ===================== -->
-        <tr>
+        <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
           <td bgcolor="#FFFFFF" class="px dm-card-surface" style="background-color:#FFFFFF; padding:50px 52px 10px 52px;">
-            <p class="dm-label" style="margin:0 0 16px 0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:14px; letter-spacing:3.2px; color:#71879B; text-transform:uppercase;">
+            <p class="dm-label" style="margin:0 0 16px 0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:14px; letter-spacing:3.2px; color:#52687A; text-transform:uppercase;">
               What that means
             </p>
             <p class="section-title dm-title" style="margin:0; font-family:Georgia, 'Times New Roman', Times, serif; font-size:24px; line-height:34px; color:#101C2C;">
@@ -214,17 +220,17 @@
         </tr>
 
         <!-- ===================== THREE POINTS ===================== -->
-        <tr>
+        <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
           <td bgcolor="#FFFFFF" class="px dm-card-surface" style="background-color:#FFFFFF; padding:34px 52px 50px 52px;">
-            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
-              <tr>
-                <td class="dm-bd-strong" style="padding:22px 0 24px 0; border-top:1px solid #101C2C;">
-                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td width="48" valign="top" style="width:48px; padding-top:3px;">
-                        <div class="dm-label" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:16px; letter-spacing:1.6px; color:#71879B;">01</div>
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+              <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                <td class="dm-bd-strong dm-card-surface" style="padding:22px 0 24px 0; border-top:1px solid #101C2C; background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                    <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                      <td width="48" valign="top" style="width:48px; padding-top:3px; background-color:#FFFFFF;" class="dm-card-surface" bgcolor="#FFFFFF">
+                        <div class="dm-label" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:16px; letter-spacing:1.6px; color:#52687A;">01</div>
                       </td>
-                      <td valign="top">
+                      <td valign="top" class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
                         <div class="dm-title" style="font-family:Georgia, 'Times New Roman', Times, serif; font-size:19px; line-height:27px; color:#101C2C;">Understand your position</div>
                         <div style="height:7px; line-height:7px; font-size:1px;">&nbsp;</div>
                         <div class="dm-muted" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:24px; color:#5C6774;">
@@ -235,14 +241,14 @@
                   </table>
                 </td>
               </tr>
-              <tr>
-                <td class="dm-bd" style="padding:22px 0 24px 0; border-top:1px solid #E2DFD6;">
-                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td width="48" valign="top" style="width:48px; padding-top:3px;">
-                        <div class="dm-label" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:16px; letter-spacing:1.6px; color:#71879B;">02</div>
+              <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                <td class="dm-bd dm-card-surface" style="padding:22px 0 24px 0; border-top:1px solid #E2DFD6; background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                    <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                      <td width="48" valign="top" style="width:48px; padding-top:3px; background-color:#FFFFFF;" class="dm-card-surface" bgcolor="#FFFFFF">
+                        <div class="dm-label" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:16px; letter-spacing:1.6px; color:#52687A;">02</div>
                       </td>
-                      <td valign="top">
+                      <td valign="top" class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
                         <div class="dm-title" style="font-family:Georgia, 'Times New Roman', Times, serif; font-size:19px; line-height:27px; color:#101C2C;">Find what matters</div>
                         <div style="height:7px; line-height:7px; font-size:1px;">&nbsp;</div>
                         <div class="dm-muted" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:24px; color:#5C6774;">
@@ -253,14 +259,14 @@
                   </table>
                 </td>
               </tr>
-              <tr>
-                <td class="dm-bd" style="padding:22px 0 0 0; border-top:1px solid #E2DFD6;">
-                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td width="48" valign="top" style="width:48px; padding-top:3px;">
-                        <div class="dm-label" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:16px; letter-spacing:1.6px; color:#71879B;">03</div>
+              <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                <td class="dm-bd dm-card-surface" style="padding:22px 0 0 0; border-top:1px solid #E2DFD6; background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                    <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+                      <td width="48" valign="top" style="width:48px; padding-top:3px; background-color:#FFFFFF;" class="dm-card-surface" bgcolor="#FFFFFF">
+                        <div class="dm-label" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; line-height:16px; letter-spacing:1.6px; color:#52687A;">03</div>
                       </td>
-                      <td valign="top">
+                      <td valign="top" class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
                         <div class="dm-title" style="font-family:Georgia, 'Times New Roman', Times, serif; font-size:19px; line-height:27px; color:#101C2C;">Decide with confidence</div>
                         <div style="height:7px; line-height:7px; font-size:1px;">&nbsp;</div>
                         <div class="dm-muted" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:24px; color:#5C6774;">
@@ -276,16 +282,16 @@
         </tr>
 
         <!-- ===================== STATEMENT BAND ===================== -->
-        <tr>
+        <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
           <td bgcolor="#101C2C" class="px dm-navy" align="center" style="background-color:#101C2C; padding:54px 52px 50px 52px;">
-            <div style="font-family:Georgia, 'Times New Roman', Times, serif; font-size:40px; line-height:28px; color:#3E5266; letter-spacing:0;">&ldquo;</div>
+            <div style="font-family:Georgia, 'Times New Roman', Times, serif; font-size:40px; line-height:28px; color:#8DA2B4; letter-spacing:0;">&ldquo;</div>
             <div style="height:10px; line-height:10px; font-size:1px;">&nbsp;</div>
             <p class="quote-text dm-quote" style="margin:0; padding:0; font-family:Georgia, 'Times New Roman', Times, serif; font-size:26px; line-height:38px; color:#F7F7F3; letter-spacing:0.1px;">
               Clarity is not more data. It is the right number, at the right moment.
             </p>
             <div style="height:30px; line-height:30px; font-size:1px;">&nbsp;</div>
-            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center">
-              <tr><td class="dm-rule" height="1" width="32" style="height:1px; width:32px; line-height:1px; font-size:1px; background-color:#71879B;">&nbsp;</td></tr>
+            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" class="dm-navy" style="background-color:#101C2C;" bgcolor="#101C2C">
+              <tr class="dm-navy" style="background-color:#101C2C;" bgcolor="#101C2C"><td class="dm-rule" height="1" width="32" style="height:1px; width:32px; line-height:1px; font-size:1px; background-color:#71879B;" bgcolor="#71879B">&nbsp;</td></tr>
             </table>
             <div style="height:22px; line-height:22px; font-size:1px;">&nbsp;</div>
             <p class="dm-label-soft" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:9px; line-height:14px; letter-spacing:3.2px; color:#8DA2B4; text-transform:uppercase;">
@@ -295,7 +301,7 @@
         </tr>
 
         <!-- ===================== CTA ===================== -->
-        <tr>
+        <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
           <td bgcolor="#F7F7F3" class="px pad-t pad-b dm-warm" align="center" style="background-color:#F7F7F3; padding:54px 52px 56px 52px;">
 
             <p class="dm-title" style="margin:0; padding:0 0 9px 0; font-family:Georgia, 'Times New Roman', Times, serif; font-size:23px; line-height:33px; color:#101C2C;">
@@ -305,10 +311,10 @@
               Open RIVA and see your business as it truly stands.
             </p>
 
-            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" class="btn">
-              <tr>
+            <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" class="btn dm-btn-cell" style="background-color:#101C2C;" bgcolor="#101C2C">
+              <tr class="dm-btn-cell" style="background-color:#101C2C;" bgcolor="#101C2C">
                 <td class="dm-btn-cell" align="center" bgcolor="#101C2C" style="background-color:#101C2C; border-radius:2px; mso-padding-alt:18px 52px;">
-                  <a class="dm-btn-link" href="https://app.theriva.ir" target="_blank" style="display:inline-block; padding:18px 52px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:14px; font-weight:600; letter-spacing:3px; color:#F7F7F3; text-decoration:none; border-radius:2px;">
+                  <a class="dm-btn-link" href="https://app.theriva.ir" target="_blank" style="display:inline-block; background-color:#101C2C; border:1px solid #71879B; padding:18px 52px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:14px; font-weight:600; letter-spacing:3px; color:#F7F7F3; text-decoration:none; border-radius:2px;">
                     OPEN RIVA
                   </a>
                 </td>
@@ -325,29 +331,28 @@
         </tr>
 
         <!-- ===================== FOOTER ===================== -->
-        <tr>
+        <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
           <td bgcolor="#FFFFFF" class="px dm-card-surface" align="center" style="background-color:#FFFFFF; padding:44px 52px 46px 52px;">
 
-            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
-              <tr><td class="dm-rule" height="1" style="height:1px; line-height:1px; font-size:1px; background-color:#E7E4DB;">&nbsp;</td></tr>
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF">
+              <tr class="dm-card-surface" style="background-color:#FFFFFF;" bgcolor="#FFFFFF"><td class="dm-rule" height="1" style="height:1px; line-height:1px; font-size:1px; background-color:#E7E4DB;" bgcolor="#E7E4DB">&nbsp;</td></tr>
             </table>
 
             <div style="height:34px; line-height:34px; font-size:1px;">&nbsp;</div>
 
-            <a href="https://theriva.ir" target="_blank" style="display:inline-block; line-height:0;">
-              <img class="foot-logo dm-logo-light" src="https://raw.githubusercontent.com/imahankarimi/RIVA/main/RIVA-Brand-Assets/01-Primary-Logo/Light/riva-logo-light.png" width="150" height="38" alt="RIVA" style="display:block; width:150px; height:38px; margin:0 auto;">
-              <img class="foot-logo dm-logo-dark" src="https://raw.githubusercontent.com/imahankarimi/RIVA/main/RIVA-Brand-Assets/01-Primary-Logo/Dark/riva-logo-dark.png" width="150" height="38" alt="RIVA" style="display:none; width:150px; height:38px; margin:0 auto;">
+            <a class="dm-footer-lockup" href="https://theriva.ir" target="_blank" style="display:inline-block; line-height:0; background-color:#FFFFFF;">
+              <img class="foot-logo" src="https://theriva.ir/brand/riva-email-logo-light.png" width="150" height="38" alt="RIVA" style="display:block; width:150px; height:auto; margin:0 auto;">
             </a>
 
             <div style="height:20px; line-height:20px; font-size:1px;">&nbsp;</div>
 
-            <p class="dm-label" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:9px; line-height:15px; letter-spacing:2.6px; color:#71879B; text-transform:uppercase;">
+            <p class="dm-label" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:9px; line-height:15px; letter-spacing:2.6px; color:#52687A; text-transform:uppercase;">
               AI-powered Financial Intelligence
             </p>
 
             <div style="height:26px; line-height:26px; font-size:1px;">&nbsp;</div>
 
-            <p class="dm-soft" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; line-height:20px; color:#7F8994;">
+            <p class="dm-soft" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; line-height:20px; color:#5C6774;">
               <a href="https://theriva.ir" target="_blank" class="dm-flink" style="color:#5A6F82; text-decoration:none; border-bottom:1px solid #D8D5CA;">theriva.ir</a>
               &nbsp;&nbsp;&middot;&nbsp;&nbsp;
               <a href="https://app.theriva.ir" target="_blank" class="dm-flink" style="color:#5A6F82; text-decoration:none; border-bottom:1px solid #D8D5CA;">app.theriva.ir</a>
@@ -355,10 +360,10 @@
 
             <div style="height:22px; line-height:22px; font-size:1px;">&nbsp;</div>
 
-            <p class="dm-faint" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:18px; color:#98A1AA;">
+            <p class="dm-faint" style="margin:0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:18px; color:#5C6774;">
               You are receiving this email because you created a RIVA account.
             </p>
-            <p class="dm-faint" style="margin:4px 0 0 0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:18px; color:#98A1AA;">
+            <p class="dm-faint" style="margin:4px 0 0 0; padding:0; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:18px; color:#5C6774;">
               &copy; 2026 RIVA. All rights reserved.
             </p>
 

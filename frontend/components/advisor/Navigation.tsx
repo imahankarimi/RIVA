@@ -97,6 +97,8 @@ export function useCrossing() {
       router.push(target);
       return;
     }
+    // Slow route commits can deliberately skip the visual transition.
+    void transition.ready.catch(() => undefined);
     transition.finished.finally(() => {
       if (!pending && root.dataset.rivaCrossing === direction)
         delete root.dataset.rivaCrossing;

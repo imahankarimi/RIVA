@@ -115,7 +115,7 @@ export function GuestTransactionsView({ mode }: { mode: Mode }) {
           />
 
           {mode === "all" ? (
-            <div className="grid grid-cols-[3fr_2fr] items-center gap-3">
+            <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[3fr_2fr]">
               <SegmentedControl
                 className="cash-filter-segmented"
                 items={[
@@ -130,7 +130,7 @@ export function GuestTransactionsView({ mode }: { mode: Mode }) {
                 <Button
                   variant="glass"
                   onClick={askAuth}
-                  className="w-full min-h-0"
+                  className="w-full min-h-11 sm:min-h-11"
                   aria-label={t("importExport.title")}
                 >
                   {t("importExport.import")} / {t("importExport.export")}

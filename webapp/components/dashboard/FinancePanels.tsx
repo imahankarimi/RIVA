@@ -7,6 +7,7 @@ import type { Transaction } from "@/lib/types";
 import { formatCurrency, type BackendCurrency } from "@/lib/currency";
 import { TransactionList } from "../transactions/TransactionList";
 import "./finance.css";
+import "../../../design-system/dashboard-finance.css";
 export { AccountCards as AccountsPanel } from "./AccountCards";
 export function Spending({
   groups,
@@ -23,14 +24,48 @@ export function Spending({
   const colors = useChartColors().category;
   const total = groups.reduce((s, x) => s + x.amount, 0);
   const money = (n: number) => formatCurrency(n, currency, locale);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const selected = Math.max(0, groups.findIndex(g => g.name === highlight));
+  const color = (i: number) => colors[i % colors.length]!;
+  const percent = new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const share = (amount: number) => total ? percent.format(amount / total) : "—";
+  let offset = 0;
   return (
     <section className="finance-panel spending-panel">
-      <div className="finance-heading">
+      <div className="insight-heading">
         <h3>{t("overview.expenseBreakdown")}</h3>
         <Link href="/expenses">{t("common.seeAll")} ↗</Link>
       </div>
-      <small>{period}</small>
-      <h2>{money(total)}</h2>
+      <div className="insight-hero spending-hero" data-long={money(total).length > 12}>
+        <div className="insight-number">
+          <span>{period}</span>
+          <bdi>{money(total)}</bdi>
+          {total > 0 && groups[selected] && (
+            <span className="spending-focus">
+              <i style={{ background: color(selected) }} />
+              <bdi>{translateCategory(groups[selected]!.name, t)}</bdi>
+            </span>
+          )}
+        </div>
+        {total > 0 && (
+          <div className="spending-wheel" aria-hidden>
+            <svg viewBox="-60 -60 120 120" fill="none">
+              {groups.map((g, i) => {
+                const start = offset;
+                const length = 100 * g.amount / total;
+                offset += length;
+                return (
+                  <circle key={g.name} r="46" pathLength="100" stroke={color(i)}
+                    strokeDasharray={`${length} ${100 - length}`} strokeDashoffset={-start}
+                    data-active={selected === i} />
+                );
+              })}
+              <circle r="46" pathLength="120" strokeWidth="25" strokeDasharray=".18 .82" className="spending-grooves" />
+            </svg>
+            <bdi>{share(groups[selected]!.amount)}</bdi>
+          </div>
+        )}
+      </div>
       {!total && (
         <p>
           {fa ? "هزینه‌ای ثبت نشده" : "No expenses recorded in this period."}
@@ -47,11 +82,13 @@ export function Spending({
               return next;
             });
           }}>
-            <summary>
+            <summary onPointerEnter={() => setHighlight(g.name)} onFocus={() => setHighlight(g.name)}
+              onClick={() => setHighlight(g.name)}>
+              <i className="spending-swatch" style={{ background: color(i) }} aria-hidden />
               <span>
                 {translateCategory(g.name, t)}{" "}
                 <small>
-                  {((100 * g.amount) / total).toFixed(1)}% ·{" "}
+                  {share(g.amount)} ·{" "}
                   {g.transactions.length}{" "}
                   {fa
                     ? "تراکنش"
@@ -64,8 +101,8 @@ export function Spending({
               <span aria-hidden className="expense-ribbon">
                 <i
                   style={{
-                    width: (100 * g.amount) / total + "%",
-                    backgroundColor: colors[i % colors.length],
+                    width: total ? (100 * g.amount) / total + "%" : "0%",
+                    backgroundColor: color(i),
                   }}
                 />
               </span>

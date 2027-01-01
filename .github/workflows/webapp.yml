@@ -43,14 +43,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Design system check
+        env:
+          RIVA_DESIGN_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$RIVA_DESIGN_BASE_REF" =~ ^0+$ ]]; then
+            unset RIVA_DESIGN_BASE_REF
+          elif ! git cat-file -e "$RIVA_DESIGN_BASE_REF^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$RIVA_DESIGN_BASE_REF"
+          fi
+          pnpm run design:check
+
+      - name: Design infrastructure tests
+        run: pnpm run design:test
+
       - name: Typecheck
         run: ./node_modules/.bin/tsc --noEmit
 
       - name: Lint
         run: ./node_modules/.bin/next lint
 
-      - name: Design system check
-        run: pnpm run design:check
 
       - name: Build
         run: pnpm build

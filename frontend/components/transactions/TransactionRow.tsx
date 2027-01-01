@@ -55,6 +55,8 @@ export function TransactionRow({
           <DeleteTransactionButton
             transactionId={tx.id}
             description={tx.description}
+            amount={formatCurrency(tx.amount, tx.currency, locale, { signed: true })}
+            date={date}
           />
         )}
       </div>

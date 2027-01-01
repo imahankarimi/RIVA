@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { SEPARATOR_CLASS, SEPARATOR_ORIENTATION } from "../../../design-system/primitives";
 
 function Separator({
   className,
@@ -13,8 +14,8 @@ function Separator({
       data-slot="separator"
       aria-orientation={orientation}
       className={cn(
-        "shrink-0 bg-line",
-        orientation === "horizontal" ? "h-px w-full" : "w-px h-full",
+        SEPARATOR_CLASS,
+        SEPARATOR_ORIENTATION[orientation],
         className
       )}
       {...props}

@@ -1,0 +1,228 @@
+/* Shared conversational surface grammar. No product/context/data logic here. */
+.riva-conversation, .riva-advisor-dialogue { color: rgb(var(--c-ink)); background: rgb(var(--c-paper)); }
+.conversation-mark { display: inline-flex; align-items: center; justify-content: center; flex: none; inline-size: 40px; block-size: 40px; border-radius: var(--r-md); background: rgb(var(--c-surface)); color: rgb(var(--c-advisor-insight)); border: 1px solid rgb(var(--c-line)); }
+.conversation-mark-large { inline-size: 64px; block-size: 64px; }
+.conversation-intro { padding: var(--space-6); border: 1px solid rgb(var(--c-line)); border-radius: var(--r-lg); background: rgb(var(--c-surface)); border-inline-start: 4px solid rgb(var(--c-advisor-insight-fill)); }
+.conversation-jump { position: absolute; inset-block-end: var(--space-3); inset-inline-end: var(--space-4); display: inline-flex; align-items: center; gap: var(--space-2); }
+.conversation-answer { min-width: 0; overflow-wrap: anywhere; border-inline-start: 2px solid rgb(var(--c-line)); padding-inline-start: var(--space-4); }
+.conversation-table { overflow-x: auto; max-width: 100%; margin-block: var(--space-3); border: 1px solid rgb(var(--c-line)); border-radius: var(--r-md); background: rgb(var(--c-surface)); }
+.conversation-table table { width: 100%; border-collapse: collapse; text-align: start; font-size: var(--type-size-ui); }
+.conversation-table th, .conversation-table td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; }
+.conversation-table th { background: rgb(var(--c-surface-muted)); font-weight: var(--type-weight-semibold); color: rgb(var(--c-ink-soft)); }
+.conversation-table td { border-block-start: 1px solid rgb(var(--c-line)); }
+.conversation-table .conversation-number { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.conversation-composer { display: flex; align-items: end; gap: var(--space-2); padding: var(--space-3); border: 1px solid rgb(var(--c-line)); border-radius: var(--r-lg); background: rgb(var(--c-surface)); transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard); }
+.conversation-composer:focus-within { border-color: rgb(var(--c-primary)); box-shadow: var(--shadow-card); }
+@media (prefers-reduced-motion: reduce) { .conversation-composer { transition: none; } }
+
+/* Keep paragraph measure readable without centering or capping the workspace. */
+.conversation-prose { max-inline-size: 75ch; }
+
+.riva-conversation { container-type: inline-size; }
+.conversation-launch {
+  display: grid;
+  align-content: center;
+  min-block-size: 100%;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--gutter, var(--space-4));
+}
+.conversation-launch h2 { max-inline-size: 19ch; text-wrap: balance; }
+@container (min-width: 48rem) {
+  .conversation-launch {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-12);
+    padding-inline: var(--space-6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .conversation-prompt, .ask-brief-actions button { transition: background-color var(--dur-fast) var(--ease-standard); }
+  .conversation-prompt svg:last-child { transition: transform var(--dur-fast) var(--ease-riva); }
+  .conversation-prompt:is(:hover, :focus-visible) svg:last-child { transform: translateY(-2px); }
+}
+
+/* Two fine contours frame the existing RIVA mark, then settle on entry. */
+.conversation-signature {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+:is(.conversation-launch, .conversation-signature) .conversation-mark {
+  position: relative;
+  isolation: isolate;
+  inline-size: var(--space-16);
+  block-size: var(--space-16);
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(var(--c-advisor-insight-fill) / .14), transparent 70%);
+}
+:is(.conversation-launch, .conversation-signature) .conversation-mark::before,
+:is(.conversation-launch, .conversation-signature) .conversation-mark::after {
+  content: "";
+  position: absolute;
+  inset: var(--space-2) 0;
+  pointer-events: none;
+  border: 1px solid rgb(var(--c-advisor-insight) / .38);
+  border-radius: 50%;
+  transform: rotate(-32deg);
+}
+:is(.conversation-launch, .conversation-signature) .conversation-mark::after {
+  border-color: rgb(var(--c-secondary-action) / .35);
+  transform: rotate(32deg);
+}
+.conversation-launch h2 {
+  font-size: clamp(2rem, 4.6cqi, 3.75rem);
+  line-height: 1.07;
+}
+.conversation-launch:lang(en) h2 { letter-spacing: -.035em; }
+.conversation-composer {
+  position: relative;
+  isolation: isolate;
+}
+.conversation-composer::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline: var(--space-6);
+  block-size: 2px;
+  background: linear-gradient(90deg, transparent, rgb(var(--c-secondary-action)), rgb(var(--c-advisor-insight-fill)), transparent);
+  opacity: 0;
+}
+.conversation-composer:focus-within::after { opacity: 1; }
+.conversation-composer button { border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.conversation-launch, .conversation-signature) .conversation-mark::before {
+    animation: conversation-orbit-in var(--dur-reveal) var(--ease-riva) both;
+  }
+  :is(.conversation-launch, .conversation-signature) .conversation-mark::after {
+    animation: conversation-orbit-in var(--dur-reveal) var(--ease-riva) both;
+    --orbit-arrival: 32deg;
+  }
+  .conversation-prompt {
+    animation: conversation-row-in var(--dur-moderate) var(--ease-reveal) backwards;
+  }
+  .conversation-prompt:nth-child(2) { animation-delay: var(--dur-stagger); }
+  .conversation-prompt:nth-child(3) { animation-delay: calc(2 * var(--dur-stagger)); }
+  .conversation-prompt:nth-child(4) { animation-delay: calc(3 * var(--dur-stagger)); }
+  .conversation-composer::after {
+    transform: scaleX(.25);
+    transition: opacity var(--dur-fast), transform var(--dur-moderate) var(--ease-riva);
+  }
+  .conversation-composer:focus-within::after { transform: scaleX(1); }
+  .conversation-composer button, .ask-brief-actions button {
+    transition: transform var(--dur-fast) var(--ease-riva), background-color var(--dur-fast);
+  }
+  :is(.conversation-composer, .ask-brief-actions) button:enabled:active { transform: scale(.96); }
+}
+@keyframes conversation-orbit-in {
+  from { opacity: 0; transform: rotate(0deg) scale(.7); }
+  to { opacity: 1; transform: rotate(var(--orbit-arrival, -32deg)) scale(1); }
+}
+@keyframes conversation-row-in {
+  from { opacity: .35; transform: translateY(var(--space-2)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.riva-conversation [role="log"] > article {
+  inline-size: 100%;
+  max-inline-size: 54rem;
+  margin-inline: auto;
+}
+.conversation-byline { color: rgb(var(--c-ink-soft)); }
+.conversation-byline > svg {
+  box-sizing: content-box;
+  padding: var(--space-2);
+  border-radius: 50%;
+  background: rgb(var(--c-advisor-insight-surface));
+}
+.conversation-reply { min-inline-size: 0; overflow-wrap: anywhere; }
+.conversation-reply .conversation-prose:has(.conversation-statement) {
+  max-inline-size: none;
+}
+.conversation-prose:has(.conversation-statement) > p:first-child {
+  font-size: var(--type-size-page-title);
+  font-weight: var(--type-weight-semibold);
+}
+.conversation-statement {
+  border-block: 1px solid rgb(var(--c-line));
+  background: rgb(var(--c-surface));
+  border-radius: var(--r-lg);
+  padding-inline: var(--space-4);
+}
+.conversation-statement-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) fit-content(58%);
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+.conversation-statement-row + .conversation-statement-row { border-block-start: 1px solid rgb(var(--c-line)); }
+.conversation-statement-row dt { color: rgb(var(--c-ink-soft)); }
+.conversation-statement-row dd {
+  margin: 0;
+  font-family: var(--font-mono, monospace), monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--type-weight-semibold);
+  text-align: end;
+}
+.riva-conversation .conversation-composer:has(textarea:focus-visible) {
+  border-color: rgb(var(--c-primary));
+}
+@media (forced-colors: active) {
+  .riva-conversation .conversation-composer:has(textarea:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+#webapp-main-scroll .riva-conversation .conversation-composer textarea:focus-visible,
+.dark .riva-internal .riva-conversation .conversation-composer:focus-within textarea:focus-visible,
+.riva-conversation .conversation-composer textarea:focus-visible { outline: none; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-latest] .conversation-statement-row {
+    animation: conversation-row-in var(--dur-moderate) var(--ease-reveal) backwards;
+  }
+  [data-latest] .conversation-statement-row:nth-child(n+2) { animation-delay: var(--dur-stagger); }
+  [data-latest] .conversation-statement-row:nth-child(n+4) { animation-delay: calc(2 * var(--dur-stagger)); }
+  [data-latest] .conversation-statement-row:nth-child(n+6) { animation-delay: calc(3 * var(--dur-stagger)); }
+}
+
+:is(.riva-conversation, .advisor .ask-desk) form.conversation-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--r-2xl);
+}
+:is(.riva-conversation, .advisor .ask-desk) .conversation-entry button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+:is(.riva-conversation, .advisor .ask-desk) .conversation-entry .composer-attach {
+  background: rgb(var(--c-surface-muted));
+  color: rgb(var(--c-ink-soft));
+}
+:is(.riva-conversation, .advisor .ask-desk) .conversation-entry .composer-send {
+  color: rgb(var(--c-primary-fg));
+  background: rgb(var(--c-primary));
+}
+:is(.riva-conversation, .advisor .ask-desk) .conversation-entry .composer-send:disabled {
+  color: rgb(var(--c-ink-faint));
+  background: rgb(var(--c-surface-muted));
+}
+.composer-error { grid-column: 1 / -1; padding-inline: var(--space-2); color: rgb(var(--c-danger)); }
+@media (prefers-reduced-motion: no-preference) {
+  .composer-attach svg, .composer-send svg { transition: transform var(--dur-base) var(--ease-riva); }
+  .composer-attach:enabled:is(:hover, :focus-visible) svg { transform: rotate(-16deg); }
+  .composer-send:enabled:is(:hover, :focus-visible) svg { transform: translateY(-2px); }
+  .composer-send:enabled svg { animation: composer-arrow-ready var(--dur-base) var(--ease-riva); }
+}
+@keyframes composer-arrow-ready {
+  from { opacity: .45; transform: translateY(var(--space-1)) scale(.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

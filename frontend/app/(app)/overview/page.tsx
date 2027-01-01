@@ -7,7 +7,7 @@ import { ArrowLeftRight, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { motion } from "framer-motion";
 
 import { Topbar } from "@/components/layout/Topbar";
-import { StatCard } from "@/components/dashboard/StatCard";
+import { DashboardMetric, MetricPeriod } from "@/components/dashboard/DashboardMetric";
 import { StaggerContainer, StaggerItem } from "@/components/motion/Stagger";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { Card } from "@/components/ui/Card";
@@ -64,7 +64,7 @@ export default function OverviewPage() {
     <div className="flex min-h-screen flex-col">
       <Topbar title={t("nav.overview")} />
 
-      <main className="relative mx-auto w-full max-w-content flex-1 px-4 pb-10 pt-6 sm:px-6 xl:max-w-[1400px]">
+      <main className="relative mx-auto w-full max-w-content flex-1 px-4 pb-10 pt-6 sm:px-6">
         <div className="relative space-y-6">
           {/* Page heading with refined hierarchy */}
           <motion.div
@@ -95,6 +95,7 @@ export default function OverviewPage() {
 
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
               <InteractiveHoverButton
+                className="overview-log-transaction"
                 text={t("overview.logTransaction")}
                 type="button"
                 onClick={openAddIncome}
@@ -119,65 +120,72 @@ export default function OverviewPage() {
           ) : (
             <div className="riva-data-ready flex flex-1 flex-col gap-5">
               {/* KPI row with enhanced visual hierarchy */}
-              <StaggerContainer className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-                <StaggerItem>
-                  <StatCard
-                    label={t("overview.balance")}
-                    value={stats.balance}
-                    format={(v) => formatCurrency(v, business.currency, locale)}
-                    icon={Wallet}
-                  />
-                </StaggerItem>
+              <MetricPeriod key={business?.id}>
+                <StaggerContainer className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+                  <StaggerItem>
+                    <DashboardMetric
+                      label={t("overview.balance")}
+                      value={stats.balance}
+                      format={(v) => formatCurrency(v, business.currency, locale)}
+                      icon={Wallet}
+                      metric="balance"
+                      accountCount={accountsUsingDemoData ? undefined : accounts.length}
+                    />
+                  </StaggerItem>
 
-                <StaggerItem>
-                  <StatCard
-                    label={t("overview.revenue")}
-                    value={stats.revenue}
-                    format={(v) => formatCurrency(v, business.currency, locale)}
-                    icon={TrendingUp}
-                    tone="revenue"
-                    trendPct={momTrend(reports.data.months, "revenue")}
-                    trendLabel={
-                      locale === "fa"
-                        ? "تراکنش‌های این ماه نسبت به ماه قبل"
-                        : "This month’s entries vs last month"
-                    }
-                  />
-                </StaggerItem>
+                  <StaggerItem>
+                    <DashboardMetric
+                      label={t("overview.revenue")}
+                      value={stats.revenue}
+                      format={(v) => formatCurrency(v, business.currency, locale)}
+                      icon={TrendingUp}
+                      metric="revenue"
+                      months={reports.data.months}
+                      trendPct={momTrend(reports.data.months, "revenue")}
+                      trendLabel={
+                        locale === "fa"
+                          ? "تراکنش‌های این ماه نسبت به ماه قبل"
+                          : "This month’s entries vs last month"
+                      }
+                    />
+                  </StaggerItem>
 
-                <StaggerItem>
-                  <StatCard
-                    label={t("overview.expenses")}
-                    value={stats.expenses}
-                    format={(v) => formatCurrency(v, business.currency, locale)}
-                    icon={TrendingDown}
-                    tone="expense"
-                    trendPct={momTrend(reports.data.months, "expenses")}
-                    trendLabel={
-                      locale === "fa"
-                        ? "تراکنش‌های این ماه نسبت به ماه قبل"
-                        : "This month’s entries vs last month"
-                    }
-                    invertTrendColor
-                  />
-                </StaggerItem>
+                  <StaggerItem>
+                    <DashboardMetric
+                      label={t("overview.expenses")}
+                      value={stats.expenses}
+                      format={(v) => formatCurrency(v, business.currency, locale)}
+                      icon={TrendingDown}
+                      metric="expenses"
+                      months={reports.data.months}
+                      trendPct={momTrend(reports.data.months, "expenses")}
+                      trendLabel={
+                        locale === "fa"
+                          ? "تراکنش‌های این ماه نسبت به ماه قبل"
+                          : "This month’s entries vs last month"
+                      }
+                      invertTrendColor
+                    />
+                  </StaggerItem>
 
-                <StaggerItem>
-                  <StatCard
-                    label={t("overview.cashFlow")}
-                    value={stats.cashFlow}
-                    format={(v) => formatCurrency(v, business.currency, locale)}
-                    icon={ArrowLeftRight}
-                    tone="cash"
-                    trendPct={momTrend(reports.data.months, "cashFlow")}
-                    trendLabel={
-                      locale === "fa"
-                        ? "تراکنش‌های این ماه نسبت به ماه قبل"
-                        : "This month’s entries vs last month"
-                    }
-                  />
-                </StaggerItem>
-              </StaggerContainer>
+                  <StaggerItem>
+                    <DashboardMetric
+                      label={t("overview.cashFlow")}
+                      value={stats.cashFlow}
+                      format={(v) => formatCurrency(v, business.currency, locale)}
+                      icon={ArrowLeftRight}
+                      metric="cashFlow"
+                      months={reports.data.months}
+                      trendPct={momTrend(reports.data.months, "cashFlow")}
+                      trendLabel={
+                        locale === "fa"
+                          ? "تراکنش‌های این ماه نسبت به ماه قبل"
+                          : "This month’s entries vs last month"
+                      }
+                    />
+                  </StaggerItem>
+                </StaggerContainer>
+              </MetricPeriod>
 
               {/* Enhanced widget grid with refined spacing and visual rhythm */}
               <div className="overview-grid grid grid-cols-12 gap-4">

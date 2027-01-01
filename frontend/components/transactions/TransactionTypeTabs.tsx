@@ -13,10 +13,8 @@ export type TransactionKind = "spent" | "income";
  * Segmented Spent/Income control. The active indicator is a single
  * `layoutId` shared motion element, so it travels continuously between the
  * two labels with a spring instead of disappearing/reappearing. Colors follow
- * RIVA's semantic tokens: spent uses rose (danger), income uses moss
- * (success). The active fill is a solid token fill with `onSignal` foreground
- * — the same pattern RIVA uses for `bg-primary`, so it themes correctly in
- * light and dark without hardcoded colors.
+ * RIVA's financial tokens for income and expenses, with a high-contrast
+ * foreground on the solid fills in either theme.
  */
 export function TransactionTypeTabs({
   value,
@@ -65,7 +63,7 @@ export function TransactionTypeTabs({
               "relative z-10 flex h-9 items-center justify-center rounded-md text-[13.5px] font-medium",
               "transition-colors duration-150 focus-visible:outline-none",
               "focus-visible:ring-2 focus-visible:ring-signal-500/40 focus-visible:ring-offset-1",
-              active ? "text-onSignal" : "text-ink-soft hover:text-ink"
+              active ? "text-deep-ink" : "text-ink-soft hover:text-ink"
             )}
           >
             {active && (

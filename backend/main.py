@@ -463,7 +463,7 @@ def signup(request: Request, data: SignupRequest, background_tasks: BackgroundTa
 
     # Welcome Email: queued after the account is fully committed, so a mail
     # problem can never fail registration. Delivery is idempotent per account
-    # (email_deliveries unique on user_id + email_type).
+    # (email_deliveries unique on user_id + email_type + account event key).
     try:
         from email_service import send_welcome_email_bg
 
@@ -591,12 +591,18 @@ async def resend_webhook(request: Request):
     """Verify and apply a Resend delivery event.
 
     Fails closed: without RESEND_WEBHOOK_SECRET every request is rejected.
-    Duplicate events and unknown message ids are accepted quietly (Resend
-    retries on non-2xx, so 200 is right for anything we cannot act on).
+    Duplicate and unknown message ids are accepted quietly. Storage failures
+    return 503 so the provider can retry rather than silently dropping an event.
     """
-    from resend_webhook import handle_event, parse_event, verify_signature
+    from resend_webhook import MAX_WEBHOOK_BODY_BYTES, handle_event, parse_event, verify_signature
 
-    payload = await request.body()
+    # Bound unauthenticated input while retaining the exact signed bytes.
+    buffer = bytearray()
+    async for chunk in request.stream():
+        if len(buffer) + len(chunk) > MAX_WEBHOOK_BODY_BYTES:
+            raise HTTPException(status_code=413, detail="Webhook payload too large")
+        buffer.extend(chunk)
+    payload = bytes(buffer)
     ok = verify_signature(
         payload,
         request.headers.get("svix-id"),
@@ -613,7 +619,9 @@ async def resend_webhook(request: Request):
     if not event:
         raise HTTPException(status_code=400, detail="Invalid webhook payload")
 
-    action = handle_event(event)
+    action = handle_event(event, request.headers.get("svix-id"))
+    if action == "error":
+        raise HTTPException(status_code=503, detail="Delivery event temporarily unavailable")
     return {"received": True, "action": action}
 
 
@@ -652,8 +660,9 @@ def resend_verification_email(
     db.commit()
 
     # Send email
-    base_url = os.getenv("FRONTEND_BASE_URL", "http://localhost:3000")
-    sent = send_verification_email(user.email, raw_token, base_url)
+    default_origin = "http://localhost:3000" if os.getenv("DEVELOPMENT", "false").lower() == "true" else "https://app.theriva.ir"
+    base_url = os.getenv("FRONTEND_BASE_URL", default_origin)
+    sent = send_verification_email(user.email, raw_token, base_url, delivery_db=db, user_id=user.id, event_id=token_record.id)
 
     if not sent:
         raise HTTPException(
@@ -722,13 +731,15 @@ def verify_email(
 def request_password_reset(
     request: Request,
     data: PasswordResetRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ):
     """Request password reset link (unauthenticated).
 
     Always returns success to avoid account enumeration.
     """
-    from email_provider import send_password_reset_email, is_email_configured
+    from email_provider import is_email_configured
+    from email_service import send_password_reset_email_bg
     from token_models import create_password_reset_token
 
     email = data.email.lower()
@@ -741,7 +752,7 @@ def request_password_reset(
     check_rate_limit(request, "auth_pwreset_request")
     check_rate_limit_by_identifier("auth_pwreset_account", email)
 
-    # Always return the same response (timing-safe)
+    # Always return the same response; provider latency is kept off this path.
     def success_response():
         return {
             "message": "If that email is registered, a password reset link has been sent",
@@ -763,11 +774,13 @@ def request_password_reset(
     db.add(token_record)
     db.commit()
 
-    # Send email
-    base_url = os.getenv("FRONTEND_BASE_URL", "http://localhost:3000")
-    sent = send_password_reset_email(user.email, raw_token, base_url)
+    # Queue provider I/O after the generic response. This removes the obvious
+    # network-delay side channel without claiming constant-time DB operations.
+    default_origin = "http://localhost:3000" if os.getenv("DEVELOPMENT", "false").lower() == "true" else "https://app.theriva.ir"
+    base_url = os.getenv("FRONTEND_BASE_URL", default_origin)
+    background_tasks.add_task(send_password_reset_email_bg, user.id, token_record.id, user.email, raw_token, base_url)
 
-    # Return success regardless of delivery outcome (timing-safe, no enumeration)
+    # Return the same success response regardless of delivery outcome.
     return success_response()
 
 

@@ -24,6 +24,7 @@
 @import "../../design-system/loading.css";
 @import "./vazirmatn.css";
 @import "./main-dark.css";
+@import "../../design-system/controls.css";
 
 @tailwind base;
 @tailwind components;

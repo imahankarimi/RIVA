@@ -1,52 +1,58 @@
-.track {
-  position: relative;
-  z-index: 3;
-  background: rgb(var(--c-brand-midnight-navy));
-  color: rgb(var(--c-brand-warm-ivory));
+.intro {
+  composes: palette from "./Advisor.module.css";
+  position:relative;z-index:3;isolation:isolate;overflow:clip;
+  display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;
+  padding:clamp(6rem,12svh,12rem) var(--gutter) clamp(2rem,5svh,6rem);
+  background:linear-gradient(var(--campaign-night),var(--midnight));
+  color:var(--bright);
 }
-.stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
-  background: rgb(var(--c-brand-midnight-navy));
+.intro>svg {z-index:-1;width:125%;height:60%;inset-inline-end:-12%;inset-block-end:0;opacity:.23;mask-image:linear-gradient(transparent,black 50%,transparent)}
+.text {justify-self:center}
+.text small {display:flex;align-items:center;gap:var(--space-3);font-size:1.125rem;font-weight:550}
+.text small:before {content:"";width:2.1rem;aspect-ratio:1;background:url(/brand/riva-advisor-mark-dark.svg) center/contain no-repeat}
+.text h2 {margin-block:var(--space-6);font-size:clamp(3rem,6vw,7rem);line-height:1.03;letter-spacing:-.055em;font-weight:450}
+.text em {color:var(--coral);font-style:normal;display:block}
+.text:dir(ltr) em {font:italic 400 1.02em/1.1 var(--editorial);letter-spacing:-.045em}
+.text p {max-width:40ch;color:var(--ice);font-size:clamp(1rem,1.34vw,1.375rem);line-height:1.55;text-wrap:pretty}
+.text a {display:inline-flex;align-items:center;gap:var(--space-3);margin-top:var(--space-5);min-height:var(--control-h-touch);font-weight:520}
+.text a:hover {color:var(--ice)}
+.instrument {width:min(100%,36rem);margin:auto;text-align:center;container-type:inline-size}
+.face {position:relative;aspect-ratio:472/400;isolation:isolate}
+.face svg {width:100%;position:absolute;inset:0;overflow:visible;z-index:-1;mask-image:linear-gradient(black 82%,transparent 100%)}
+.readout {position:absolute;inset:36% 0 auto;display:grid;line-height:1.2;font-size:clamp(.875rem,3.6cqw,1.35rem)}
+.readout bdi {font:460 15cqw/1.2 var(--landing-figures);letter-spacing:-.075em}
+.readout span:last-child {color:var(--ice);font-size:.9em}
+.months {position:absolute;inset:77% 0 auto;margin:auto;display:flex;justify-content:center;gap:var(--space-2)}
+.months button {font-size:clamp(.8rem,3.1cqw,1rem);border:1px solid var(--line);border-radius:var(--r-pill);padding-inline:4cqw;min-height:var(--control-h-touch);background:var(--ink)}
+.months button[aria-pressed=true] {color:var(--ink);background:var(--ice)}
+.months button:hover {border-color:var(--ice)}
+.caption {color:var(--soft);font-size:.875rem;line-height:1.5;text-wrap:balance;margin-top:var(--space-2)}
+@media(max-width:850px) {
+ .intro {grid-template-columns:1fr;gap:var(--space-6)}
+ .text {text-align:center}
+ .text small {justify-content:center}
+ .text h2 {font-size:clamp(2.6rem,10vw,4rem)}
+ .instrument {max-width:29rem}
 }
-.frame {height: 100%; position: relative}
-.track .stage .frame h2 {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin: 0;
-  width: max-content;
-  white-space: nowrap;
-  text-align: center;
-  font: 700 min(11vw, 12vh)/.9 "Geist Sans", Arial, sans-serif;
-  letter-spacing: 0;
-  transform: translate(-50%, -50%);
+@media(prefers-reduced-motion:no-preference){
+ .pointer {transition:transform var(--dur-chart) var(--ease-riva)}
+ .reading {transition:stroke-dashoffset var(--dur-chart) var(--ease-riva)}
+ .readout bdi {animation:register var(--dur-slow) var(--ease-riva)}
+ @supports(animation-timeline:view()){
+  .intro {view-timeline-name:--advisor-arrival}
+  .intro>svg,.face:not(:focus-within),.sweep {
+    animation:sweep linear both;animation-timeline:--advisor-arrival;animation-range:entry 0% entry 90%;
+  }
+  .face:not(:focus-within) {animation-name:rise}
+  .sweep {animation-name:measure}
+ }
 }
-.track .frame h2 span {display:inline-block; line-height:inherit}
-@media (prefers-reduced-motion:no-preference) {
-  .track {height:390dvh; --factor:10; --move:0; --zoom:0; --fill:0; --fade:0}
-}
-.track[data-play] .frame {transform: scale(calc(1 + var(--zoom) * 3))}
-.track[data-play] .frame h2 span:not(.letter) {opacity: calc(1 - var(--fade))}
-.letter i {display: inline-block; width: 0; height: 0; vertical-align: baseline}
-.track[data-play] .letter {
-  transform: translate(calc(var(--dx) * var(--move)), calc(var(--dy) * var(--move)))
-    scale(calc(1 + var(--zoom) * 4), calc(1 + var(--zoom) * (var(--factor) - 1)));
-}
-.track[data-measuring] .frame, .track[data-measuring] .letter {transform: none}
-.track[data-play] .stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  transform: scaleX(var(--fill));
-}
-@media (max-width:959px) and (prefers-reduced-motion:no-preference) {
-  .track {height:320svh; --factor:18.2}
-}
-@media (prefers-reduced-motion:reduce) {
-  .stage {height:56svh; background:linear-gradient(transparent 75%,rgb(var(--c-brand-warm-ivory)))}
+@keyframes register {from{transform:translateY(.22em);opacity:.25}}
+@keyframes sweep {from{transform:translate(-9%,22%) scaleY(.3)}to{transform:translate(7%,-4%) scaleY(1.22)}}
+@keyframes rise {from{transform:perspective(75rem) translateY(26%) rotateX(53deg) rotateZ(-12deg) scale(.76);opacity:.22}}
+@keyframes measure {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(max-width:420px){
+ .readout {inset-block-start:34%}
+ .readout span:last-child {font-size:.8rem}
+ .caption {font-size:.8125rem}
 }

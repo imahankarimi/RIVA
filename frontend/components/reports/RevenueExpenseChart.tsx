@@ -38,11 +38,11 @@ export function RevenueExpenseChart({
             <defs>
               <linearGradient id={`${gradientId}-income`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={CC.revenue} />
-                <stop offset="100%" stopColor={CC.revenue} stopOpacity={0.48} />
+                <stop offset="100%" stopColor={CC.revenueDepth} />
               </linearGradient>
               <linearGradient id={`${gradientId}-expense`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={CC.expenses} />
-                <stop offset="100%" stopColor={CC.expenses} stopOpacity={0.48} />
+                <stop offset="100%" stopColor={CC.expensesDepth} />
               </linearGradient>
             </defs>
           <CartesianGrid strokeDasharray="3 3" stroke={CC.grid} vertical={false} />

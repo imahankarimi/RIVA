@@ -144,3 +144,8 @@
 .main-panel .riva-field {
   margin: 6px 6px 12px;
 }
+.riva-topbar .advisor-tools .main-search { overflow-y: auto; }
+.main-search [role=listbox] { overscroll-behavior: contain; }
+.main-search [role=option] { gap: var(--space-3); padding-inline:var(--space-3); }
+.main-search [role=option][aria-selected=true] { box-shadow: inset 0 0 0 1px rgb(var(--c-primary)); }
+.main-panel .riva-field input { min-width: 0; min-height: var(--control-h-touch); font-size: 16px; }

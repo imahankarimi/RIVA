@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -8,11 +8,15 @@ import {
   BookOpen,
   ReceiptText,
   Settings,
-  ChartNoAxesCombined,
+  ScanLine,
+  Wallet,
+  LifeBuoy,
+  X,
 } from "lucide-react";
 import { WebappHeader } from "@/components/webapp/WebappHeader";
 import { useI18n } from "@/lib/i18n";
 import { useAddIncome } from "@/components/transactions/AddIncomeContext";
+import { matchGuide } from "./help-search";
 import "./help.css";
 
 export default function HelpPage() {
@@ -21,15 +25,16 @@ export default function HelpPage() {
   const [term, set] = useState(""),
     [group, pick] = useState(0);
   const fa = locale === "fa";
+  const search = useRef<HTMLInputElement>(null);
   const groups = fa
     ? ["همه راهنماها", "تراکنش‌ها", "حساب‌ها", "تنظیمات", "مشاور"]
     : ["All guides", "Transactions", "Accounts", "Settings", "Advisor"];
   const icons = [
     BookOpen,
     ReceiptText,
-    BookOpen,
+    Wallet,
     Settings,
-    ChartNoAxesCombined,
+    ScanLine,
   ];
   const guides = [
     {
@@ -69,7 +74,7 @@ export default function HelpPage() {
         ? "در منوی حساب، نام کسب‌وکار فعلی را انتخاب کنید و سپس کسب‌وکار مورد نظر را برگزینید. برای مدیریت، بخش کسب‌وکار در تنظیمات را باز کنید."
         : "Open your profile in the top bar and select the current business. Choose a name to switch. To manage businesses, open the Business tab in Settings.",
       cta: t("nav.settings"),
-      url: "/settings",
+      url: "/settings#business",
     },
     {
       g: 3,
@@ -80,7 +85,21 @@ export default function HelpPage() {
         ? "برای انتخاب زبان از بخش زبان در تنظیمات استفاده کنید. نماد ماه یا خورشید حالت نمایش را تغییر می‌دهد."
         : "Choose Language in Settings. The moon and sun switch between dark and light mode. More display options are in Settings.",
       cta: t("nav.settings"),
-      url: "/settings",
+      url: "/settings#language",
+    },
+    {
+      g: 3,
+      q: fa ? "چگونه رمز عبورم را تغییر دهم؟" : "How do I change my password?",
+      a: fa ? "در بخش امنیت تنظیمات، رمز عبور فعلی و رمز عبور جدید را وارد کنید. پس از تأیید، نتیجه تغییر رمز عبور نمایش داده می‌شود." : "Open Security in Settings. Enter your current password and the new password twice. The app confirms whether the change succeeds.",
+      cta: fa ? "تنظیمات امنیت" : "Security settings",
+      url: "/settings#security",
+    },
+    {
+      g: 3,
+      q: fa ? "چگونه فایل داده را پیش‌نمایش یا صادر کنم؟" : "How can I export records or preview an import?",
+      a: fa ? "در بخش داده در تنظیمات، ابزار خروجی تراکنش‌ها و پیش‌نمایش فایل ورودی را باز کنید. پیش‌نمایش فایل در حال حاضر اطلاعات حسابداری را تغییر نمی‌دهد." : "Open Data in Settings to export transactions or preview an import file. Import previews do not currently write to your accounting records.",
+      cta: fa ? "مدیریت داده" : "Manage data",
+      url: "/settings#data",
     },
     {
       g: 4,
@@ -94,90 +113,88 @@ export default function HelpPage() {
       url: "/advisor?returnTo=%2Fhelp",
     },
   ];
-  const shown = guides.filter(
-    (x) =>
-      (!group || x.g === group) &&
-      (x.q + " " + x.a).toLowerCase().includes(term.trim().toLowerCase()),
+  const shown = guides.filter((guide) =>
+    (!group || guide.g === group) && matchGuide(term, guide.q, guide.a, guide.cta, groups[guide.g] ?? ""),
   );
+  const counts = groups.map((_, i) => guides.filter((guide) =>
+    (!i || guide.g === i) && matchGuide(term, guide.q, guide.a, guide.cta, groups[guide.g] ?? ""),
+  ).length);
+  const number = new Intl.NumberFormat(locale);
+  const clearSearch = () => { set(""); search.current?.focus(); };
+  const reset = () => { pick(0); set(""); search.current?.focus(); };
+
   return (
     <div className="mx-auto w-full max-w-content px-4 pb-8 sm:px-6">
       <WebappHeader title={t("nav.help")} />
       <section className="help-home">
-        <h2>
-          {fa ? "چطور می‌توانیم کمک کنیم؟" : "What do you need help with?"}
-        </h2>
-        <label className="riva-field">
-          <Search size={19} />
-          <input
-            aria-label={fa ? "جست‌وجو" : "Search guides"}
-            type="search"
-            value={term}
-            onChange={(e) => set(e.target.value)}
-            placeholder={
-              fa ? "جست‌وجو در راهنماها" : "Search by task, account or feature"
-            }
-          />
-        </label>
+        <section className="help-intro" aria-labelledby="help-title">
+          <div className="help-intro-copy">
+            <p className="help-kicker"><LifeBuoy aria-hidden size={18} /> {fa ? "مرکز راهنمای ریوا" : "RIVA help center"}</p>
+            <h2 id="help-title">{fa ? "چطور می‌توانیم کمک کنیم؟" : "Find your way forward."}</h2>
+            <p>{fa ? "راهنمای کار با ریوا، از ثبت اولین تراکنش تا مدیریت کسب‌وکار." : "Clear guidance for everyday tasks, so you can get back to what matters."}</p>
+          </div>
+          <div className="help-search">
+            <Search aria-hidden size={20} />
+            <label htmlFor="help-search-field" className="sr-only">{fa ? "جست‌وجو در راهنماها" : "Search help articles"}</label>
+            <input id="help-search-field" ref={search} type="search" value={term}
+              onChange={(event) => set(event.target.value)}
+              placeholder={fa ? "جست‌وجو در راهنماها" : "Search by task, account or feature"}
+            />
+            {term && <button type="button" onClick={clearSearch} aria-label={fa ? "پاک کردن جست‌وجو" : "Clear search"}><X size={18} aria-hidden /></button>}
+          </div>
+        </section>
+
         <div className="guide-grid">
-          <nav aria-label={fa ? "موضوعات" : "Guide topics"}>
-            {groups.map((x, i) => {
-              const Icon = icons[i]!;
-              return (
-                <button
-                  key={i}
-                  aria-pressed={i === group}
-                  onClick={() => pick(i)}
-                >
-                  <Icon size={17} />
-                  {x}
-                </button>
-              );
+          <nav aria-label={fa ? "موضوعات راهنما" : "Browse guide topics"} className="help-topics">
+            <h3>{fa ? "موضوعات" : "Browse by topic"}</h3>
+            {groups.map((label, index) => {
+              const Icon = icons[index] ?? BookOpen;
+              return <button type="button" key={index} aria-pressed={index === group} onClick={() => pick(index)}>
+                <Icon size={18} aria-hidden />
+                <span>{label}</span>
+                <span className="help-topic-count">{number.format(counts[index] ?? 0)}</span>
+              </button>;
             })}
           </nav>
-          <div>
-            <p role="status">
-              {groups[group]} · {shown.length}
-            </p>
-            {shown.map((x) => (
-              <details key={x.q}>
-                <summary>
-                  {x.q}
-                  <ChevronDown size={17} />
-                </summary>
-                <p>{x.a}</p>
-                {x.url ? (
-                  <Link href={x.url}>
-                    {x.cta}
-                    <ArrowUpRight size={15} />
-                  </Link>
-                ) : (
-                  <button onClick={openAddIncome}>
-                    {x.cta}
-                    <ArrowUpRight size={15} />
-                  </button>
-                )}
-              </details>
-            ))}
-            {!shown.length && (
+          <section className="help-articles" aria-labelledby="help-results-heading">
+            <div className="help-results-heading">
+              <div>
+                <h3 id="help-results-heading">{groups[group]}</h3>
+                <p role="status">{number.format(shown.length)} {fa ? "راهنما" : shown.length === 1 ? "guide" : "guides"}</p>
+              </div>
+              {group !== 0 && <button type="button" className="help-text-action" onClick={() => pick(0)}>{fa ? "همه موضوعات" : "All topics"}</button>}
+            </div>
+            {shown.length ? (
+              <div className="help-article-list">
+                {shown.map((guide) => (
+                  <details key={guide.q}>
+                    <summary><span>{guide.q}</span><ChevronDown size={18} aria-hidden /></summary>
+                    <div className="help-answer">
+                      <p>{guide.a}</p>
+                      {guide.url ? <Link href={guide.url}>{guide.cta}<ArrowUpRight size={16} aria-hidden /></Link>
+                        : <button type="button" onClick={openAddIncome}>{guide.cta}<ArrowUpRight size={16} aria-hidden /></button>}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            ) : (
               <div className="guide-empty">
-                {fa ? "نتیجه‌ای یافت نشد" : "No matching guides"}
-                <button
-                  onClick={() => {
-                    set("");
-                    pick(0);
-                  }}
-                >
-                  {fa ? "نمایش همه" : "Show all guides"}
-                </button>
+                <Search size={24} aria-hidden />
+                <h4>{fa ? "راهنمایی پیدا نشد" : "No matching guides"}</h4>
+                <p>{fa ? "عبارت دیگری امتحان کنید یا همه موضوعات را ببینید." : "Try a different search or browse every topic."}</p>
+                <button type="button" onClick={reset}>{fa ? "نمایش همه راهنماها" : "Browse all guides"}</button>
               </div>
             )}
-            <footer>
-              {fa
-                ? "در حال حاضر فقط راهنماهای داخل برنامه در دسترس هستند."
-                : "Support is currently limited to these in-app guides. Live chat and ticket submission are unavailable."}
-            </footer>
-          </div>
+          </section>
         </div>
+
+        <aside className="help-availability" aria-labelledby="help-availability-title">
+          <LifeBuoy size={22} aria-hidden />
+          <div>
+            <h3 id="help-availability-title">{fa ? "راه‌های دریافت پشتیبانی" : "Support availability"}</h3>
+            <p>{fa ? "در حال حاضر پشتیبانی ریوا محدود به راهنماهای داخل برنامه است. گفت‌وگوی زنده و ثبت درخواست پشتیبانی هنوز در دسترس نیستند." : "RIVA currently offers these in-app guides. Live chat and support tickets are not available yet."}</p>
+          </div>
+        </aside>
       </section>
     </div>
   );

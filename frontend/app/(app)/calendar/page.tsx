@@ -15,7 +15,7 @@ export default function CalendarPage() {
     <div className="flex min-h-screen flex-col">
       <Topbar title={t("nav.calendar")} />
 
-      <main className="mx-auto w-full max-w-content flex-1 px-4 pb-10 pt-6 sm:px-6 xl:max-w-[1400px]">
+      <main className="mx-auto w-full max-w-content flex-1 px-4 pb-10 pt-6 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}

@@ -18,6 +18,8 @@ from sqlalchemy.orm import Session
 
 from email_delivery import EmailDelivery
 from resend_service import SendResult, get_resend_service
+from email_templates import APP_URL, trusted_origin
+from resend_webhook import reconcile_delivery_events
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +29,7 @@ def _recipient_domain(email: str) -> str | None:
 
 
 def _app_url() -> str:
-    return os.getenv("FRONTEND_BASE_URL", "https://app.theriva.ir").rstrip("/")
+    return trusted_origin(os.getenv("FRONTEND_BASE_URL", APP_URL))
 
 
 def welcome_variables(user, business) -> dict:
@@ -48,11 +50,12 @@ def welcome_variables(user, business) -> dict:
     }
 
 
-def _claim(db: Session, user_id: str, email_type: str, email: str) -> EmailDelivery | None:
+def _claim(db: Session, user_id: str, email_type: str, email: str, event_key: str = "account") -> EmailDelivery | None:
     """Insert a pending row. Returns None if this delivery already exists."""
     row = EmailDelivery(
         user_id=user_id,
         email_type=email_type,
+        event_key=event_key,
         status="pending",
         provider="resend",
         recipient_domain=_recipient_domain(email),
@@ -62,48 +65,91 @@ def _claim(db: Session, user_id: str, email_type: str, email: str) -> EmailDeliv
         db.commit()
     except IntegrityError:
         db.rollback()
-        return None
+        if db.query(EmailDelivery).filter_by(user_id=user_id, email_type=email_type, event_key=event_key).first() is not None:
+            return None
+        raise
     return row
 
 
 def _finish(db: Session, row: EmailDelivery, result: SendResult) -> None:
-    row.status = "accepted" if result.ok else "failed"
-    row.provider_message_id = result.email_id
-    row.error = None if result.ok else (result.error or "error")
-    row.sent_at = datetime.utcnow() if result.ok else None
+    email_type = row.email_type
     try:
+        row.status = "accepted" if result.ok else "failed"
+        row.provider_message_id = result.email_id
+        row.error = None if result.ok else (result.error or "error")
+        row.sent_at = datetime.utcnow() if result.ok else None
+        if result.ok:
+            # A signed notification can beat the synchronous HTTP response.
+            reconcile_delivery_events(db, row)
         db.commit()
     except Exception:
         db.rollback()
-        logger.warning("email delivery log update failed type=%s", row.email_type)
+        logger.warning("email delivery log update failed type=%s", email_type)
 
 
 def send_welcome_email(db: Session, user, business=None) -> SendResult:
-    """Send the Welcome Email once for this account.
+    """Send the existing published Welcome template once per account."""
+    try:
+        service = get_resend_service()
+        if not service.is_welcome_configured():
+            logger.info("welcome email skipped: resend or template not configured")
+            return SendResult(ok=False, error="welcome_not_configured")
+        variables = welcome_variables(user, business)
+        row = _claim(db, user.id, "welcome", user.email)
+        if row is None:
+            return SendResult(ok=False, error="already_sent")
+        result = service.send_welcome(user.email, variables, idempotency_key=f"riva-mail/{row.id}")
+        _finish(db, row, result)
+        logger.log(logging.INFO if result.ok else logging.WARNING,
+                   "welcome email result type=welcome accepted=%s error=%s", result.ok, result.error)
+        return result
+    except (ValueError, TypeError):
+        db.rollback()
+        return SendResult(ok=False, error="invalid_email_configuration")
+    except Exception:
+        db.rollback()
+        logger.warning("welcome email processing failed")
+        return SendResult(ok=False, error="delivery_log_error")
 
-    Returns the SendResult. Never raises.
+
+def send_tracked_html(db: Session, user_id: str, email_type: str, event_id: str, email: str, rendered) -> SendResult:
+    """Send an auth email once for an existing, committed token record.
+
+    This is not a generic event dispatcher: billing/security renderers remain
+    inert until their actual, verified backend event sources are available.
     """
-    service = get_resend_service()
-    if not service.is_welcome_configured():
-        logger.info("welcome email skipped: resend or template not configured")
-        return SendResult(ok=False, error="welcome_not_configured")
+    if email_type not in {"verification", "password_reset"} or not event_id or len(event_id) > 64:
+        return SendResult(ok=False, error="invalid_email_event")
+    try:
+        service = get_resend_service()
+        if not service.is_configured():
+            return SendResult(ok=False, error="not_configured")
+        row = _claim(db, user_id, email_type, email, event_key=event_id)
+        if row is None:
+            return SendResult(ok=False, error="already_sent")
+        result = service.send_html(email, rendered.subject, rendered.html, rendered.text,
+                                   idempotency_key=f"riva-mail/{row.id}")
+        _finish(db, row, result)
+        logger.log(logging.INFO if result.ok else logging.WARNING,
+                   "auth email result type=%s accepted=%s error=%s", email_type, result.ok, result.error)
+        return result
+    except Exception:
+        db.rollback()
+        logger.warning("auth email processing failed type=%s", email_type)
+        return SendResult(ok=False, error="delivery_log_error")
 
-    row = _claim(db, user.id, "welcome", user.email)
-    if row is None:
-        # Already sent (or already attempted) for this account.
-        return SendResult(ok=False, error="already_sent")
 
-    result = service.send_welcome(user.email, welcome_variables(user, business))
-    _finish(db, row, result)
-    if result.ok:
-        logger.info(
-            "welcome email accepted user_id=%s message_id=%s", user.id, result.email_id
-        )
-    else:
-        logger.warning(
-            "welcome email failed user_id=%s error=%s", user.id, result.error
-        )
-    return result
+def send_password_reset_email_bg(user_id: str, event_id: str, email: str, raw_token: str, base_url: str) -> None:
+    """Run provider I/O after the generic response, without logging secrets."""
+    try:
+        from email_provider import send_password_reset_email
+        db = _session_factory()
+        try:
+            send_password_reset_email(email, raw_token, base_url, delivery_db=db, user_id=user_id, event_id=event_id)
+        finally:
+            db.close()
+    except Exception:
+        logger.warning("password reset email background delivery failed")
 
 
 def _session_factory():
@@ -132,4 +178,4 @@ def send_welcome_email_bg(user_id: str, business_id: str | None = None) -> None:
         finally:
             db.close()
     except Exception:
-        logger.exception("welcome email background task failed user_id=%s", user_id)
+        logger.warning("welcome email background task failed")

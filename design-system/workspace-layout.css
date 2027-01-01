@@ -1,0 +1,7 @@
+/* Internal workspaces follow the navigation rail, not a centered canvas.
+ * Only outer page gutters are responsive; dialogs and text measures remain local. */
+@media (min-width: 640px) {
+  :where(.riva-internal) {
+    --gutter: var(--space-6);
+  }
+}

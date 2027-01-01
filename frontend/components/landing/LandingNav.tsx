@@ -1,9 +1,9 @@
 "use client";
 
+import { DURATION, EASE_OUT } from "@/lib/motion/tokens";
 import { useI18n } from "@/lib/i18n";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check, ChevronDown, Menu, X } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -14,9 +14,10 @@ import { rivaWebappUrl } from "@/lib/riva-links";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 
 const NAV_LINKS = [
-  { label: "landing.navProduct", href: "#connected" },
-  { label: "landing.navIntelligence", href: "#riva-ai" },
+  { label: "landing.navProduct", href: "#riva-ai" },
+  { label: "landing.navIntelligence", href: "#connected" },
   { label: "landing.navAdvisor", href: "#advisor" },
+  { label: "landingStory.ecosystem", href: "#architecture" },
   { label: "landing.navTrust", href: "#technology" },
 ] as const;
 
@@ -44,6 +45,16 @@ function LanguagePicker({ onOpen }: { onOpen: () => void }) {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
       }}
       onKeyDown={(event) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          if (!expanded) {onOpen(); setExpanded(true);}
+          const next = event.key === "ArrowDown" ? 1 : -1;
+          requestAnimationFrame(() => {
+            const items = Array.from(picker.current?.querySelectorAll<HTMLButtonElement>("[aria-pressed]") ?? []);
+            const index = items.findIndex(item => item === document.activeElement);
+            items[index < 0 ? (next > 0 ? 0 : items.length-1) : (index+next+items.length)%items.length]?.focus();
+          });
+        }
         if (event.key === "Escape" && expanded) {
           event.stopPropagation();
           setExpanded(false);
@@ -63,11 +74,7 @@ function LanguagePicker({ onOpen }: { onOpen: () => void }) {
           setExpanded(!expanded);
         }}
       >
-        <span className={styles.flag} aria-hidden>
-          {locale === "en" ? "🇬🇧" : (
-            <Image src="/images/flags/landing-fa.png" alt="" width={24} height={24} unoptimized />
-          )}
-        </span>
+        <span className={styles.code} aria-hidden>{locale.toUpperCase()}</span>
         <ChevronDown size={14} aria-hidden />
       </button>
       <AnimatePresence>
@@ -77,10 +84,10 @@ function LanguagePicker({ onOpen }: { onOpen: () => void }) {
             role="group"
             aria-label={t("common.changeLanguage")}
             className={styles.options}
-            initial={reduced ? false : { opacity: 0, y: -5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -3 }}
-            transition={{ duration: reduced ? 0 : .18, ease: [0.16, 1, 0.3, 1] }}
+            initial={reduced ? false : { opacity: 0, y: -5, scale:.98 }}
+            animate={{ opacity: 1, y: 0, scale:1 }}
+            exit={{ opacity: 0, y: -3, scale:.98 }}
+            transition={{ duration: reduced ? 0 : DURATION.fast, ease: EASE_OUT }}
           >
             {(["en", "fa"] as const).map((code) => (
               <button
@@ -138,10 +145,10 @@ export function LandingNav({ onBackToTop }: { onBackToTop: () => void }) {
     // Track chapter starts in page order. Sticky scenes stay active until the next chapter.
     const chapters = [
       { start: document.querySelector("#riva-ai"), href: "#riva-ai" },
-      { start: document.querySelector("#reach"), href: "#connected" },
+      { start: document.querySelector("#connected"), href: "#connected" },
       { start: document.querySelector("#advisor")?.previousElementSibling, href: "#advisor" },
       { start: document.querySelector("#advisor"), href: "#advisor" },
-      { start: document.querySelector("#payment"), href: "#connected" },
+      { start: document.querySelector("#architecture"), href: "#architecture" },
       { start: document.querySelector("#technology"), href: "#technology" },
     ];
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -185,10 +192,17 @@ export function LandingNav({ onBackToTop }: { onBackToTop: () => void }) {
         menuButtonRef.current?.focus();
       }
     };
+    const outside = (event:Event) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
     document.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
@@ -282,7 +296,7 @@ export function LandingNav({ onBackToTop }: { onBackToTop: () => void }) {
             initial={reduceMotion ? false : { opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: reduceMotion ? 0 : DURATION.base, ease: EASE_OUT }}
             className={styles.panel}
           >
             <nav aria-label={t("landing.Mobile")} className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8">

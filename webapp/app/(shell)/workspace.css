@@ -78,7 +78,7 @@
   #webapp-main-scroll .workspace-charts > :nth-child(2) { grid-column: span 5; }
   #webapp-main-scroll .workspace-charts > :nth-child(n+3):nth-child(-n+5) { grid-column: span 4; }
 }
-#webapp-main-scroll :is(button,a,input,select,textarea):focus-visible {
+#webapp-main-scroll :is(button,a,input,select,textarea):not(.riva-entry, .riva-entry input, .riva-action):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
